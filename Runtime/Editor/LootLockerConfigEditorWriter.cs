@@ -80,7 +80,17 @@ namespace LootLocker.Admin
                 return false;
             }
 
-            LootLockerConfigFileLayering.ApplyFileConfig(parsed, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fieldName });
+            HashSet<string> applied = LootLockerConfigFileLayering.ApplyFileConfig(
+                parsed,
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase) { fieldName });
+
+            // The parser accepts any JSON object, so an unrecognised field name parses cleanly and
+            // applies nothing. Reporting success there would let a typo look like it worked.
+            if (!applied.Contains(fieldName))
+            {
+                LootLockerLogger.Log($"'{fieldName}' is not a config field this SDK can set.", LootLockerLogger.LogLevel.Error);
+                return false;
+            }
 
             // The developer just authored this value. Record it in the snapshot, or the next reload
             // would write the old value back over it.
