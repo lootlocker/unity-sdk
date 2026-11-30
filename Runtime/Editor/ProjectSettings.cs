@@ -36,7 +36,7 @@ namespace LootLocker.Admin
         {
             gameSettings = LootLockerConfig.Get();
             LootLockerConfig.RefreshFileConfigState(force: true);
-            InvalidateDiscoveredConfigs();
+            LootLockerConfigEditorWriter.InvalidateDiscovery();
 
             // This function is called when the user clicks on the MyCustom element in the Settings window.
             m_CustomSettings = GetSerializedSettings();
@@ -207,8 +207,8 @@ namespace LootLocker.Admin
         /// </param>
         private void DrawOverridableField(string propertyName, string label, string fieldName, Action onChanged, bool allowOverride = true)
         {
-            bool overridden = allowOverride && LootLockerConfig.IsLocallyOverridden(fieldName);
-            bool locked = LootLockerConfig.IsFileConfigActive && !overridden;
+            bool overridden = allowOverride && LootLockerConfigEditorWriter.IsOverridden(fieldName);
+            bool locked = LootLockerConfigEditorWriter.IsGoverned(fieldName);
 
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -224,13 +224,13 @@ namespace LootLocker.Admin
                         // screen describes the previous key and is now misleading. This matters
                         // most for the API and domain keys, which have no override toggle and so
                         // would otherwise never invalidate a result.
-                        ClearValidationResult();
+                        LootLockerConfigEditorWriter.ClearValidation();
 
                         // An overridden field is written straight back to the override file, so the
                         // value survives a domain reload and stays in effect for this machine only.
                         if (overridden)
                         {
-                            PersistLocalOverrideField(fieldName, m_CustomSettings.FindProperty(propertyName));
+                            LootLockerConfigEditorWriter.PersistOverride(fieldName, SerializePropertyValue(m_CustomSettings.FindProperty(propertyName)));
                         }
                         else
                         {
@@ -251,11 +251,11 @@ namespace LootLocker.Admin
                     {
                         if (overridden)
                         {
-                            ResetLocalOverrideField(fieldName);
+                            LootLockerConfigEditorWriter.ResetOverride(fieldName);
                         }
                         else
                         {
-                            OverrideField(fieldName, m_CustomSettings.FindProperty(propertyName));
+                            LootLockerConfigEditorWriter.OverrideField(fieldName, SerializePropertyValue(m_CustomSettings.FindProperty(propertyName)));
                         }
                     }
                 }
@@ -307,46 +307,6 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
-        /// Writes the current value of a property into the local override file, making the field
-        /// editable and pinning it to the value the developer is looking at.
-        /// </summary>
-        private static void OverrideField(string fieldName, SerializedProperty property)
-        {
-            if (!LootLockerConfigFileLocalOverride.SetLocalOverrideField(fieldName, SerializePropertyValue(property)))
-            {
-                return;
-            }
-
-            ClearValidationResult();
-            InvalidateDiscoveredConfigs();
-            LootLockerConfig.RefreshFileConfigState(force: true);
-        }
-
-        /// <summary>
-        /// Removes one field from the local override file, restoring the shared value.
-        /// </summary>
-        private static void ResetLocalOverrideField(string fieldName)
-        {
-            if (!LootLockerConfigFileLocalOverride.RemoveLocalOverrideField(fieldName))
-            {
-                return;
-            }
-
-            ClearValidationResult();
-            InvalidateDiscoveredConfigs();
-            LootLockerConfig.RefreshFileConfigState(force: true);
-        }
-
-        /// <summary>
-        /// Persists an edited overridden field back to the override file.
-        /// </summary>
-        private static void PersistLocalOverrideField(string fieldName, SerializedProperty property)
-        {
-            LootLockerConfigFileLocalOverride.SetLocalOverrideField(fieldName, SerializePropertyValue(property));
-            LootLockerConfig.RefreshFileConfigState(force: true);
-        }
-
-        /// <summary>
         /// Renders a serialized property as JSON text for the override file.
         /// </summary>
         private static string SerializePropertyValue(SerializedProperty property)
@@ -368,32 +328,6 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
-        /// Cached result of the last discovery. Discovery lists folders, reads and parses every
-        /// config file, and may fall back to the AssetDatabase, so running it on every OnGUI
-        /// repaint is far too expensive. Invalidated explicitly whenever something could have
-        /// changed: activation, the Refresh button, a selection change, and override edits.
-        /// </summary>
-        private static List<LootLockerConfigFileResolution.FileConfigDescriptor> _discoveredConfigs;
-
-        private static List<LootLockerConfigFileResolution.FileConfigDescriptor> GetDiscoveredConfigs()
-        {
-            if (_discoveredConfigs == null)
-            {
-                _discoveredConfigs = LootLockerConfig.DiscoverFileConfigsForEditor();
-            }
-
-            return _discoveredConfigs;
-        }
-
-        /// <summary>
-        /// Drops the cached discovery so the next repaint re-reads the config folder.
-        /// </summary>
-        private static void InvalidateDiscoveredConfigs()
-        {
-            _discoveredConfigs = null;
-        }
-
-        /// <summary>
         /// Draws the config file selection and refresh controls.
         ///
         /// Nothing is drawn when there are no config files: a project without file configs should
@@ -403,7 +337,7 @@ namespace LootLocker.Admin
         /// </summary>
         private void DrawFileConfigSection()
         {
-            List<LootLockerConfigFileResolution.FileConfigDescriptor> discovered = GetDiscoveredConfigs();
+            List<LootLockerConfigFileResolution.FileConfigDescriptor> discovered = LootLockerConfigEditorWriter.DiscoveredConfigs;
             if (discovered.Count == 0)
             {
                 return;
@@ -436,8 +370,8 @@ namespace LootLocker.Admin
 
                 if (GUILayout.Button("Refresh", GUILayout.Width(70)))
                 {
-                    ClearValidationResult();
-                    InvalidateDiscoveredConfigs();
+                    LootLockerConfigEditorWriter.ClearValidation();
+                    LootLockerConfigEditorWriter.InvalidateDiscovery();
                     LootLockerConfig.RefreshFileConfigState(force: true);
                 }
             }
@@ -464,7 +398,7 @@ namespace LootLocker.Admin
             // not share a checkmark: comparing both against "" made None look selected whenever
             // Default was.
             menu.AddItem(new GUIContent(NoneOption), selectedId == "",
-                () => ApplyFileConfigSelection(""));
+                () => LootLockerConfigEditorWriter.SelectConfig(""));
 
             foreach (LootLockerConfigFileResolution.FileConfigDescriptor descriptor in discovered)
             {
@@ -481,7 +415,7 @@ namespace LootLocker.Admin
                 if (isValid)
                 {
                     string id = descriptor.Id;
-                    menu.AddItem(content, isSelected, () => ApplyFileConfigSelection(id));
+                    menu.AddItem(content, isSelected, () => LootLockerConfigEditorWriter.SelectConfig(id));
                 }
                 else
                 {
@@ -533,40 +467,6 @@ namespace LootLocker.Admin
             return string.IsNullOrEmpty(id) ? "Default (LootLockerConfig.bytes)" : id;
         }
 
-        private static void ApplyFileConfigSelection(string id)
-        {
-            // An override written against one config is meaningless against another, so switching
-            // configs clears it. Confirm first: silently deleting a developer's local tweaks would
-            // be worse than the stale value.
-            if (LootLockerConfig.LocalOverrideExists()
-                && !EditorUtility.DisplayDialog(
-                    "Switch config and reset local overrides?",
-                    "Switching config file deletes the local override file (excluded from version control), because an override written for one config does not apply to another.",
-                    "Switch and reset", "Cancel"))
-            {
-                return;
-            }
-
-            if (LootLockerConfig.LocalOverrideExists())
-            {
-                LootLockerConfigFileLocalOverride.DeleteLocalOverride();
-            }
-
-            // Save only the selection. gameSettings is the live asset and already holds the values
-            // applied from the previous config, so marking it dirty here would write those values
-            // into the committed config. Restore the authored values first, then persist the id.
-            LootLockerConfigFileLayering.RestoreAssetValues();
-            gameSettings.selectedFileConfigId = id;
-            EditorUtility.SetDirty(gameSettings);
-            AssetDatabase.SaveAssets();
-
-            // The previous validation result described a different key, so it is now meaningless.
-            ClearValidationResult();
-            InvalidateDiscoveredConfigs();
-
-            LootLockerConfig.RefreshFileConfigState(force: true);
-        }
-
         #endregion
 
         private static bool IsSemverString(string str)
@@ -576,27 +476,6 @@ namespace LootLocker.Admin
         }
 
         #region Validation
-
-        private static LootLockerConfigValidationResult? validationResult;
-        private static bool validationInProgress;
-
-        /// <summary>
-        /// Incremented whenever the effective configuration changes. A validation callback captures
-        /// the value it started with and discards its result if the generation has moved on, so a
-        /// slow request for the previous key cannot overwrite the result for the current one.
-        /// </summary>
-        private static int validationGeneration;
-
-        /// <summary>
-        /// Discards the last validation result. Called whenever the effective configuration
-        /// changes, because a result describing the previous key is misleading.
-        /// </summary>
-        private static void ClearValidationResult()
-        {
-            validationResult = null;
-            validationInProgress = false;
-            validationGeneration++;
-        }
 
         /// <summary>
         /// Draws the "Validate" affordance, which proves the currently effective API key works and
@@ -611,11 +490,11 @@ namespace LootLocker.Admin
             {
                 EditorGUILayout.LabelField("Connection", GUILayout.Width(EditorGUIUtility.labelWidth));
 
-                using (new EditorGUI.DisabledScope(validationInProgress || string.IsNullOrEmpty(gameSettings?.apiKey)))
+                using (new EditorGUI.DisabledScope(LootLockerConfigEditorWriter.ValidationInProgress || string.IsNullOrEmpty(gameSettings?.apiKey)))
                 {
-                    if (GUILayout.Button(validationInProgress ? "Validating..." : "Validate", GUILayout.Width(90)))
+                    if (GUILayout.Button(LootLockerConfigEditorWriter.ValidationInProgress ? "Validating..." : "Validate", GUILayout.Width(90)))
                     {
-                        ValidateCurrentConfig();
+                        LootLockerConfigEditorWriter.ValidateCurrentConfig();
                     }
                 }
             }
@@ -630,6 +509,7 @@ namespace LootLocker.Admin
         /// </summary>
         private static void DrawValidationResult()
         {
+            LootLockerConfigValidationResult? validationResult = LootLockerConfigEditorWriter.ValidationResult;
             if (!validationResult.HasValue)
             {
                 return;
@@ -661,35 +541,6 @@ namespace LootLocker.Admin
                 GUILayout.Space(EditorGUIUtility.labelWidth);
                 EditorGUILayout.LabelField(text, EditorStyles.miniLabel);
             }
-        }
-
-        private static void ValidateCurrentConfig()
-        {
-            string apiKey = LootLockerConfig.current?.apiKey;
-            if (string.IsNullOrEmpty(apiKey))
-            {
-                validationResult = LootLockerConfigValidation.Classify(null, apiKey);
-                return;
-            }
-
-            validationInProgress = true;
-            validationResult = null;
-
-            int generation = validationGeneration;
-
-            LootLocker.Requests.LootLockerSDKManager.GetGameInfo(response =>
-            {
-                // The user switched config or reset an override while this request was in flight.
-                // Writing the result now would show a verdict for a key that is no longer in
-                // effect, which is exactly what ClearValidationResult was meant to prevent.
-                if (generation != validationGeneration)
-                {
-                    return;
-                }
-
-                validationResult = LootLockerConfigValidation.Classify(response, apiKey);
-                validationInProgress = false;
-            });
         }
 
         #endregion

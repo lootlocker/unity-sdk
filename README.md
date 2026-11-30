@@ -141,6 +141,34 @@ Two things to know:
 2. **API keys in config files are not secrets.** They are readable by anyone with the build. This
    feature improves key hygiene — keeping the right key on the right target — not secrecy.
 
+### The admin extension and file configs
+
+The LootLocker admin extension (`Window > LootLocker > Manage`) obeys the same rules as Project
+Settings, so the two windows can never disagree about which value is in effect.
+
+When **no** config file is active, the extension behaves as it always has: selecting a game or an API
+key writes the settings asset.
+
+When a **config file is active**, the extension changes what it does rather than writing values the
+file would immediately override:
+
+- **Settings** (log level, log errors as warnings, log in builds, allow token refresh) are shown
+  read-only with a padlock, exactly as in Project Settings. Clicking the padlock writes a local
+  override for this machine only; clicking it again resets the shared value. Game version is not
+  governed by a config file, so it stays editable.
+- **Selecting an API key** creates a config file for that key instead of changing the asset. The
+  file is named after the key (`LootLockerConfig-<key-name>.bytes`), written next to the other
+  configs, and selected. It is rendered by the backend with the same code path that builds a
+  package, so it is byte-identical to the config inside a generated package.
+- **Selecting a game** does not write the domain key to the asset. The domain key is carried into
+  the next config file you create, and the extension tells you to pick a key to finish the switch.
+- **The Settings flow** shows which config file is in effect and lets you switch between them, so
+  config management does not require opening Project Settings.
+
+If this machine has local overrides, they are written into the new config file, because the request
+is built from the effective configuration. The confirmation dialog says so before the file is
+written.
+
 ## Updating
 If you have installed the SDK from Open UPM then all you have to do in Package Manager is press the Update button when that tells you there's a new version.
 

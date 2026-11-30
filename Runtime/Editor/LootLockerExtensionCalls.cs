@@ -175,6 +175,24 @@ namespace LootLocker.Extension
             SendAdminRequest(getVariable, endPoint.httpMethod, "",
                 (serverResponse) => LootLockerResponse.Deserialize(onComplete, serverResponse), true);
         }
+
+        /// <summary>
+        /// Downloads a rendered config file for a game.
+        ///
+        /// The response body is the encrypted config, not JSON, so it is passed through as raw text
+        /// rather than deserialized - <see cref="LootLockerResponse.Deserialize{T}"/> would try to
+        /// parse it as JSON and fail.
+        /// </summary>
+        /// <param name="game_id">The game to render the config for.</param>
+        /// <param name="json">Request body, see <see cref="LootLocker.Admin.LootLockerAdminConfigDownload.BuildRequestJson"/>.</param>
+        /// <param name="onComplete">Receives the raw config payload in <c>text</c>.</param>
+        public static void GenerateSDKConfig(int game_id, string json, Action<LootLockerResponse> onComplete)
+        {
+            EndPointClass endPoint = LootLockerAdminEndPoints.adminExtensionGenerateSDKConfig;
+            string getVariable = endPoint.WithPathParameter(game_id);
+
+            SendAdminRequest(getVariable, endPoint.httpMethod, json, onComplete, true);
+        }
     }
 }
 #endif

@@ -151,6 +151,17 @@ namespace LootLocker.Extension
             logInBuildsToggle = root.Q<Toggle>("LogInBuildsToggle");
             allowTokenRefreshToggle = root.Q<Toggle>("AllowTokenRefreshToggle");
 
+            // File config elements
+            settingsFileConfigBanner = root.Q<Label>("SettingsFileConfigBanner");
+            configFileSection = root.Q<VisualElement>("ConfigFileSection");
+            configFileDropdown = root.Q<DropdownField>("ConfigFileDropdown");
+            configFileRefreshBtn = root.Q<Button>("ConfigFileRefreshBtn");
+            configFileMissingWarning = root.Q<Label>("ConfigFileMissingWarning");
+            logLevelLockBtn = root.Q<Button>("LogLevelLockBtn");
+            logErrorsAsWarningsLockBtn = root.Q<Button>("LogErrorsAsWarningsLockBtn");
+            logInBuildsLockBtn = root.Q<Button>("LogInBuildsLockBtn");
+            allowTokenRefreshLockBtn = root.Q<Button>("AllowTokenRefreshLockBtn");
+
             // Log Viewer button
             Button logViewerBtn = root.Q<Button>("LogViewerBtn");
             if (logViewerBtn != null)
@@ -215,6 +226,23 @@ namespace LootLocker.Extension
             if (logErrorsAsWarningsToggle != null) logErrorsAsWarningsToggle.RegisterValueChangedCallback(evt => SaveLogErrorsAsWarnings(evt.newValue));
             if (logInBuildsToggle != null) logInBuildsToggle.RegisterValueChangedCallback(evt => SaveLogInBuilds(evt.newValue));
             if (allowTokenRefreshToggle != null) allowTokenRefreshToggle.RegisterValueChangedCallback(evt => SaveAllowTokenRefresh(evt.newValue));
+
+            // File config controls
+            if (configFileDropdown != null) configFileDropdown.RegisterValueChangedCallback(OnConfigFileSelected);
+            if (configFileRefreshBtn != null) configFileRefreshBtn.clickable.clicked += OnConfigFileRefreshClick;
+
+            // Per-field local override toggles. The value passed is the field's current value, so
+            // overriding pins what the developer is looking at rather than a stale default.
+#if UNITY_2022_1_OR_NEWER
+            if (logLevelLockBtn != null) logLevelLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.LogLevel, LootLockerJson.SerializeObject(LootLockerConfig.current.logLevel.ToString()));
+#endif
+            if (logErrorsAsWarningsLockBtn != null) logErrorsAsWarningsLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.LogErrorsAsWarnings, LootLockerConfig.current.logErrorsAsWarnings ? "true" : "false");
+            if (logInBuildsLockBtn != null) logInBuildsLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.LogInBuilds, LootLockerConfig.current.logInBuilds ? "true" : "false");
+            if (allowTokenRefreshLockBtn != null) allowTokenRefreshLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.AllowTokenRefresh, LootLockerConfig.current.allowTokenRefresh ? "true" : "false");
         }
 
         private void InitializeLoadingIcon(VisualElement root)

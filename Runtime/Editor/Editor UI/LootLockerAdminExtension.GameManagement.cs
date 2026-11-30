@@ -68,6 +68,7 @@ namespace LootLocker.Extension
             
             Label keyName = new Label();
             keyName.text = string.IsNullOrEmpty(key.name) ? "Unnamed API Key" : key.name;
+            keyName.name = "KeyName";
             
             if (button.name == LootLockerConfig.current.apiKey)
             {
