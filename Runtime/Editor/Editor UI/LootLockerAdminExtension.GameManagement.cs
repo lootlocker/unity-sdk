@@ -60,8 +60,10 @@ namespace LootLocker.Extension
 
         void APIKeyTemplate(KeyResponse key)
         {
-            // Only show game api keys
-            if (key.api_type != "game") return;
+            // Keys that cannot configure a game client are excluded, not shown and greyed out: a
+            // server key is not a degraded choice, it is simply not one. Leaving it visible invites
+            // the developer to select it and then explains at some later step why it did not work.
+            if (!string.Equals(key.api_type, "game", StringComparison.Ordinal)) return;
             Button button = new Button();
             bool isLegacyKey = !(key.api_key.StartsWith("prod_") || key.api_key.StartsWith("dev_"));
             button.name = key.api_key;
@@ -96,9 +98,14 @@ namespace LootLocker.Extension
             else
             {
                 button.AddToClassList("apikey");
-                button.clickable.clickedWithEventInfo += OnAPIKeySelected;
                 button.tooltip = "Click to select this API key.";
             }
+
+            // Registered for every key, including legacy ones, and the handler refuses what it
+            // cannot do. There is no native "disabled button" here, and a legacy key that keeps its
+            // highlighted state can still receive a bubbled click from its own label. Deciding in
+            // one place means the refused case explains itself instead of doing nothing.
+            button.clickable.clickedWithEventInfo += OnAPIKeySelected;
             
             keyName.AddToClassList("apikeyName");
             button.Add(keyName);

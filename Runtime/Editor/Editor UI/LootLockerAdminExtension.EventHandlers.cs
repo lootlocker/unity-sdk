@@ -109,6 +109,15 @@ namespace LootLocker.Extension
             var target = e.target as Button;
             if (target == null) return;
 
+            // Keys that cannot configure a client are excluded from the list entirely, so reaching
+            // here means the key is a candidate. A legacy key is shown for reference only and must
+            // not be selectable, because the SDK cannot authenticate with it.
+            if (!(target.name.StartsWith("prod_") || target.name.StartsWith("dev_")))
+            {
+                ShowPopup("Legacy key", "Legacy keys cannot be selected. Create a new key in the console and select that instead.");
+                return;
+            }
+
             string apiKey = target.name;
 
             // No file config: the asset is the single source of truth, so keep the existing
