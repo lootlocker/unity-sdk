@@ -51,6 +51,21 @@ namespace LootLocker.Admin
             return LootLockerConfig.IsLocallyOverridden(fieldName);
         }
 
+        /// <summary>
+        /// True when this project is set up to use config files, whether or not one is resolved right
+        /// now.
+        ///
+        /// Distinct from <see cref="LootLockerConfig.IsFileConfigActive"/>, which only says whether a
+        /// file is in effect at this instant. That is false both for a project that never used configs
+        /// and for one explicitly set to "None (use config asset)", and the two need opposite
+        /// treatment: the first owns its settings in the asset, the second has opted into config files
+        /// and must not have the asset written behind its back.
+        /// </summary>
+        internal static bool UsesFileConfigs()
+        {
+            return LootLockerConfig.IsFileConfigActive || DiscoveredConfigs.Count > 0;
+        }
+
         #endregion
 
         #region Editing

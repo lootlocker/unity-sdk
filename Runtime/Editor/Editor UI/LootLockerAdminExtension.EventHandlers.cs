@@ -83,11 +83,12 @@ namespace LootLocker.Extension
                         return;
                     }
 
-                    // Under a file config the domain key belongs in the config file, not the asset:
-                    // writing the asset would be overridden on the next refresh and the developer
-                    // would see a value that is not in effect. It is kept here so the next config
-                    // download carries the right game, and the developer is told what to do.
-                    if (LootLockerConfig.IsFileConfigActive)
+                    // When this project uses config files the domain key belongs in the config file,
+                    // not the asset: writing the asset would be overridden on the next refresh and
+                    // the developer would see a value that is not in effect. It is kept here so the
+                    // next config download carries the right game, and the developer is told what
+                    // to do.
+                    if (LootLockerConfigEditorWriter.UsesFileConfigs())
                     {
                         pendingDomainKey = onComplete.game.domain_key;
                         ShowPopup(
@@ -122,9 +123,14 @@ namespace LootLocker.Extension
 
             string apiKey = target.name;
 
-            // No file config: the asset is the single source of truth, so keep the existing
-            // behaviour exactly.
-            if (!LootLockerConfig.IsFileConfigActive)
+            // Branch on how the project is *configured* to use configs, not on whether one
+            // currently resolved.
+            //
+            // `IsFileConfigActive` is false whenever no file config is in effect, which includes
+            // the "None (use config asset)" selection. Gating on it meant selecting a key in that
+            // state silently wrote the asset and downloaded nothing, so the developer could never
+            // get out of the asset-only mode the extension is meant to replace.
+            if (!LootLockerConfigEditorWriter.UsesFileConfigs())
             {
                 LootLockerConfig.current.apiKey = apiKey;
                 SwapNewSelectedKey();
