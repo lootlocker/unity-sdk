@@ -66,10 +66,16 @@ namespace LootLocker.Extension
             bool isLegacyKey = !(key.api_key.StartsWith("prod_") || key.api_key.StartsWith("dev_"));
             button.name = key.api_key;
 
-            // The raw name is kept on the button so it can be read back for config-file naming.
-            // Reading it from the label instead would pick up the "Unnamed API Key" placeholder and
-            // give every unnamed key the same derived file name.
-            button.userData = key.name;
+            // Everything the config-file flow needs about this key, kept on the button. Reading it
+            // back from the label would return the "Unnamed API Key" placeholder, and guessing the
+            // game id from the selector is what made selecting a key fail with "does not belong to
+            // this game": keys belong to the game in key.game_id, which is authoritative.
+            button.userData = new AdminApiKeyInfo
+            {
+                api_key = key.api_key,
+                name = key.name,
+                game_id = key.game_id,
+            };
             
             Label keyName = new Label();
             keyName.text = string.IsNullOrEmpty(key.name) ? "Unnamed API Key" : key.name;

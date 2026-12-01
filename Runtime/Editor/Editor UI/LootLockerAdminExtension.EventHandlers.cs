@@ -134,7 +134,18 @@ namespace LootLocker.Extension
         /// </summary>
         private void DownloadConfigForKey(string apiKey)
         {
-            string keyName = FindKeyName(apiKey);
+            // The key's own game id, not the selector's. The selector's id comes from the user
+            // information payload and does not reliably match the game a key belongs to, which is
+            // what made every selection fail with "the selected API key does not belong to this
+            // game".
+            AdminApiKeyInfo keyInfo = FindKeyInfo(apiKey);
+            if (keyInfo == null || keyInfo.game_id <= 0)
+            {
+                ShowPopup("Cannot create config", "The selected key is no longer in the list. Refresh the API keys and try again.");
+                return;
+            }
+
+            string keyName = keyInfo.name;
             string preferredId = LootLockerAdminConfigDownload.DeriveConfigId(keyName);
 
             if (string.IsNullOrEmpty(keyName) || string.IsNullOrEmpty(preferredId))
@@ -189,20 +200,12 @@ namespace LootLocker.Extension
                 return;
             }
 
-            // Keys belong to the game's development environment, not to the production game id the
-            // selector stores. RefreshAPIKeys and CreateNewAPIKey already use development.id for the
-            // same reason: the sdk_packages route validates that the key belongs to the game id in
-            // the path, so the production id rejects every key with
-            // "the selected API key does not belong to this game".
-            if (!TryGetKeyGameId(out int keyGameId))
-            {
-                ShowPopup("Cannot create config", "No active Game found!");
-                return;
-            }
-
+            // Keys belong to the game the key itself reports, not to the id the game selector
+            // stores. RefreshAPIKeys and CreateNewAPIKey use development.id for the same reason,
+            // but the key's own game_id is authoritative and needs no guessing.
             ShowLoadingAndExecute(() =>
             {
-                LootLockerAdminManager.GenerateSDKConfig(keyGameId, json, (response) =>
+                LootLockerAdminManager.GenerateSDKConfig(keyInfo.game_id, json, (response) =>
                 {
                     HideLoading();
 
@@ -253,7 +256,13 @@ namespace LootLocker.Extension
             return $"\n\nNote: this machine has local overrides for {string.Join(", ", names.ToArray())}. Those values will be written into the new shared config file.";
         }
 
-        private string FindKeyName(string apiKey)
+        /// <summary>
+        /// Looks up what is known about a rendered key.
+        ///
+        /// Returns null when the key is no longer in the list, which happens if it was created in
+        /// another window after this one was drawn.
+        /// </summary>
+        private AdminApiKeyInfo FindKeyInfo(string apiKey)
         {
             if (apiKeyList == null)
             {
@@ -268,42 +277,10 @@ namespace LootLocker.Extension
                     continue;
                 }
 
-                // Prefer the raw name stashed on the button. Falling back to the label would return
-                // the "Unnamed API Key" placeholder, which is not a name and would give every
-                // unnamed key the same config file.
-                string rawName = button.userData as string;
-                if (!string.IsNullOrEmpty(rawName))
-                {
-                    return rawName;
-                }
-
-                return null;
+                return button.userData as AdminApiKeyInfo;
             }
 
             return null;
-        }
-        /// <summary>
-        /// The game id that owns API keys, which is the development environment id rather than the
-        /// production game id the selector stores.
-        ///
-        /// Keys are listed and created under the development id
-        /// (<see cref="RefreshAPIKeys"/> and <see cref="CreateNewAPIKey"/>), so a request that
-        /// validates a key has to use the same id. The sdk_packages route checks that the supplied
-        /// key belongs to the game id in its path, and the production id rejects every key with
-        /// "the selected API key does not belong to this game".
-        /// </summary>
-        private bool TryGetKeyGameId(out int keyGameId)
-        {
-            keyGameId = 0;
-
-            int selectedGameId = LootLockerEditorData.GetSelectedGame();
-            if (selectedGameId == 0 || !gameData.TryGetValue(selectedGameId, out LootLocker.Extension.DataTypes.Game game) || game?.development == null)
-            {
-                return false;
-            }
-
-            keyGameId = game.development.id;
-            return true;
         }
 
         private void LicenseCountdownIconClick(MouseDownEvent evt)
