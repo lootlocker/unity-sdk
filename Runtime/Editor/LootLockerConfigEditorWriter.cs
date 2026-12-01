@@ -66,45 +66,6 @@ namespace LootLocker.Admin
             return LootLockerConfig.IsFileConfigActive || DiscoveredConfigs.Count > 0;
         }
 
-        /// <summary>
-        /// Restores the admin session token after a config reload cleared it.
-        ///
-        /// Applying a full shared config deliberately clears <c>adminToken</c>, so a config file
-        /// committed to a repository cannot carry a session. That is right at load time, but wrong
-        /// when the admin extension itself triggers the reload: the developer is signed in, the
-        /// token is dropped, and every following admin request fails with "no x-auth-token header
-        /// supplied". The token is editor session state, and EditorPrefs is its real home, so it is
-        /// restored from there rather than from the value the reload discarded.
-        /// </summary>
-        private static void RestoreAdminSession()
-        {
-            LootLockerConfig config = LootLockerConfig.current;
-            if (config == null || !string.IsNullOrEmpty(config.adminToken))
-            {
-                return;
-            }
-
-            string token = LootLocker.Extension.LootLockerEditorData.GetAdminToken();
-            if (!string.IsNullOrEmpty(token))
-            {
-                config.adminToken = token;
-            }
-        }
-
-        /// <summary>
-        /// Re-reads the config file state, keeping the admin session alive across the reload.
-        ///
-        /// Every editor-side reload must go through this. Calling
-        /// <see cref="LootLockerConfig.RefreshFileConfigState"/> directly signs the developer out of
-        /// the admin extension as a side effect, which surfaces as a 403 on the next admin call
-        /// rather than as anything that looks like a sign-out.
-        /// </summary>
-        internal static void RefreshKeepingAdminSession(bool force = true)
-        {
-            LootLockerConfig.RefreshFileConfigState(force);
-            RestoreAdminSession();
-        }
-
         #endregion
 
         #region Editing
@@ -172,7 +133,7 @@ namespace LootLocker.Admin
 
             ClearValidation();
             InvalidateDiscovery();
-            RefreshKeepingAdminSession();
+            LootLockerConfig.RefreshFileConfigState(force: true);
             return true;
         }
 
@@ -188,7 +149,7 @@ namespace LootLocker.Admin
 
             ClearValidation();
             InvalidateDiscovery();
-            RefreshKeepingAdminSession();
+            LootLockerConfig.RefreshFileConfigState(force: true);
             return true;
         }
 
@@ -202,7 +163,7 @@ namespace LootLocker.Admin
                 return false;
             }
 
-            RefreshKeepingAdminSession();
+            LootLockerConfig.RefreshFileConfigState(force: true);
             return true;
         }
 
@@ -229,7 +190,7 @@ namespace LootLocker.Admin
             // Restoring the authored values dropped whatever the file layers had applied, so put
             // them back. Without this the live config would silently lose the file config's values
             // until the next reload.
-            RefreshKeepingAdminSession();
+            LootLockerConfig.RefreshFileConfigState(force: true);
         }
 
         #endregion
@@ -309,7 +270,7 @@ namespace LootLocker.Admin
             ClearValidation();
             InvalidateDiscovery();
 
-            RefreshKeepingAdminSession();
+            LootLockerConfig.RefreshFileConfigState(force: true);
             return true;
         }
 
