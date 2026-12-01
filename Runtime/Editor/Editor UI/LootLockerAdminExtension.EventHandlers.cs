@@ -220,33 +220,59 @@ namespace LootLocker.Extension
             // Keys belong to the game the key itself reports, not to the id the game selector
             // stores. RefreshAPIKeys and CreateNewAPIKey use development.id for the same reason,
             // but the key's own game_id is authoritative and needs no guessing.
+            //
+            // FinishLoading runs first in every path, including an exception: the loading overlay is
+            // the only thing standing between the developer and the window, so leaving it up on a
+            // failure locks the whole extension behind a spinner with no way back.
             ShowLoadingAndExecute(() =>
             {
-                LootLockerAdminManager.GenerateSDKConfig(keyInfo.game_id, json, (response) =>
+                bool finished = false;
+                Action finish = () =>
                 {
+                    if (finished)
+                    {
+                        return;
+                    }
+
+                    finished = true;
                     HideLoading();
+                };
 
-                    if (!response.success || string.IsNullOrEmpty(response.text))
+                try
+                {
+                    LootLockerAdminManager.GenerateSDKConfig(keyInfo.game_id, json, (response) =>
                     {
-                        string message = response.errorData != null && !string.IsNullOrEmpty(response.errorData.message)
-                            ? response.errorData.message
-                            : "The config file could not be generated.";
-                        ShowPopup("Error", message);
-                        return;
-                    }
+                        finish();
 
-                    // The confirmation above already explained that overrides are baked into the new
-                    // file, so selecting it must not ask the same question again.
-                    if (!LootLockerAdminConfigDownload.WriteAndSelect(id, response.text, confirmOverrideReset: false))
-                    {
-                        ShowPopup("Error", $"The config file was downloaded but could not be written to 'LootLockerConfig-{id}.bytes'.");
-                        return;
-                    }
+                        if (!response.success || string.IsNullOrEmpty(response.text))
+                        {
+                            string message = response.errorData != null && !string.IsNullOrEmpty(response.errorData.message)
+                                ? response.errorData.message
+                                : "The config file could not be generated.";
+                            ShowPopup("Error", message);
+                            return;
+                        }
 
-                    pendingDomainKey = null;
-                    SwapNewSelectedKey();
-                    ShowPopup("Config File Selected", $"Config file 'LootLockerConfig-{id}.bytes' was created for key '{keyName}' and is now active.", Color.green);
-                });
+                        // The confirmation above already explained that overrides are baked into the
+                        // new file, so selecting it must not ask the same question again.
+                        if (!LootLockerAdminConfigDownload.WriteAndSelect(id, response.text, confirmOverrideReset: false))
+                        {
+                            ShowPopup("Error", $"The config file was downloaded but could not be written to 'LootLockerConfig-{id}.bytes'.");
+                            return;
+                        }
+
+                        pendingDomainKey = null;
+                        SwapNewSelectedKey();
+                        ShowPopup("Config File Selected", $"Config file 'LootLockerConfig-{id}.bytes' was created for key '{keyName}' and is now active.", Color.green);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    // A throw here would escape before HideLoading and leave the overlay up for good.
+                    finish();
+                    LootLockerLogger.Log($"Config file download failed: {ex.Message}", LootLockerLogger.LogLevel.Error);
+                    ShowPopup("Error", $"The config file could not be generated: {ex.Message}");
+                }
             });
         }
 
@@ -343,7 +369,20 @@ namespace LootLocker.Extension
         {
             EditorApplication.update += OnEditorUpdate;
             if (loadingPage != null) loadingPage.style.display = DisplayStyle.Flex;
-            action?.Invoke();
+
+            try
+            {
+                action?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                // The overlay must never outlive a failed action. Callers are responsible for their
+                // own error reporting, but leaving the developer stuck behind a spinner is worse
+                // than any error message, so the display is restored here whatever happens.
+                HideLoading();
+                LootLockerLogger.Log($"Admin extension action failed: {ex.Message}", LootLockerLogger.LogLevel.Error);
+                ShowPopup("Error", ex.Message);
+            }
         }
 
         private void HideLoading()
