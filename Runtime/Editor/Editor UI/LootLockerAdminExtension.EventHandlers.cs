@@ -137,9 +137,17 @@ namespace LootLocker.Extension
             string keyName = FindKeyName(apiKey);
             string preferredId = LootLockerAdminConfigDownload.DeriveConfigId(keyName);
 
+            if (string.IsNullOrEmpty(keyName) || string.IsNullOrEmpty(preferredId))
+            {
+                // Unnamed keys are common, and the console shows them all as "Unnamed API Key".
+                // Falling back to the key itself keeps the file name unique and recognisable
+                // instead of giving every unnamed key one shared config file.
+                preferredId = LootLockerAdminConfigDownload.DeriveConfigIdFromKey(apiKey);
+            }
+
             if (string.IsNullOrEmpty(preferredId))
             {
-                ShowPopup("Cannot create config", "The selected key has no usable name to derive a config file name from. Rename the key in the console and try again.");
+                ShowPopup("Cannot create config", "The selected key has no name and no usable characters to derive a config file name from.");
                 return;
             }
 
@@ -260,19 +268,20 @@ namespace LootLocker.Extension
                     continue;
                 }
 
-                foreach (var child in button.Children())
+                // Prefer the raw name stashed on the button. Falling back to the label would return
+                // the "Unnamed API Key" placeholder, which is not a name and would give every
+                // unnamed key the same config file.
+                string rawName = button.userData as string;
+                if (!string.IsNullOrEmpty(rawName))
                 {
-                    var label = child as Label;
-                    if (label != null && label.name == "KeyName")
-                    {
-                        return label.text;
-                    }
+                    return rawName;
                 }
+
+                return null;
             }
 
             return null;
         }
-
         /// <summary>
         /// The game id that owns API keys, which is the development environment id rather than the
         /// production game id the selector stores.

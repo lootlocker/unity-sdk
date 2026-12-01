@@ -65,6 +65,11 @@ namespace LootLocker.Extension
             Button button = new Button();
             bool isLegacyKey = !(key.api_key.StartsWith("prod_") || key.api_key.StartsWith("dev_"));
             button.name = key.api_key;
+
+            // The raw name is kept on the button so it can be read back for config-file naming.
+            // Reading it from the label instead would pick up the "Unnamed API Key" placeholder and
+            // give every unnamed key the same derived file name.
+            button.userData = key.name;
             
             Label keyName = new Label();
             keyName.text = string.IsNullOrEmpty(key.name) ? "Unnamed API Key" : key.name;

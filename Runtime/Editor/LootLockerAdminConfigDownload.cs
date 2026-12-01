@@ -152,6 +152,30 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
+        /// Derives a config identifier from the key value itself, for keys that have no name.
+        ///
+        /// Unnamed keys are common and all render as "Unnamed API Key", so naming the file after the
+        /// label would give every one of them the same file. A short prefix of the key is still
+        /// recognisable in the dropdown and is unique per key.
+        /// </summary>
+        internal static string DeriveConfigIdFromKey(string apiKey)
+        {
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return null;
+            }
+
+            // The environment prefix ("dev_" / "prod_") identifies nothing useful on its own, but it
+            // is the readable part of the key, so keep it and take a short suffix for uniqueness.
+            const int prefixLength = 8;
+            string prefix = apiKey.Length > prefixLength ? apiKey.Substring(0, prefixLength) : apiKey;
+
+            // The key is a credential. Only a short, non-secret prefix is used, and never the whole
+            // value, so a config file name cannot become a way to read a key out of a repository.
+            return DeriveConfigId($"key-{prefix}");
+        }
+
+        /// <summary>
         /// Absolute path of the config file for an identifier.
         /// </summary>
         internal static string ConfigFilePathForId(string id)
