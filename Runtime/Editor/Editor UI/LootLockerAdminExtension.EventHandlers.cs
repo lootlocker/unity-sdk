@@ -181,9 +181,20 @@ namespace LootLocker.Extension
                 return;
             }
 
+            // Keys belong to the game's development environment, not to the production game id the
+            // selector stores. RefreshAPIKeys and CreateNewAPIKey already use development.id for the
+            // same reason: the sdk_packages route validates that the key belongs to the game id in
+            // the path, so the production id rejects every key with
+            // "the selected API key does not belong to this game".
+            if (!TryGetKeyGameId(out int keyGameId))
+            {
+                ShowPopup("Cannot create config", "No active Game found!");
+                return;
+            }
+
             ShowLoadingAndExecute(() =>
             {
-                LootLockerAdminManager.GenerateSDKConfig(LootLockerEditorData.GetSelectedGame(), json, (response) =>
+                LootLockerAdminManager.GenerateSDKConfig(keyGameId, json, (response) =>
                 {
                     HideLoading();
 
@@ -260,6 +271,30 @@ namespace LootLocker.Extension
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The game id that owns API keys, which is the development environment id rather than the
+        /// production game id the selector stores.
+        ///
+        /// Keys are listed and created under the development id
+        /// (<see cref="RefreshAPIKeys"/> and <see cref="CreateNewAPIKey"/>), so a request that
+        /// validates a key has to use the same id. The sdk_packages route checks that the supplied
+        /// key belongs to the game id in its path, and the production id rejects every key with
+        /// "the selected API key does not belong to this game".
+        /// </summary>
+        private bool TryGetKeyGameId(out int keyGameId)
+        {
+            keyGameId = 0;
+
+            int selectedGameId = LootLockerEditorData.GetSelectedGame();
+            if (selectedGameId == 0 || !gameData.TryGetValue(selectedGameId, out LootLocker.Extension.DataTypes.Game game) || game?.development == null)
+            {
+                return false;
+            }
+
+            keyGameId = game.development.id;
+            return true;
         }
 
         private void LicenseCountdownIconClick(MouseDownEvent evt)
