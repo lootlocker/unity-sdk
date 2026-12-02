@@ -497,6 +497,65 @@ namespace LootLockerTests.PlayMode
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void Json_DeserializingCatalogListingWithItemTemplate_Succeeds()
+        {
+            // Given
+            const string catalogListingResponse =
+                "{\"success\":true,\"catalog\":{\"name\":\"store\",\"key\":\"store\",\"id\":\"01HBBBBBBBBBBBBBBBBBBBBBBB\"}," +
+                "\"entries\":[{\"created_at\":\"2024-01-01T00:00:00Z\",\"listings\":{},\"entity_kind\":\"item_template\",\"entity_name\":\"Sword\"," +
+                "\"prices\":[],\"entity_id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\",\"catalog_listing_id\":\"01HDDDDDDDDDDDDDDDDDDDDDDD\"," +
+                "\"purchasable\":true,\"non_refundable\":false,\"metadata\":[]}]," +
+                "\"assets_details\":[],\"progression_points_details\":[],\"progression_resets_details\":[],\"currency_details\":[],\"group_details\":[]," +
+                "\"item_template_details\":[{\"name\":\"Sword\",\"item_type\":\"instanced\",\"consumable\":false," +
+                "\"id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\",\"catalog_listing_id\":\"01HDDDDDDDDDDDDDDDDDDDDDDD\"}]," +
+                "\"pagination\":{\"total\":1,\"offset\":0,\"per_page\":25,\"last_page\":1,\"current_page\":1,\"next_page\":null,\"prev_page\":null}}";
+
+            // When
+            var deserialized = new LootLockerListCatalogPricesV2Response(
+                new LootLockerResponse { success = true, statusCode = 200, text = catalogListingResponse });
+
+            // Then
+            Assert.IsTrue(deserialized.success, "Not deserialized successfully");
+            Assert.AreEqual(1, deserialized.entries.Length, "Wrong number of entries");
+            Assert.AreEqual(LootLockerCatalogEntryEntityKind.item_template, deserialized.entries[0].entity_kind, "Wrong entity kind");
+            Assert.IsNotNull(deserialized.item_template_details, "item_template_details is null");
+            Assert.AreEqual(1, deserialized.item_template_details.Count, "Wrong number of item template details");
+
+            var detail = deserialized.item_template_details[deserialized.entries[0].GetItemDetailsKey()];
+            Assert.AreEqual("Sword", detail.name, "Wrong item template name");
+            Assert.AreEqual(LootLockerItemType.instanced, detail.item_type, "Wrong item template item type");
+            Assert.IsFalse(detail.consumable, "Wrong item template consumable value");
+
+            var inlined = deserialized.GetLootLockerInlinedCatalogEntries();
+            Assert.AreEqual(1, inlined.Length, "Wrong number of inlined entries");
+            Assert.IsNotNull(inlined[0].item_template_details, "Inlined item template details is null");
+            Assert.AreEqual("Sword", inlined[0].item_template_details.name, "Wrong inlined item template name");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void Json_DeserializingRewardNotificationWithItemTemplate_Succeeds()
+        {
+            // Given
+            const string rewardBody =
+                "{\"kind\":\"item_template\",\"item_template\":{\"created_at\":\"2024-01-01T00:00:00Z\"," +
+                "\"details\":{\"name\":\"Sword\",\"item_type\":\"instanced\",\"consumable\":false,\"id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\"}," +
+                "\"item_template_id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\",\"count\":3,\"reward_id\":\"01HEEEEEEEEEEEEEEEEEEEEEEEE\"}}";
+
+            // When
+            var deserialized = LootLockerJson.DeserializeObject<LootLockerNotificationContentRewardBody>(rewardBody);
+
+            // Then
+            Assert.IsNotNull(deserialized, "Not deserialized, is null");
+            Assert.AreEqual(LootLockerNotificationContentKind.item_template, deserialized.Kind, "Wrong reward kind");
+            Assert.IsNotNull(deserialized.Item_template, "Item_template is null");
+            Assert.AreEqual("01HCCCCCCCCCCCCCCCCCCCCCCC", deserialized.Item_template.Item_template_id, "Wrong item template id");
+            Assert.AreEqual(3, deserialized.Item_template.Count, "Wrong item template count");
+            Assert.IsNotNull(deserialized.Item_template.Details, "Item template details is null");
+            Assert.AreEqual("Sword", deserialized.Item_template.Details.Name, "Wrong item template name");
+            Assert.AreEqual(LootLockerItemType.instanced, deserialized.Item_template.Details.Item_type, "Wrong item template item type");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void Json_DeserializingCheckDLCsResponse_Succeeds()
         {
             // Given
