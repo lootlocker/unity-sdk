@@ -227,6 +227,16 @@ namespace LootLocker
          */
         public string apiKey;
 #if UNITY_EDITOR
+        /// <summary>
+        /// In-memory cache of the admin session token, restored from editor prefs when the window
+        /// opens and used to build the x-auth-token header.
+        ///
+        /// Deliberately not serialized. Persisting it would write a live session into
+        /// LootLockerConfig.asset, which is committed to version control, and the only thing standing
+        /// between that and a leaked credential was a clear-before-save. Editor prefs is the durable
+        /// home; this field is only the copy the HTTP layer reads.
+        /// </summary>
+        [NonSerialized]
         [HideInInspector] public string adminToken = null;
 #endif
         [HideInInspector] public string domainKey;
