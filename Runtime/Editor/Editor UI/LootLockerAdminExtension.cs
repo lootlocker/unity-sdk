@@ -92,11 +92,6 @@ namespace LootLocker.Extension
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
 
         // File config UI
-        private Label settingsFileConfigBanner;
-        private VisualElement configFileSection;
-        private DropdownField configFileDropdown;
-        private Button configFileRefreshBtn;
-        private Label configFileMissingWarning;
         private Button logLevelLockBtn, logErrorsAsWarningsLockBtn, logInBuildsLockBtn, allowTokenRefreshLockBtn;
 
         // Settings flow: fields that only exist in the extension's own settings view
@@ -109,7 +104,9 @@ namespace LootLocker.Extension
         private Label presenceCostWarning;
         private VisualElement saveToConfigSection;
         private Button saveToConfigBtn;
-        private Label consoleConfigNotice;
+        private VisualElement consoleConfigSection;
+        private Button consoleConfigBtn;
+        private Button manageKeysBtn;
 
         /// <summary>
         /// Domain key of a game the developer just picked, held until a config file is created for

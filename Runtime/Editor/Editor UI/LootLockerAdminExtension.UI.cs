@@ -152,11 +152,6 @@ namespace LootLocker.Extension
             allowTokenRefreshToggle = root.Q<Toggle>("AllowTokenRefreshToggle");
 
             // File config elements
-            settingsFileConfigBanner = root.Q<Label>("SettingsFileConfigBanner");
-            configFileSection = root.Q<VisualElement>("ConfigFileSection");
-            configFileDropdown = root.Q<DropdownField>("ConfigFileDropdown");
-            configFileRefreshBtn = root.Q<Button>("ConfigFileRefreshBtn");
-            configFileMissingWarning = root.Q<Label>("ConfigFileMissingWarning");
             logLevelLockBtn = root.Q<Button>("LogLevelLockBtn");
             logErrorsAsWarningsLockBtn = root.Q<Button>("LogErrorsAsWarningsLockBtn");
             logInBuildsLockBtn = root.Q<Button>("LogInBuildsLockBtn");
@@ -179,7 +174,9 @@ namespace LootLocker.Extension
             presenceCostWarning = root.Q<Label>("PresenceCostWarning");
             saveToConfigSection = root.Q<VisualElement>("SaveToConfigSection");
             saveToConfigBtn = root.Q<Button>("SaveToConfigBtn");
-            consoleConfigNotice = root.Q<Label>("ConsoleConfigNotice");
+            consoleConfigSection = root.Q<VisualElement>("ConsoleConfigSection");
+            consoleConfigBtn = root.Q<Button>("ConsoleConfigBtn");
+            manageKeysBtn = root.Q<Button>("ManageKeysBtn");
 
             // Log Viewer button
             Button logViewerBtn = root.Q<Button>("LogViewerBtn");
@@ -248,11 +245,7 @@ namespace LootLocker.Extension
             if (allowTokenRefreshToggle != null) allowTokenRefreshToggle.RegisterValueChangedCallback(evt => SaveAllowTokenRefresh(evt.newValue));
 
             // File config controls
-            if (configFileDropdown != null) configFileDropdown.RegisterValueChangedCallback(OnConfigFileSelected);
-            if (configFileRefreshBtn != null) configFileRefreshBtn.clickable.clicked += OnConfigFileRefreshClick;
-
-            // Per-field local override toggles. The value passed is the field's current value, so
-            // overriding pins what the developer is looking at rather than a stale default.
+            if (saveToConfigBtn != null) saveToConfigBtn.clickable.clicked += OnSaveToConfigClick;
 #if UNITY_2022_1_OR_NEWER
             if (logLevelLockBtn != null) logLevelLockBtn.clickable.clicked += () =>
                 ToggleOverride(LootLockerConfigFields.LogLevel, LootLockerJson.SerializeObject(LootLockerConfig.current.logLevel.ToString()));
@@ -287,6 +280,8 @@ namespace LootLocker.Extension
                 ToggleOverride(LootLockerConfigFields.EnablePresenceInEditor, LootLockerConfig.current.enablePresenceInEditor ? "true" : "false");
 
             if (saveToConfigBtn != null) saveToConfigBtn.clickable.clicked += OnSaveToConfigClick;
+            if (consoleConfigBtn != null) consoleConfigBtn.clickable.clicked += OnOpenConsoleConfigClick;
+            if (manageKeysBtn != null) manageKeysBtn.clickable.clicked += OnManageKeysClick;
         }
 
         private void InitializeLoadingIcon(VisualElement root)

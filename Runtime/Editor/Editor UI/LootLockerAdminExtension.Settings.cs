@@ -12,6 +12,12 @@ namespace LootLocker.Extension
 {
     public partial class LootLockerAdminExtension : EditorWindow
     {
+        /// <summary>
+        /// Base URL of the LootLocker console, used for the outbound links to key and config
+        /// management. Those actions live in the console; the extension only links to them.
+        /// </summary>
+        private const string ConsoleBaseUrl = "https://console.lootlocker.com";
+
         // Settings save methods. Every write goes through LootLockerConfigEditorWriter so this
         // window obeys the same ownership rules as Project Settings: a setting governed by a file
         // config is never written into the committed asset.
@@ -105,7 +111,6 @@ namespace LootLocker.Extension
                 gameVersionWarning.style.display = DisplayStyle.None;
 
             LoadExtensionOnlySettings();
-            RefreshConfigFileSection();
             RefreshSettingsLockState();
         }
 
@@ -182,23 +187,7 @@ namespace LootLocker.Extension
             ApplyLockState(LootLockerConfigFields.EnablePresenceInEditor, enablePresenceInEditorToggle, enablePresenceInEditorLockBtn);
 
             RefreshSaveToConfigState();
-            RefreshConsoleConfigNotice();
-
-            if (settingsFileConfigBanner != null)
-            {
-                if (LootLockerConfig.IsFileConfigActive)
-                {
-                    string id = LootLockerConfig.GetResolvedFileConfigId();
-                    string name = string.IsNullOrEmpty(id) ? "LootLockerConfig.bytes" : $"LootLockerConfig-{id}.bytes";
-                    settingsFileConfigBanner.text =
-                        $"Settings are controlled by the config file '{name}'. Click the closed padlock next to a setting to override it for this machine only, or edit the config file to change it for everyone.";
-                    settingsFileConfigBanner.style.display = DisplayStyle.Flex;
-                }
-                else
-                {
-                    settingsFileConfigBanner.style.display = DisplayStyle.None;
-                }
-            }
+            RefreshConsoleConfigSection();
         }
 
         private static void ApplyLockState(string fieldName, VisualElement field, Button lockButton)
@@ -245,10 +234,12 @@ namespace LootLocker.Extension
         }
 
         /// <summary>
-        /// Shows the save button only when there is a config file to write into.
+        /// Shows the save button only when there is something to save.
         ///
-        /// The button re-renders the selected file from the settings on screen. Without a selected
-        /// file there is nothing to replace, and creating one is the API key flow's job.
+        /// The button re-renders the selected file from the settings on screen, so it needs a selected
+        /// file to write into and at least one local override to write. Without an override the file
+        /// already matches what is in effect, and offering the button would invite a no-op that
+        /// rewrites a committed file for nothing.
         /// </summary>
         private void RefreshSaveToConfigState()
         {
@@ -260,31 +251,87 @@ namespace LootLocker.Extension
             bool hasSelectedConfig = LootLockerConfig.current != null
                 && !string.IsNullOrEmpty(LootLockerConfig.current.selectedFileConfigId);
 
-            saveToConfigSection.style.display = hasSelectedConfig ? DisplayStyle.Flex : DisplayStyle.None;
+            bool hasOverrides = LootLockerConfig.LocalOverrideFields != null
+                && LootLockerConfig.LocalOverrideFields.Count > 0;
+
+            saveToConfigSection.style.display = hasSelectedConfig && hasOverrides
+                ? DisplayStyle.Flex
+                : DisplayStyle.None;
         }
 
         /// <summary>
-        /// Points at the console when the settings are file-controlled.
+        /// Offers a way to get more config files when the settings are file-controlled.
         ///
-        /// A developer who needs a config file that does not exist yet has no way to make one from
-        /// here, so the notice says where to get one rather than leaving them to guess.
+        /// The extension can only re-render the config it already has. Creating another one is a
+        /// console action, so the link goes there rather than leaving the developer to guess.
         /// </summary>
-        private void RefreshConsoleConfigNotice()
+        private void RefreshConsoleConfigSection()
         {
-            if (consoleConfigNotice == null)
+            if (consoleConfigSection == null)
             {
                 return;
             }
 
-            if (!LootLockerConfig.IsFileConfigActive)
+            consoleConfigSection.style.display = LootLockerConfig.IsFileConfigActive
+                ? DisplayStyle.Flex
+                : DisplayStyle.None;
+        }
+
+        /// <summary>
+        /// Opens the console's SDK page for the current game, where config files are generated.
+        /// </summary>
+        private void OnOpenConsoleConfigClick()
+        {
+            int gameId = ResolveConsoleGameId();
+            if (gameId <= 0)
             {
-                consoleConfigNotice.style.display = DisplayStyle.None;
+                ShowPopup("Cannot open console", "The game could not be determined. Select a game and an API key first.");
                 return;
             }
 
-            consoleConfigNotice.text =
-                "These settings come from a config file. To add another config file, download one from the LootLocker console: https://console.lootlocker.com";
-            consoleConfigNotice.style.display = DisplayStyle.Flex;
+            Application.OpenURL($"{ConsoleBaseUrl}/{gameId}/settings/sdk");
+        }
+
+        /// <summary>
+        /// Opens the console's API key page for the current game, where keys can be rotated, renamed,
+        /// revoked and deleted.
+        ///
+        /// The extension can only create and select keys; everything else is a console action.
+        /// </summary>
+        private void OnManageKeysClick()
+        {
+            int gameId = ResolveConsoleGameId();
+            if (gameId <= 0)
+            {
+                ShowPopup("Cannot open console", "The game could not be determined. Select a game first.");
+                return;
+            }
+
+            Application.OpenURL($"{ConsoleBaseUrl}/{gameId}/settings/api-keys");
+        }
+
+        /// <summary>
+        /// The game id the console uses in its URLs.
+        ///
+        /// The console routes on the development id (it selects `game.development?.id ?? game.id`),
+        /// which is the same id API keys belong to, so the key's own game id is the right value here.
+        /// </summary>
+        private int ResolveConsoleGameId()
+        {
+            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
+            AdminApiKeyInfo keyInfo = FindKeyInfo(apiKey);
+            if (keyInfo != null && keyInfo.game_id > 0)
+            {
+                return keyInfo.game_id;
+            }
+
+            int selectedGameId = LootLockerEditorData.GetSelectedGame();
+            if (selectedGameId != 0 && gameData.TryGetValue(selectedGameId, out LootLocker.Extension.DataTypes.Game game) && game?.development != null)
+            {
+                return game.development.id;
+            }
+
+            return 0;
         }
 
         /// <summary>

@@ -57,19 +57,11 @@
                 <ui:VisualElement name="Keys" style="flex-grow: 1; align-self: stretch; align-items: center; justify-content: flex-start; -unity-text-align: middle-center; flex-direction: column; min-width: 300px;">
                     <ui:Label tabindex="-1" text="API Keys" display-tooltip-when-elided="true" name="Title" style="font-size: 24px; align-items: auto; justify-content: space-evenly; align-self: center; margin-bottom: 0; padding-bottom: 0;" />
                     <ui:Label tabindex="-1" text="Select a key to use" display-tooltip-when-elided="true" name="Title" style="font-size: 14px; align-items: auto; justify-content: space-evenly; align-self: center; margin-bottom: 10px; padding-top: 0; margin-top: 0;" />
+                    <ui:Button text="Manage API keys in the console" name="ManageKeysBtn" style="font-size: 12px; padding: 4px 10px; margin-bottom: 12px;" />
                     <ui:ScrollView name="APIKeyList" style="background-color: rgb(53, 53, 53); flex-direction: column-reverse;" />
                 </ui:VisualElement>
             </ui:VisualElement>            <ui:VisualElement name="SettingsFlow" style="flex-grow: 1; flex-direction: column; display: none; padding: 32px; align-items: flex-start;">
                 <ui:Label text="LootLocker Settings" style="font-size: 24px; margin-bottom: 16px;" />
-                <ui:Label name="SettingsFileConfigBanner" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-bottom: 16px; display: none;" />
-                <ui:VisualElement name="ConfigFileSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
-                    <ui:Label text="Config File" style="margin-bottom: 4px;" />
-                    <ui:VisualElement style="flex-direction: row; align-items: center;">
-                        <ui:DropdownField name="ConfigFileDropdown" style="min-width: 200px; margin-right: 8px;" />
-                        <ui:Button text="Refresh" name="ConfigFileRefreshBtn" style="font-size: 12px; padding: 4px 8px;" />
-                    </ui:VisualElement>
-                    <ui:Label name="ConfigFileMissingWarning" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-top: 4px; display: none;" />
-                </ui:VisualElement>
                 <ui:Label text="Game Version" style="margin-bottom: 4px;" />
                 <ui:TextField name="GameVersionField" style="margin-bottom: 12px; min-width: 200px;" />
                 <ui:Label name="GameVersionWarning" text="" style="color: rgb(255,80,80); margin-bottom: 8px; display: none;" />
@@ -122,7 +114,10 @@
                     <ui:Button text="Save to config file" name="SaveToConfigBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 10px; margin-bottom: 4px;" />
                     <ui:Label name="SaveToConfigHint" text="Re-renders the selected config file from the settings above." style="color: rgb(160, 160, 160); white-space: normal; font-size: 11px;" />
                 </ui:VisualElement>
-                <ui:Label name="ConsoleConfigNotice" text="" style="color: rgb(160, 160, 160); white-space: normal; margin-bottom: 16px; display: none;" />
+                <ui:VisualElement name="ConsoleConfigSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
+                    <ui:Button text="Manage config files in the console" name="ConsoleConfigBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 10px; margin-bottom: 4px;" />
+                    <ui:Label name="ConsoleConfigHint" text="Create, download and manage config files for this game." style="color: rgb(160, 160, 160); white-space: normal; font-size: 11px;" />
+                </ui:VisualElement>
                 <ui:Button text="← Back" name="SettingsBackBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 8px; background-color: rgba(80, 80, 80, 0.3); border-color: rgba(120, 120, 120, 0.5); color: rgb(180, 180, 180);" />
             </ui:VisualElement>
             <!-- LogViewerFlow and all log viewer UI elements have been removed. -->
