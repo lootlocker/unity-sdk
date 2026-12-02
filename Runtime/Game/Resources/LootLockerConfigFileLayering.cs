@@ -151,15 +151,16 @@ namespace LootLocker
                 applied.Add(LootLockerConfigFields.EnableEditorAdminExtension);
             }
 
-#if UNITY_EDITOR
-            // Only a full shared config invalidates the admin session. The sparse local override
-            // path calls this too, and clearing the token there would sign the developer out just
-            // for toggling one field.
-            if (onlyFields == null)
-            {
-                LootLockerConfig.RawConfigForLayering.adminToken = null;
-            }
-#endif
+            // The admin session is deliberately left alone.
+            //
+            // This used to clear adminToken on every full config apply. The clear existed because the
+            // token was serialized into the config asset, so signing out before a save kept a live
+            // session out of a committed file. Now that the field is [NonSerialized] it can never
+            // reach disk, and the clear only had a cost: applying a config - including one the admin
+            // extension downloads itself - signed the developer out, so the next admin request failed
+            // with a 403 that looks like a permissions problem. Reloading config is not a
+            // re-authentication event.
+
             return applied;
         }
 

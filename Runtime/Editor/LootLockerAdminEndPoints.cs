@@ -18,6 +18,14 @@ namespace LootLocker
         public static EndPointClass adminExtensionUserInformation = new EndPointClass("v1/user/all", LootLockerHTTPMethod.GET, LootLockerCallerRole.Admin);
         public static EndPointClass adminExtensionGetUserRole = new EndPointClass("roles/{0}", LootLockerHTTPMethod.GET, LootLockerCallerRole.Admin);
         public static EndPointClass adminExtensionGetGameInformation = new EndPointClass("v1/game/{0}", LootLockerHTTPMethod.GET, LootLockerCallerRole.Admin);
+
+        [Header("SDK Config")]
+        /// <summary>
+        /// Renders a config file for a game. With <c>config_only</c> set in the body the response is
+        /// the encrypted config itself rather than a package, which is what lets the admin extension
+        /// produce a config file for a key the developer picked.
+        /// </summary>
+        public static EndPointClass adminExtensionGenerateSDKConfig = new EndPointClass("game/{0}/sdk_packages", LootLockerHTTPMethod.POST, LootLockerCallerRole.Admin);
     }
 }
 #endif

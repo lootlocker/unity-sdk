@@ -60,14 +60,28 @@ namespace LootLocker.Extension
 
         void APIKeyTemplate(KeyResponse key)
         {
-            // Only show game api keys
-            if (key.api_type != "game") return;
+            // Keys that cannot configure a game client are excluded, not shown and greyed out: a
+            // server key is not a degraded choice, it is simply not one. Leaving it visible invites
+            // the developer to select it and then explains at some later step why it did not work.
+            if (!string.Equals(key.api_type, "game", StringComparison.Ordinal)) return;
             Button button = new Button();
             bool isLegacyKey = !(key.api_key.StartsWith("prod_") || key.api_key.StartsWith("dev_"));
             button.name = key.api_key;
+
+            // Everything the config-file flow needs about this key, kept on the button. Reading it
+            // back from the label would return the "Unnamed API Key" placeholder, and guessing the
+            // game id from the selector is what made selecting a key fail with "does not belong to
+            // this game": keys belong to the game in key.game_id, which is authoritative.
+            button.userData = new AdminApiKeyInfo
+            {
+                api_key = key.api_key,
+                name = key.name,
+                game_id = key.game_id,
+            };
             
             Label keyName = new Label();
             keyName.text = string.IsNullOrEmpty(key.name) ? "Unnamed API Key" : key.name;
+            keyName.name = "KeyName";
             
             if (button.name == LootLockerConfig.current.apiKey)
             {
@@ -84,9 +98,14 @@ namespace LootLocker.Extension
             else
             {
                 button.AddToClassList("apikey");
-                button.clickable.clickedWithEventInfo += OnAPIKeySelected;
                 button.tooltip = "Click to select this API key.";
             }
+
+            // Registered for every key, including legacy ones, and the handler refuses what it
+            // cannot do. There is no native "disabled button" here, and a legacy key that keeps its
+            // highlighted state can still receive a bubbled click from its own label. Deciding in
+            // one place means the refused case explains itself instead of doing nothing.
+            button.clickable.clickedWithEventInfo += OnAPIKeySelected;
             
             keyName.AddToClassList("apikeyName");
             button.Add(keyName);
