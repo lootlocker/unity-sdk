@@ -163,7 +163,7 @@ namespace LootLocker.Extension
         {
             LootLockerConfigEditorWriter.ClearValidation();
             LootLockerConfigEditorWriter.InvalidateDiscovery();
-            RefreshFileConfigState();
+            LootLockerConfigEditorWriter.RefreshFileConfigState();
             LoadSettingsUI();
         }
     }
