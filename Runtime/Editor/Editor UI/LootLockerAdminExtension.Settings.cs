@@ -279,25 +279,65 @@ namespace LootLocker.Extension
 
         /// <summary>
         /// Opens the console's SDK page, where config files are generated.
-        ///
-        /// The link is deliberately game-agnostic. The console resolves the game itself - from the
-        /// last selected game in its own storage, or by asking the developer to pick one - so passing
-        /// an id here would only be a second, staler opinion about which game is current.
         /// </summary>
         private void OnOpenConsoleConfigClick()
         {
-            Application.OpenURL($"{ConsoleBaseUrl}/settings/sdk");
+            OpenConsolePage("settings/sdk");
         }
 
         /// <summary>
         /// Opens the console's API key page, where keys can be rotated, renamed, revoked and deleted.
         ///
-        /// The extension can only create and select keys; everything else is a console action. The
-        /// link is game-agnostic for the same reason as the SDK link.
+        /// The extension can only create and select keys; everything else is a console action.
         /// </summary>
         private void OnManageKeysClick()
         {
-            Application.OpenURL($"{ConsoleBaseUrl}/settings/api-keys");
+            OpenConsolePage("settings/api-keys");
+        }
+
+        /// <summary>
+        /// Opens a console page, embedding the game id when it is known.
+        ///
+        /// The id is embedded deliberately. A developer can have one game open in the console and
+        /// another in Unity, and the console would resolve the link to whichever it last had selected
+        /// - so an unqualified link can land on the wrong game, and from there on the wrong game's
+        /// keys and configs. Naming the game removes that ambiguity.
+        ///
+        /// When the id cannot be resolved the game-agnostic route is used instead. The console
+        /// resolves it itself in that case, which is the right fallback: a link that may need the
+        /// developer to confirm the game is better than one that silently picks the wrong one.
+        /// </summary>
+        private void OpenConsolePage(string path)
+        {
+            int gameId = ResolveConsoleGameId();
+            Application.OpenURL(gameId > 0
+                ? $"{ConsoleBaseUrl}/{gameId}/{path}"
+                : $"{ConsoleBaseUrl}/{path}");
+        }
+
+        /// <summary>
+        /// The game id the console uses in its URLs, from data already in memory.
+        ///
+        /// Prefers the key in effect, because its own game id is authoritative and needs no request.
+        /// Falls back to the selected game's development id, which is the id the console routes on
+        /// (it selects <c>game.development?.id ?? game.id</c>). Returns 0 when neither is known.
+        /// </summary>
+        private int ResolveConsoleGameId()
+        {
+            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
+            AdminApiKeyInfo keyInfo = FindKeyInfo(apiKey);
+            if (keyInfo != null && keyInfo.game_id > 0)
+            {
+                return keyInfo.game_id;
+            }
+
+            int selectedGameId = LootLockerEditorData.GetSelectedGame();
+            if (selectedGameId != 0 && gameData.TryGetValue(selectedGameId, out LootLocker.Extension.DataTypes.Game game) && game?.development != null)
+            {
+                return game.development.id;
+            }
+
+            return 0;
         }
 
         /// <summary>
