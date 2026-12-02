@@ -13,6 +13,7 @@ namespace LootLocker.LootLockerEnums
         progression_points = 2,
         progression_reset = 3,
         group = 4,
+        item_template = 5,
     };
 }
 
@@ -505,6 +506,42 @@ namespace LootLocker.Requests
         }
     }
 
+    /// <summary>
+    /// Details about an item template entity referenced by a catalog entry.
+    /// </summary>
+    public class LootLockerItemTemplateDetails
+    {
+        /// <summary>
+        /// The name of this item template
+        /// </summary>
+        public string name { get; set; }
+        /// <summary>
+        /// The type of the item (instanced or stackable)
+        /// </summary>
+        public LootLockerItemType item_type { get; set; }
+        /// <summary>
+        /// True if the item can be consumed by the player
+        /// </summary>
+        public bool consumable { get; set; }
+        /// <summary>
+        /// The unique identifying ulid of this item template
+        /// </summary>
+        public string id { get; set; }
+        /// <summary>
+        /// The catalog listing id for this item template detail
+        /// </summary>
+        public string catalog_listing_id { get; set; }
+
+        /// <summary>
+        /// Function to help identify details simpler
+        /// </summary>
+        /// <returns>The identifier for looking up details</returns>
+        public LootLockerItemDetailsKey GetItemDetailsKey()
+        {
+            return new LootLockerItemDetailsKey { catalog_listing_id = catalog_listing_id, item_id = id };
+        }
+    }
+
     public class LootLockerGroupAssociation
     {
         /// <summary>
@@ -550,6 +587,7 @@ namespace LootLocker.Requests
         public List<LootLockerCurrencyDetails> currencyDetails { get; set; } = new List<LootLockerCurrencyDetails>();
         public List<LootLockerProgressionPointDetails> progressionPointDetails { get; set; } = new List<LootLockerProgressionPointDetails>();
         public List<LootLockerProgressionResetDetails> progressionResetDetails { get; set; } = new List<LootLockerProgressionResetDetails>();
+        public List<LootLockerItemTemplateDetails> itemTemplateDetails { get; set; } = new List<LootLockerItemTemplateDetails>();
     }
 
     public class LootLockerGroupDetails
@@ -656,6 +694,10 @@ namespace LootLocker.Requests
         /// Progression reset details inlined, populated when kind is progression_reset
         /// </summary>
         public LootLockerProgressionResetDetails progression_reset_detail { get; set; }
+        /// <summary>
+        /// Item template details inlined, populated when kind is item_template
+        /// </summary>
+        public LootLockerItemTemplateDetails item_template_detail { get; set; }
     }
 
     /// <summary>
@@ -683,6 +725,10 @@ namespace LootLocker.Requests
         /// Group details inlined, non-null when entity_kind is group
         /// </summary>
         public LootLockerInlinedGroupDetailsWithAssociations group_detail { get; set; }
+        /// <summary>
+        /// Item template details inlined, non-null when entity_kind is item_template
+        /// </summary>
+        public LootLockerItemTemplateDetails item_template_detail { get; set; }
         /// <summary>
         /// Metadata entries. Populated when includes.metadata is set.
         /// </summary>
@@ -843,6 +889,11 @@ namespace LootLocker.Requests
         public Dictionary<LootLockerItemDetailsKey, LootLockerGroupDetails> group_details { get; set; }
 
         /// <summary>
+        /// Lookup map for details about entities of entity type item_template
+        /// </summary>
+        public Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails> item_template_details { get; set; }
+
+        /// <summary>
         /// Pagination data to use for subsequent requests
         /// </summary>
         public LootLockerPaginationResponse<string> pagination { get; set; }
@@ -893,6 +944,18 @@ namespace LootLocker.Requests
                 group_details.Add(groupDetail.Key, groupDetail.Value);
             }
 
+            if (catalogPrices.item_template_details != null)
+            {
+                if (item_template_details == null)
+                {
+                    item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
+                }
+                foreach (var itemTemplateDetail in catalogPrices.item_template_details)
+                {
+                    item_template_details.Add(itemTemplateDetail.Key, itemTemplateDetail.Value);
+                }
+            }
+
         }
 
         public LootLockerListCatalogPricesResponse() { }
@@ -907,6 +970,7 @@ namespace LootLocker.Requests
             public LootLockerProgressionResetDetails[] progression_resets_details { get; set; }
             public LootLockerCurrencyDetails[] currency_details { get; set; }
             public LootLockerGroupDetails[] group_details { get; set; }
+            public LootLockerItemTemplateDetails[] item_template_details { get; set; }
             public LootLockerPaginationResponse<string> pagination { get; set; }
         }
 
@@ -986,6 +1050,15 @@ namespace LootLocker.Requests
                     group_details[detail.GetItemDetailsKey()] = detail;
                 }
             }
+
+            if (parsedResponse.item_template_details != null && parsedResponse.item_template_details.Length > 0)
+            {
+                item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
+                foreach (var detail in parsedResponse.item_template_details)
+                {
+                    item_template_details[detail.GetItemDetailsKey()] = detail;
+                }
+            }
         }
 
         /// <summary>
@@ -1024,6 +1097,11 @@ namespace LootLocker.Requests
             /// Group details inlined for this catalog entry, will be null if the entity_kind is not group
             /// </summary>
             public LootLockerInlinedGroupDetails group_details { get; set; }
+
+            /// <summary>
+            /// Item template details inlined for this catalog entry, will be null if the entity_kind is not item_template
+            /// </summary>
+            public LootLockerItemTemplateDetails item_template_details { get; set; }
 
             public LootLockerInlinedCatalogEntry(LootLockerCatalogEntry entry, LootLockerListCatalogPricesResponse catalogListing)
             {
@@ -1073,6 +1151,12 @@ namespace LootLocker.Requests
                             progression_reset_details = catalogListing.progression_resets_details[entry.GetItemDetailsKey()];
                         }
                         break;
+                    case LootLockerCatalogEntryEntityKind.item_template:
+                        if (catalogListing.item_template_details != null && catalogListing.item_template_details.ContainsKey(entry.GetItemDetailsKey()))
+                        {
+                            item_template_details = catalogListing.item_template_details[entry.GetItemDetailsKey()];
+                        }
+                        break;
                     case LootLockerCatalogEntryEntityKind.group:
                         if (!catalogListing.group_details.ContainsKey(entry.GetItemDetailsKey()))
                             break;
@@ -1108,6 +1192,12 @@ namespace LootLocker.Requests
                                                 processedOptionalAssetDetails[optionalAssetDetailVariant.Key] = true;
                                             }
                                         }
+                                    }
+                                    break;
+                                case LootLockerCatalogEntryEntityKind.item_template:
+                                    if (catalogListing.item_template_details != null && catalogListing.item_template_details.ContainsKey(association.GetItemDetailsKey()))
+                                    {
+                                        inlinedGroupDetails.itemTemplateDetails.Add(catalogListing.item_template_details[association.GetItemDetailsKey()]);
                                     }
                                     break;
                                 case LootLockerCatalogEntryEntityKind.progression_points:
@@ -1287,6 +1377,7 @@ namespace LootLocker.Requests
             public LootLockerProgressionResetDetails[] progression_resets_details { get; set; }
             public LootLockerCurrencyDetails[] currency_details { get; set; }
             public LootLockerGroupDetails[] group_details { get; set; }
+            public LootLockerItemTemplateDetails[] item_template_details { get; set; }
             public LootLockerExtendedPagination pagination { get; set; }
         }
 
@@ -1364,6 +1455,15 @@ namespace LootLocker.Requests
                     group_details[detail.GetItemDetailsKey()] = detail;
                 }
             }
+
+            if (parsedResponse.item_template_details != null && parsedResponse.item_template_details.Length > 0)
+            {
+                item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
+                foreach (var detail in parsedResponse.item_template_details)
+                {
+                    item_template_details[detail.GetItemDetailsKey()] = detail;
+                }
+            }
         }
 
         /// <summary>
@@ -1402,6 +1502,11 @@ namespace LootLocker.Requests
             /// Group details inlined for this catalog entry, will be null if the entity_kind is not group
             /// </summary>
             public LootLockerInlinedGroupDetails group_details { get; set; }
+
+            /// <summary>
+            /// Item template details inlined for this catalog entry, will be null if the entity_kind is not item_template
+            /// </summary>
+            public LootLockerItemTemplateDetails item_template_details { get; set; }
 
             public LootLockerInlinedCatalogEntry(LootLockerCatalogEntry entry, LootLockerListCatalogPricesV2Response catalogListing)
             {
@@ -1451,6 +1556,12 @@ namespace LootLocker.Requests
                             progression_reset_details = catalogListing.progression_resets_details[entry.GetItemDetailsKey()];
                         }
                         break;
+                    case LootLockerCatalogEntryEntityKind.item_template:
+                        if (catalogListing.item_template_details != null && catalogListing.item_template_details.ContainsKey(entry.GetItemDetailsKey()))
+                        {
+                            item_template_details = catalogListing.item_template_details[entry.GetItemDetailsKey()];
+                        }
+                        break;
                     case LootLockerCatalogEntryEntityKind.group:
                         if (!catalogListing.group_details.ContainsKey(entry.GetItemDetailsKey()))
                             break;
@@ -1486,6 +1597,12 @@ namespace LootLocker.Requests
                                                 processedOptionalAssetDetails[optionalAssetDetailVariant.Key] = true;
                                             }
                                         }
+                                    }
+                                    break;
+                                case LootLockerCatalogEntryEntityKind.item_template:
+                                    if (catalogListing.item_template_details != null && catalogListing.item_template_details.ContainsKey(association.GetItemDetailsKey()))
+                                    {
+                                        inlinedGroupDetails.itemTemplateDetails.Add(catalogListing.item_template_details[association.GetItemDetailsKey()]);
                                     }
                                     break;
                                 case LootLockerCatalogEntryEntityKind.progression_points:
