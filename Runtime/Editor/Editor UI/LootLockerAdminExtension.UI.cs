@@ -174,8 +174,6 @@ namespace LootLocker.Extension
             presenceCostWarning = root.Q<Label>("PresenceCostWarning");
             saveToConfigSection = root.Q<VisualElement>("SaveToConfigSection");
             saveToConfigBtn = root.Q<Button>("SaveToConfigBtn");
-            consoleConfigSection = root.Q<VisualElement>("ConsoleConfigSection");
-            consoleConfigBtn = root.Q<Button>("ConsoleConfigBtn");
             manageKeysBtn = root.Q<Button>("ManageKeysBtn");
 
             // Log Viewer button
@@ -280,7 +278,6 @@ namespace LootLocker.Extension
                 ToggleOverride(LootLockerConfigFields.EnablePresenceInEditor, LootLockerConfig.current.enablePresenceInEditor ? "true" : "false");
 
             if (saveToConfigBtn != null) saveToConfigBtn.clickable.clicked += OnSaveToConfigClick;
-            if (consoleConfigBtn != null) consoleConfigBtn.clickable.clicked += OnOpenConsoleConfigClick;
             if (manageKeysBtn != null) manageKeysBtn.clickable.clicked += OnManageKeysClick;
         }
 

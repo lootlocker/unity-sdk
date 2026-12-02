@@ -104,8 +104,6 @@ namespace LootLocker.Extension
         private Label presenceCostWarning;
         private VisualElement saveToConfigSection;
         private Button saveToConfigBtn;
-        private VisualElement consoleConfigSection;
-        private Button consoleConfigBtn;
         private Button manageKeysBtn;
 
         /// <summary>

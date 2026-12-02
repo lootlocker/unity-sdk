@@ -114,10 +114,6 @@
                     <ui:Button text="Save to config file" name="SaveToConfigBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 10px; margin-bottom: 4px;" />
                     <ui:Label name="SaveToConfigHint" text="Re-renders the selected config file from the settings above." style="color: rgb(160, 160, 160); white-space: normal; font-size: 11px;" />
                 </ui:VisualElement>
-                <ui:VisualElement name="ConsoleConfigSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
-                    <ui:Button text="Manage config files in the console" name="ConsoleConfigBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 10px; margin-bottom: 4px;" />
-                    <ui:Label name="ConsoleConfigHint" text="Create, download and manage config files for this game." style="color: rgb(160, 160, 160); white-space: normal; font-size: 11px;" />
-                </ui:VisualElement>
                 <ui:Button text="← Back" name="SettingsBackBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 8px; background-color: rgba(80, 80, 80, 0.3); border-color: rgba(120, 120, 120, 0.5); color: rgb(180, 180, 180);" />
             </ui:VisualElement>
             <!-- LogViewerFlow and all log viewer UI elements have been removed. -->

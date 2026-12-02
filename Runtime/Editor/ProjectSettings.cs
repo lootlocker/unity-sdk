@@ -389,11 +389,15 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
-        /// Offers a way to get more config files when the settings are file-controlled.
+        /// Offers a way to get config files from the console.
         ///
-        /// This window can only select and override the configs that already exist. Creating another
-        /// one is a console action, so the link goes there rather than leaving the developer to work
-        /// out where config files come from.
+        /// This window can only select and override the configs that already exist. Creating one is a
+        /// console action, so the link goes there rather than leaving the developer to work out where
+        /// config files come from.
+        ///
+        /// Shown whether or not a config file is in effect. The developer who has none yet is the one
+        /// who most needs it, and hiding it until a config exists would only offer the link to people
+        /// who no longer need it.
         ///
         /// The game id is embedded when it can be resolved, because a developer can have one game open
         /// in the console and another in Unity, and an unqualified link resolves to whichever the
@@ -402,11 +406,6 @@ namespace LootLocker.Admin
         /// </summary>
         private void DrawConsoleConfigLink()
         {
-            if (!LootLockerConfig.IsFileConfigActive)
-            {
-                return;
-            }
-
             using (new EditorGUILayout.HorizontalScope())
             {
                 GUILayout.Space(EditorGUIUtility.labelWidth);

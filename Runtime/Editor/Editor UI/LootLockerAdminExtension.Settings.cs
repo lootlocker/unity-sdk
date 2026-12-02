@@ -187,7 +187,6 @@ namespace LootLocker.Extension
             ApplyLockState(LootLockerConfigFields.EnablePresenceInEditor, enablePresenceInEditorToggle, enablePresenceInEditorLockBtn);
 
             RefreshSaveToConfigState();
-            RefreshConsoleConfigSection();
         }
 
         private static void ApplyLockState(string fieldName, VisualElement field, Button lockButton)
@@ -257,32 +256,6 @@ namespace LootLocker.Extension
             saveToConfigSection.style.display = hasSelectedConfig && hasOverrides
                 ? DisplayStyle.Flex
                 : DisplayStyle.None;
-        }
-
-        /// <summary>
-        /// Offers a way to get more config files when the settings are file-controlled.
-        ///
-        /// The extension can only re-render the config it already has. Creating another one is a
-        /// console action, so the link goes there rather than leaving the developer to guess.
-        /// </summary>
-        private void RefreshConsoleConfigSection()
-        {
-            if (consoleConfigSection == null)
-            {
-                return;
-            }
-
-            consoleConfigSection.style.display = LootLockerConfig.IsFileConfigActive
-                ? DisplayStyle.Flex
-                : DisplayStyle.None;
-        }
-
-        /// <summary>
-        /// Opens the console's SDK page, where config files are generated.
-        /// </summary>
-        private void OnOpenConsoleConfigClick()
-        {
-            OpenConsolePage("settings/sdk");
         }
 
         /// <summary>
