@@ -1307,6 +1307,11 @@ namespace LootLocker.Requests
         public Dictionary<LootLockerItemDetailsKey, LootLockerGroupDetails> group_details { get; set; }
 
         /// <summary>
+        /// Lookup map for details about entities of entity type item_template
+        /// </summary>
+        public Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails> item_template_details { get; set; }
+
+        /// <summary>
         /// Pagination data to use for subsequent requests
         /// </summary>
         public LootLockerExtendedPagination pagination { get; set; }
