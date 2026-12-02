@@ -52,6 +52,7 @@ namespace LootLocker.LootLockerEnums
         asset = 2,
         progression_reset = 3,
         progression_points = 4,
+        item_template = 5,
     };
 }
 
@@ -481,6 +482,56 @@ namespace LootLocker.Requests
     }
 
     /// <summary>
+    /// An item template reward attached to a notification.
+    /// </summary>
+    public class LootLockerNotificationRewardItemTemplate
+    {
+        /// <summary>
+        /// The date the Item Template reward was created.
+        /// </summary>
+        public DateTime Created_at { get; set; }
+        /// <summary>
+        /// The details on the Item Template.
+        /// </summary>
+        public LootLockerNotificationRewardItemTemplateDetails Details { get; set; }
+        /// <summary>
+        /// The ID of the Item Template.
+        /// </summary>
+        public string Item_template_id { get; set; }
+        /// <summary>
+        /// The number of items granted from this template.
+        /// </summary>
+        public int Count { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string Reward_id { get; set; }
+    }
+
+    /// <summary>
+    /// Details about the item template included in a notification reward.
+    /// </summary>
+    public class LootLockerNotificationRewardItemTemplateDetails
+    {
+        /// <summary>
+        /// The name of the Item Template.
+        /// </summary>
+        public string Name { get; set; }
+        /// <summary>
+        /// The type of the item (instanced or stackable).
+        /// </summary>
+        public LootLockerItemType Item_type { get; set; }
+        /// <summary>
+        /// True if the item can be consumed by the player.
+        /// </summary>
+        public bool Consumable { get; set; }
+        /// <summary>
+        /// The ULID of the Item Template.
+        /// </summary>
+        public string Id { get; set; }
+    }
+
+    /// <summary>
     /// A group reward attached to a notification, containing multiple reward associations.
     /// </summary>
     public class LootLockerNotificationRewardGroup
@@ -541,6 +592,11 @@ namespace LootLocker.Requests
         /// </summary>
         public LootLockerNotificationRewardProgressionReset Progression_reset { get; set; }
 
+        /// <summary>
+        /// The Item Template reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerNotificationRewardItemTemplate Item_template { get; set; }
+
     }
 
     /// <summary>
@@ -573,6 +629,10 @@ namespace LootLocker.Requests
         /// The Group reward, will be null if the reward is of another type.
         /// </summary>
         public LootLockerNotificationRewardGroup Group { get; set; } = null;
+        /// <summary>
+        /// The Item Template reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerNotificationRewardItemTemplate Item_template { get; set; } = null;
     };
 
     /// <summary>
