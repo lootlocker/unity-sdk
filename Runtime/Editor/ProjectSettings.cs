@@ -383,7 +383,73 @@ namespace LootLocker.Admin
                     MessageType.Warning);
             }
 
+            DrawConsoleConfigLink();
+
             EditorGUILayout.Space();
+        }
+
+        /// <summary>
+        /// Offers a way to get more config files when the settings are file-controlled.
+        ///
+        /// This window can only select and override the configs that already exist. Creating another
+        /// one is a console action, so the link goes there rather than leaving the developer to work
+        /// out where config files come from.
+        ///
+        /// The game id is embedded when it can be resolved, because a developer can have one game open
+        /// in the console and another in Unity, and an unqualified link resolves to whichever the
+        /// console last had selected. The game-agnostic route is the fallback for when it cannot be
+        /// resolved, where the console's own resolution is better than a guess.
+        /// </summary>
+        private void DrawConsoleConfigLink()
+        {
+            if (!LootLockerConfig.IsFileConfigActive)
+            {
+                return;
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(EditorGUIUtility.labelWidth);
+
+                if (GUILayout.Button("Manage config files in the console", GUILayout.Width(240)))
+                {
+                    Application.OpenURL(BuildConsoleUrl("settings/sdk"));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Builds a console URL, embedding the game id when it is known.
+        /// </summary>
+        private static string BuildConsoleUrl(string path)
+        {
+            const string consoleBaseUrl = "https://console.lootlocker.com";
+
+            int gameId = ResolveConsoleGameId();
+            return gameId > 0
+                ? $"{consoleBaseUrl}/{gameId}/{path}"
+                : $"{consoleBaseUrl}/{path}";
+        }
+
+        /// <summary>
+        /// The game id the console uses in its URLs, from data already in memory.
+        ///
+        /// The key in effect is preferred because its own game id is authoritative. The selected game
+        /// is the fallback, using its development id, which is the id the console routes on.
+        /// </summary>
+        private static int ResolveConsoleGameId()
+        {
+            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
+            if (!string.IsNullOrEmpty(apiKey))
+            {
+                LootLocker.Extension.AdminApiKeyInfo keyInfo = LootLocker.Extension.LootLockerAdminExtension.FindKeyInfoForConsole(apiKey);
+                if (keyInfo != null && keyInfo.game_id > 0)
+                {
+                    return keyInfo.game_id;
+                }
+            }
+
+            return 0;
         }
 
         /// <summary>

@@ -122,8 +122,27 @@ namespace LootLocker.Extension
         /// on screen. The Settings flow can be opened without visiting the API Keys tab and still
         /// needs the game a key belongs to, so the data is kept here as well. Rebuilt from the same
         /// response that renders the list, so it cannot describe a different set of keys.
+        ///
+        /// Static because Project Settings needs the same lookup for its console link, and it has no
+        /// access to this window's instance.
         /// </summary>
-        private readonly Dictionary<string, AdminApiKeyInfo> apiKeyInfoCache = new Dictionary<string, AdminApiKeyInfo>();
+        private static readonly Dictionary<string, AdminApiKeyInfo> apiKeyInfoCache = new Dictionary<string, AdminApiKeyInfo>();
+
+        /// <summary>
+        /// Looks up what is known about a key, for callers outside this window.
+        ///
+        /// Returns null when the key is unknown, which is the case before the key list has ever been
+        /// rendered in this editor session.
+        /// </summary>
+        internal static AdminApiKeyInfo FindKeyInfoForConsole(string apiKey)
+        {
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return null;
+            }
+
+            return apiKeyInfoCache.TryGetValue(apiKey, out AdminApiKeyInfo cached) ? cached : null;
+        }
         #endregion
 
         #region SDK Tools
