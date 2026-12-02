@@ -52,6 +52,43 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
+        /// Restores the admin session token if the config asset was reloaded from disk.
+        ///
+        /// <c>adminToken</c> is [NonSerialized], so any reload of the asset - an AssetDatabase.Refresh
+        /// from a config import, a recompile, a domain reload - brings back a config with no token.
+        /// The durable copy lives in editor prefs, so it is restored from there rather than lost.
+        ///
+        /// This is not a workaround for the config layering: it is the same restore the window already
+        /// performs when it opens, applied wherever the in-memory copy can be dropped.
+        /// </summary>
+        internal static void RestoreAdminSession()
+        {
+            LootLockerConfig config = LootLockerConfig.current;
+            if (config == null || !string.IsNullOrEmpty(config.adminToken))
+            {
+                return;
+            }
+
+            string token = LootLocker.Extension.LootLockerEditorData.GetAdminToken();
+            if (!string.IsNullOrEmpty(token))
+            {
+                config.adminToken = token;
+            }
+        }
+
+        /// <summary>
+        /// Re-reads the config file state, restoring the admin session afterwards.
+        ///
+        /// A reload can drop the in-memory token, so editor-side callers use this rather than
+        /// <see cref="LootLockerConfig.RefreshFileConfigState"/> directly.
+        /// </summary>
+        internal static void RefreshFileConfigState(bool force = true)
+        {
+            LootLockerConfig.RefreshFileConfigState(force);
+            RestoreAdminSession();
+        }
+
+        /// <summary>
         /// True when this project is set up to use config files, whether or not one is resolved right
         /// now.
         ///
@@ -60,10 +97,18 @@ namespace LootLocker.Admin
         /// and for one explicitly set to "None (use config asset)", and the two need opposite
         /// treatment: the first owns its settings in the asset, the second has opted into config files
         /// and must not have the asset written behind its back.
+        ///
+        /// Deliberately does not consult <see cref="DiscoveredConfigs"/>. Discovery reads every config
+        /// file and, on its fallback path, calls AssetDatabase.Refresh - which reloads the config
+        /// asset from disk and discards the in-memory admin token. Asking this question on a click
+        /// would therefore sign the developer out, which is exactly the bug this method exists to
+        /// avoid. The selection is the cheap, side-effect-free signal.
         /// </summary>
         internal static bool UsesFileConfigs()
         {
-            return LootLockerConfig.IsFileConfigActive || DiscoveredConfigs.Count > 0;
+            return LootLockerConfig.IsFileConfigActive
+                || LootLockerConfig.current == null
+                || LootLockerConfig.current.selectedFileConfigId != null;
         }
 
         #endregion
@@ -133,7 +178,7 @@ namespace LootLocker.Admin
 
             ClearValidation();
             InvalidateDiscovery();
-            LootLockerConfig.RefreshFileConfigState(force: true);
+            RefreshFileConfigState();
             return true;
         }
 
@@ -149,7 +194,7 @@ namespace LootLocker.Admin
 
             ClearValidation();
             InvalidateDiscovery();
-            LootLockerConfig.RefreshFileConfigState(force: true);
+            RefreshFileConfigState();
             return true;
         }
 
@@ -163,7 +208,7 @@ namespace LootLocker.Admin
                 return false;
             }
 
-            LootLockerConfig.RefreshFileConfigState(force: true);
+            RefreshFileConfigState();
             return true;
         }
 
@@ -190,7 +235,7 @@ namespace LootLocker.Admin
             // Restoring the authored values dropped whatever the file layers had applied, so put
             // them back. Without this the live config would silently lose the file config's values
             // until the next reload.
-            LootLockerConfig.RefreshFileConfigState(force: true);
+            RefreshFileConfigState();
         }
 
         #endregion
@@ -270,7 +315,7 @@ namespace LootLocker.Admin
             ClearValidation();
             InvalidateDiscovery();
 
-            LootLockerConfig.RefreshFileConfigState(force: true);
+            RefreshFileConfigState();
             return true;
         }
 
