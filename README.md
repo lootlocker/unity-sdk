@@ -162,8 +162,15 @@ file would immediately override:
   package, so it is byte-identical to the config inside a generated package.
 - **Selecting a game** does not write the domain key to the asset. The domain key is carried into
   the next config file you create, and the extension tells you to pick a key to finish the switch.
-- **The Settings flow** shows which config file is in effect and lets you switch between them, so
-  config management does not require opening Project Settings.
+- **The Settings flow** renders every setting Project Settings offers (except the API and domain
+  keys, which belong to the API Keys tab), so the extension can be the only window you need.
+- **Save to config file** appears when this machine has local overrides. It re-renders the selected
+  config from the settings currently in effect and replaces it in place, so an override can be
+  promoted into the shared file deliberately. It confirms first, because the file may be committed.
+- **Manage config files in the console** links to the console's SDK page for the current game, where
+  additional config files are generated.
+- **Manage API keys in the console** links to the console's API key page, where keys can be rotated,
+  renamed, revoked and deleted. The extension can only create and select keys.
 
 If this machine has local overrides, they are written into the new config file, because the request
 is built from the effective configuration. The confirmation dialog says so before the file is

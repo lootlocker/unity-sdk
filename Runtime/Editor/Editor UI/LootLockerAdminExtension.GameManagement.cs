@@ -78,6 +78,11 @@ namespace LootLocker.Extension
                 name = key.name,
                 game_id = key.game_id,
             };
+
+            // Also cached by key value, because the button is only a source of truth while the key
+            // list is rendered. The Settings flow can be opened without ever visiting the API Keys
+            // tab, and it still needs to know which game a key belongs to.
+            apiKeyInfoCache[key.api_key] = (AdminApiKeyInfo)button.userData;
             
             Label keyName = new Label();
             keyName.text = string.IsNullOrEmpty(key.name) ? "Unnamed API Key" : key.name;
