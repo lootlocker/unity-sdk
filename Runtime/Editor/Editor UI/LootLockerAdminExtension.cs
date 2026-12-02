@@ -92,12 +92,19 @@ namespace LootLocker.Extension
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
 
         // File config UI
-        private Label settingsFileConfigBanner;
-        private VisualElement configFileSection;
-        private DropdownField configFileDropdown;
-        private Button configFileRefreshBtn;
-        private Label configFileMissingWarning;
         private Button logLevelLockBtn, logErrorsAsWarningsLockBtn, logInBuildsLockBtn, allowTokenRefreshLockBtn;
+
+        // Settings flow: fields that only exist in the extension's own settings view
+        private Button menuSettingsBtn;
+        private EnumField multiUserSessionModeField;
+        private Toggle prettifyJsonToggle, enablePresenceToggle, enablePresenceAutoConnectToggle,
+            enablePresenceAutoDisconnectToggle, enablePresenceInEditorToggle;
+        private Button multiUserSessionModeLockBtn, prettifyJsonLockBtn, enablePresenceLockBtn,
+            enablePresenceAutoConnectLockBtn, enablePresenceAutoDisconnectLockBtn, enablePresenceInEditorLockBtn;
+        private Label presenceCostWarning;
+        private VisualElement saveToConfigSection;
+        private Button saveToConfigBtn;
+        private Button manageKeysBtn;
 
         /// <summary>
         /// Domain key of a game the developer just picked, held until a config file is created for
@@ -105,6 +112,35 @@ namespace LootLocker.Extension
         /// would silently keep the previous game's domain key.
         /// </summary>
         private string pendingDomainKey;
+
+        /// <summary>
+        /// What is known about each API key, by key value.
+        ///
+        /// The rendered buttons carry the same information, but they only exist while the key list is
+        /// on screen. The Settings flow can be opened without visiting the API Keys tab and still
+        /// needs the game a key belongs to, so the data is kept here as well. Rebuilt from the same
+        /// response that renders the list, so it cannot describe a different set of keys.
+        ///
+        /// Static because Project Settings needs the same lookup for its console link, and it has no
+        /// access to this window's instance.
+        /// </summary>
+        private static readonly Dictionary<string, AdminApiKeyInfo> apiKeyInfoCache = new Dictionary<string, AdminApiKeyInfo>();
+
+        /// <summary>
+        /// Looks up what is known about a key, for callers outside this window.
+        ///
+        /// Returns null when the key is unknown, which is the case before the key list has ever been
+        /// rendered in this editor session.
+        /// </summary>
+        internal static AdminApiKeyInfo FindKeyInfoForConsole(string apiKey)
+        {
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return null;
+            }
+
+            return apiKeyInfoCache.TryGetValue(apiKey, out AdminApiKeyInfo cached) ? cached : null;
+        }
         #endregion
 
         #region SDK Tools
@@ -238,7 +274,7 @@ namespace LootLocker.Extension
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.None;
             if (emailField != null) emailField.value = "";
             if (passwordField != null) passwordField.value = "";
-            SetMenuVisibility(apiKey: false, changeGame: false, logout: true);
+            SetMenuVisibility(apiKey: false, changeGame: false, logout: true, settings: false);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.None;
             CreateGameButtons();
         }
@@ -248,7 +284,7 @@ namespace LootLocker.Extension
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.Flex;
             if (gameName != null) gameName.text = LootLockerEditorData.GetSelectedGameName();
             UpdateLicenseCountdownUI();
-            SetMenuVisibility(apiKey: true, changeGame: true, logout: true);
+            SetMenuVisibility(apiKey: true, changeGame: true, logout: true, settings: true);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.Flex;
 
             RefreshAPIKeys();
@@ -258,7 +294,7 @@ namespace LootLocker.Extension
         {
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.Flex;
             if (licenseCountdownContainer != null) licenseCountdownContainer.style.display = DisplayStyle.None;
-            SetMenuVisibility(apiKey: true, changeGame: true, logout: true);
+            SetMenuVisibility(apiKey: true, changeGame: true, logout: true, settings: true);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.None;
             LoadSettingsUI();
         }
@@ -275,7 +311,7 @@ namespace LootLocker.Extension
         private void ConfigureMfaFlow()
         {
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.None;
-            SetMenuVisibility(apiKey: false, changeGame: false, logout: true);
+            SetMenuVisibility(apiKey: false, changeGame: false, logout: true, settings: false);
         }
         #endregion
     }
