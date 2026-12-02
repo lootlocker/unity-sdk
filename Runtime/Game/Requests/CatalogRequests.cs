@@ -1368,6 +1368,18 @@ namespace LootLocker.Requests
                 group_details.Add(groupDetail.Key, groupDetail.Value);
             }
 
+            if (catalogPrices.item_template_details != null)
+            {
+                if (item_template_details == null)
+                {
+                    item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
+                }
+                foreach (var itemTemplateDetail in catalogPrices.item_template_details)
+                {
+                    item_template_details.Add(itemTemplateDetail.Key, itemTemplateDetail.Value);
+                }
+            }
+
         }
 
         public LootLockerListCatalogPricesV2Response() { }
