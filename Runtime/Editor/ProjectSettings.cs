@@ -441,7 +441,7 @@ namespace LootLocker.Admin
             string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
             if (!string.IsNullOrEmpty(apiKey))
             {
-                LootLocker.Extension.AdminApiKeyInfo keyInfo = LootLocker.Extension.LootLockerAdminExtension.FindKeyInfoForConsole(apiKey);
+                LootLocker.Extension.Responses.AdminApiKeyInfo keyInfo = LootLocker.Extension.LootLockerAdminExtension.FindKeyInfoForConsole(apiKey);
                 if (keyInfo != null && keyInfo.game_id > 0)
                 {
                     return keyInfo.game_id;
