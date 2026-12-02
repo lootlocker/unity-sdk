@@ -163,7 +163,15 @@ file would immediately override:
 - **Selecting a game** does not write the domain key to the asset. The domain key is carried into
   the next config file you create, and the extension tells you to pick a key to finish the switch.
 - **The Settings flow** shows which config file is in effect and lets you switch between them, so
-  config management does not require opening Project Settings.
+  config management does not require opening Project Settings. It also renders every setting Project
+  Settings offers (except the API and domain keys, which belong to the API Keys tab), so the
+  extension can be the only window you need.
+- **Save to config file** re-renders the selected config from the settings currently in effect and
+  replaces it in place. The config download API accepts every setting, but the API key flow downloads
+  immediately, so this is how you change a setting and then produce a config containing it. It
+  confirms first, because the file may be committed.
+- When the settings are file-controlled, the flow links to the console so you know where to get
+  another config file.
 
 If this machine has local overrides, they are written into the new config file, because the request
 is built from the effective configuration. The confirmation dialog says so before the file is

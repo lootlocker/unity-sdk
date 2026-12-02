@@ -162,6 +162,25 @@ namespace LootLocker.Extension
             logInBuildsLockBtn = root.Q<Button>("LogInBuildsLockBtn");
             allowTokenRefreshLockBtn = root.Q<Button>("AllowTokenRefreshLockBtn");
 
+            // Settings flow: menu entry and the fields that only exist here
+            menuSettingsBtn = root.Q<Button>("MenuSettingsBtn");
+            multiUserSessionModeField = root.Q<EnumField>("MultiUserSessionModeField");
+            prettifyJsonToggle = root.Q<Toggle>("PrettifyJsonToggle");
+            enablePresenceToggle = root.Q<Toggle>("EnablePresenceToggle");
+            enablePresenceAutoConnectToggle = root.Q<Toggle>("EnablePresenceAutoConnectToggle");
+            enablePresenceAutoDisconnectToggle = root.Q<Toggle>("EnablePresenceAutoDisconnectToggle");
+            enablePresenceInEditorToggle = root.Q<Toggle>("EnablePresenceInEditorToggle");
+            multiUserSessionModeLockBtn = root.Q<Button>("MultiUserSessionModeLockBtn");
+            prettifyJsonLockBtn = root.Q<Button>("PrettifyJsonLockBtn");
+            enablePresenceLockBtn = root.Q<Button>("EnablePresenceLockBtn");
+            enablePresenceAutoConnectLockBtn = root.Q<Button>("EnablePresenceAutoConnectLockBtn");
+            enablePresenceAutoDisconnectLockBtn = root.Q<Button>("EnablePresenceAutoDisconnectLockBtn");
+            enablePresenceInEditorLockBtn = root.Q<Button>("EnablePresenceInEditorLockBtn");
+            presenceCostWarning = root.Q<Label>("PresenceCostWarning");
+            saveToConfigSection = root.Q<VisualElement>("SaveToConfigSection");
+            saveToConfigBtn = root.Q<Button>("SaveToConfigBtn");
+            consoleConfigNotice = root.Q<Label>("ConsoleConfigNotice");
+
             // Log Viewer button
             Button logViewerBtn = root.Q<Button>("LogViewerBtn");
             if (logViewerBtn != null)
@@ -212,6 +231,7 @@ namespace LootLocker.Extension
             // Settings
             if (settingsBtn != null) settingsBtn.clickable.clicked += OnSettingsClick;
             if (settingsBackBtn != null) settingsBackBtn.clickable.clicked += OnSettingsBackClick;
+            if (menuSettingsBtn != null) menuSettingsBtn.clickable.clicked += OnSettingsClick;
 
             // Settings value change handlers
             InitializeSettingsEventHandlers();
@@ -243,6 +263,30 @@ namespace LootLocker.Extension
                 ToggleOverride(LootLockerConfigFields.LogInBuilds, LootLockerConfig.current.logInBuilds ? "true" : "false");
             if (allowTokenRefreshLockBtn != null) allowTokenRefreshLockBtn.clickable.clicked += () =>
                 ToggleOverride(LootLockerConfigFields.AllowTokenRefresh, LootLockerConfig.current.allowTokenRefresh ? "true" : "false");
+
+            // Settings flow: fields that only exist in the extension's own settings view
+            if (multiUserSessionModeField != null) multiUserSessionModeField.RegisterValueChangedCallback(evt =>
+                SaveGovernedField(LootLockerConfigFields.MultiUserSessionMode, LootLockerJson.SerializeObject(evt.newValue.ToString())));
+            if (prettifyJsonToggle != null) prettifyJsonToggle.RegisterValueChangedCallback(evt => SavePrettifyJson(evt.newValue));
+            if (enablePresenceToggle != null) enablePresenceToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresence, evt.newValue));
+            if (enablePresenceAutoConnectToggle != null) enablePresenceAutoConnectToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresenceAutoConnect, evt.newValue));
+            if (enablePresenceAutoDisconnectToggle != null) enablePresenceAutoDisconnectToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresenceAutoDisconnectOnFocusChange, evt.newValue));
+            if (enablePresenceInEditorToggle != null) enablePresenceInEditorToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresenceInEditor, evt.newValue));
+
+            if (multiUserSessionModeLockBtn != null) multiUserSessionModeLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.MultiUserSessionMode, LootLockerJson.SerializeObject(LootLockerConfig.current.multiUserSessionMode.ToString()));
+            if (prettifyJsonLockBtn != null) prettifyJsonLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.PrettifyJson, LootLockerConfig.current.prettifyJson ? "true" : "false");
+            if (enablePresenceLockBtn != null) enablePresenceLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.EnablePresence, LootLockerConfig.current.enablePresence ? "true" : "false");
+            if (enablePresenceAutoConnectLockBtn != null) enablePresenceAutoConnectLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.EnablePresenceAutoConnect, LootLockerConfig.current.enablePresenceAutoConnect ? "true" : "false");
+            if (enablePresenceAutoDisconnectLockBtn != null) enablePresenceAutoDisconnectLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.EnablePresenceAutoDisconnectOnFocusChange, LootLockerConfig.current.enablePresenceAutoDisconnectOnFocusChange ? "true" : "false");
+            if (enablePresenceInEditorLockBtn != null) enablePresenceInEditorLockBtn.clickable.clicked += () =>
+                ToggleOverride(LootLockerConfigFields.EnablePresenceInEditor, LootLockerConfig.current.enablePresenceInEditor ? "true" : "false");
+
+            if (saveToConfigBtn != null) saveToConfigBtn.clickable.clicked += OnSaveToConfigClick;
         }
 
         private void InitializeLoadingIcon(VisualElement root)
@@ -294,12 +338,13 @@ namespace LootLocker.Extension
                 }
             }
         }        // Helper for menu visibility
-        public void SetMenuVisibility(bool apiKey, bool changeGame, bool logout)
+        public void SetMenuVisibility(bool apiKey, bool changeGame, bool logout, bool settings = false)
         {
             if (menu != null) menu.style.display = DisplayStyle.Flex;
             if (menuAPIKeyBtn != null) menuAPIKeyBtn.style.display = apiKey ? DisplayStyle.Flex : DisplayStyle.None;
             if (menuChangeGameBtn != null) menuChangeGameBtn.style.display = changeGame ? DisplayStyle.Flex : DisplayStyle.None;
             if (menuLogoutBtn != null) menuLogoutBtn.style.display = logout ? DisplayStyle.Flex : DisplayStyle.None;
+            if (menuSettingsBtn != null) menuSettingsBtn.style.display = settings ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 }

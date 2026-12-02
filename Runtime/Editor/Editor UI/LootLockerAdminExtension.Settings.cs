@@ -102,8 +102,58 @@ namespace LootLocker.Extension
             if (gameVersionWarning != null) 
                 gameVersionWarning.style.display = DisplayStyle.None;
 
+            LoadExtensionOnlySettings();
             RefreshConfigFileSection();
             RefreshSettingsLockState();
+        }
+
+        /// <summary>
+        /// Loads the settings that only the extension's own settings view renders.
+        ///
+        /// These are the same values Project Settings shows; both read the live config and both write
+        /// through LootLockerConfigEditorWriter, so the two views cannot disagree about what is in
+        /// effect. This is a second way to reach a setting, not a second copy of it.
+        /// </summary>
+        private void LoadExtensionOnlySettings()
+        {
+            var config = LootLockerConfig.current;
+
+            if (multiUserSessionModeField != null)
+            {
+                multiUserSessionModeField.Init(config.multiUserSessionMode);
+                multiUserSessionModeField.SetValueWithoutNotify(config.multiUserSessionMode);
+            }
+
+            if (prettifyJsonToggle != null) prettifyJsonToggle.SetValueWithoutNotify(config.prettifyJson);
+            if (enablePresenceToggle != null) enablePresenceToggle.SetValueWithoutNotify(config.enablePresence);
+            if (enablePresenceAutoConnectToggle != null) enablePresenceAutoConnectToggle.SetValueWithoutNotify(config.enablePresenceAutoConnect);
+            if (enablePresenceAutoDisconnectToggle != null) enablePresenceAutoDisconnectToggle.SetValueWithoutNotify(config.enablePresenceAutoDisconnectOnFocusChange);
+            if (enablePresenceInEditorToggle != null) enablePresenceInEditorToggle.SetValueWithoutNotify(config.enablePresenceInEditor);
+
+            if (presenceCostWarning != null)
+            {
+                presenceCostWarning.style.display = config.enablePresence ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+        }
+
+        private void SavePrettifyJson(bool newValue)
+        {
+            SaveGovernedField(LootLockerConfigFields.PrettifyJson, newValue ? "true" : "false");
+        }
+
+        /// <summary>
+        /// Saves a presence toggle and refreshes the cost warning, which depends on Enable Presence.
+        /// </summary>
+        private void SavePresenceField(string fieldName, bool newValue)
+        {
+            SaveGovernedField(fieldName, newValue ? "true" : "false");
+
+            if (presenceCostWarning != null)
+            {
+                presenceCostWarning.style.display = LootLockerConfig.current.enablePresence
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
+            }
         }
 
         /// <summary>
@@ -121,6 +171,16 @@ namespace LootLocker.Extension
             ApplyLockState(LootLockerConfigFields.LogErrorsAsWarnings, logErrorsAsWarningsToggle, logErrorsAsWarningsLockBtn);
             ApplyLockState(LootLockerConfigFields.LogInBuilds, logInBuildsToggle, logInBuildsLockBtn);
             ApplyLockState(LootLockerConfigFields.AllowTokenRefresh, allowTokenRefreshToggle, allowTokenRefreshLockBtn);
+
+            ApplyLockState(LootLockerConfigFields.MultiUserSessionMode, multiUserSessionModeField, multiUserSessionModeLockBtn);
+            ApplyLockState(LootLockerConfigFields.PrettifyJson, prettifyJsonToggle, prettifyJsonLockBtn);
+            ApplyLockState(LootLockerConfigFields.EnablePresence, enablePresenceToggle, enablePresenceLockBtn);
+            ApplyLockState(LootLockerConfigFields.EnablePresenceAutoConnect, enablePresenceAutoConnectToggle, enablePresenceAutoConnectLockBtn);
+            ApplyLockState(LootLockerConfigFields.EnablePresenceAutoDisconnectOnFocusChange, enablePresenceAutoDisconnectToggle, enablePresenceAutoDisconnectLockBtn);
+            ApplyLockState(LootLockerConfigFields.EnablePresenceInEditor, enablePresenceInEditorToggle, enablePresenceInEditorLockBtn);
+
+            RefreshSaveToConfigState();
+            RefreshConsoleConfigNotice();
 
             if (settingsFileConfigBanner != null)
             {
@@ -180,6 +240,179 @@ namespace LootLocker.Extension
             }
 
             LoadSettingsUI();
+        }
+
+        /// <summary>
+        /// Shows the save button only when there is a config file to write into.
+        ///
+        /// The button re-renders the selected file from the settings on screen. Without a selected
+        /// file there is nothing to replace, and creating one is the API key flow's job.
+        /// </summary>
+        private void RefreshSaveToConfigState()
+        {
+            if (saveToConfigSection == null)
+            {
+                return;
+            }
+
+            bool hasSelectedConfig = LootLockerConfig.current != null
+                && !string.IsNullOrEmpty(LootLockerConfig.current.selectedFileConfigId);
+
+            saveToConfigSection.style.display = hasSelectedConfig ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        /// <summary>
+        /// Points at the console when the settings are file-controlled.
+        ///
+        /// A developer who needs a config file that does not exist yet has no way to make one from
+        /// here, so the notice says where to get one rather than leaving them to guess.
+        /// </summary>
+        private void RefreshConsoleConfigNotice()
+        {
+            if (consoleConfigNotice == null)
+            {
+                return;
+            }
+
+            if (!LootLockerConfig.IsFileConfigActive)
+            {
+                consoleConfigNotice.style.display = DisplayStyle.None;
+                return;
+            }
+
+            consoleConfigNotice.text =
+                "These settings come from a config file. To add another config file, download one from the LootLocker console: https://console.lootlocker.com";
+            consoleConfigNotice.style.display = DisplayStyle.Flex;
+        }
+
+        /// <summary>
+        /// Re-renders the selected config file from the settings currently in effect.
+        ///
+        /// The config download API accepts every setting, but the API key flow downloads immediately
+        /// with whatever is in effect, so there was no way to change a setting and then produce a
+        /// config containing it. This replaces the selected file in place rather than creating
+        /// another one: the developer is updating the config they already chose.
+        /// </summary>
+        private void OnSaveToConfigClick()
+        {
+            string id = LootLockerConfig.current != null ? LootLockerConfig.current.selectedFileConfigId : null;
+            if (string.IsNullOrEmpty(id))
+            {
+                ShowPopup("Cannot save", "No config file is selected. Select one in the Config File dropdown first.");
+                return;
+            }
+
+            string apiKey = LootLockerConfig.current.apiKey;
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                ShowPopup("Cannot save", "No API key is in effect, so there is nothing to render a config for.");
+                return;
+            }
+
+            string sdkVersion = LootLockerAdminConfigDownload.ResolveSdkVersion();
+            if (string.IsNullOrEmpty(sdkVersion))
+            {
+                ShowPopup("Cannot save", "The installed SDK version could not be determined, and a config file without one makes the update checker report an update on every check.");
+                return;
+            }
+
+            if (!EditorUtility.DisplayDialog(
+                "Replace config file?",
+                $"This overwrites 'LootLockerConfig-{id}.bytes' with the settings currently in effect. If that file is committed, the change will show up in version control.",
+                "Replace", "Cancel"))
+            {
+                return;
+            }
+
+            string json = LootLockerAdminConfigDownload.BuildRequestJson(
+                apiKey,
+                LootLockerConfig.current.domainKey,
+                sdkVersion,
+                LootLockerConfig.current);
+
+            if (string.IsNullOrEmpty(json))
+            {
+                ShowPopup("Cannot save", "The config request could not be built.");
+                return;
+            }
+
+            if (!TryGetKeyGameIdForConfig(out int gameId))
+            {
+                ShowPopup("Cannot save", "The game for the current API key could not be determined. Re-select the key from the API Keys tab.");
+                return;
+            }
+
+            ShowLoadingAndExecute(() =>
+            {
+                bool finished = false;
+                Action finish = () =>
+                {
+                    if (finished)
+                    {
+                        return;
+                    }
+
+                    finished = true;
+                    HideLoading();
+                };
+
+                try
+                {
+                    LootLockerAdminManager.GenerateSDKConfig(gameId, json, (response) =>
+                    {
+                        finish();
+
+                        if (!response.success || string.IsNullOrEmpty(response.text))
+                        {
+                            string message = response.errorData != null && !string.IsNullOrEmpty(response.errorData.message)
+                                ? response.errorData.message
+                                : "The config file could not be generated.";
+                            ShowPopup("Error", message);
+                            return;
+                        }
+
+                        if (!LootLockerAdminConfigDownload.WriteAndSelect(id, response.text, confirmOverrideReset: false))
+                        {
+                            ShowPopup("Error", $"The config file was downloaded but could not be written to 'LootLockerConfig-{id}.bytes'.");
+                            return;
+                        }
+
+                        LoadSettingsUI();
+                        ShowPopup("Config File Updated", $"Config file 'LootLockerConfig-{id}.bytes' was replaced with the current settings.", Color.green);
+                    });
+                }
+                catch (Exception ex)
+                {
+                    finish();
+                    LootLockerLogger.Log($"Config file save failed: {ex.Message}", LootLockerLogger.LogLevel.Error);
+                    ShowPopup("Error", $"The config file could not be generated: {ex.Message}");
+                }
+            });
+        }
+
+        /// <summary>
+        /// The game id to render a config for, taken from the key currently in effect.
+        ///
+        /// The key's own game id is authoritative; the selector's id is not reliably the same one.
+        /// </summary>
+        private bool TryGetKeyGameIdForConfig(out int gameId)
+        {
+            gameId = 0;
+
+            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                return false;
+            }
+
+            AdminApiKeyInfo keyInfo = FindKeyInfo(apiKey);
+            if (keyInfo == null || keyInfo.game_id <= 0)
+            {
+                return false;
+            }
+
+            gameId = keyInfo.game_id;
+            return true;
         }
 
         private static bool IsSemverString(string str)

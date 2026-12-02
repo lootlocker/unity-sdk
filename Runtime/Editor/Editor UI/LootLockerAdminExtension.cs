@@ -99,6 +99,18 @@ namespace LootLocker.Extension
         private Label configFileMissingWarning;
         private Button logLevelLockBtn, logErrorsAsWarningsLockBtn, logInBuildsLockBtn, allowTokenRefreshLockBtn;
 
+        // Settings flow: fields that only exist in the extension's own settings view
+        private Button menuSettingsBtn;
+        private EnumField multiUserSessionModeField;
+        private Toggle prettifyJsonToggle, enablePresenceToggle, enablePresenceAutoConnectToggle,
+            enablePresenceAutoDisconnectToggle, enablePresenceInEditorToggle;
+        private Button multiUserSessionModeLockBtn, prettifyJsonLockBtn, enablePresenceLockBtn,
+            enablePresenceAutoConnectLockBtn, enablePresenceAutoDisconnectLockBtn, enablePresenceInEditorLockBtn;
+        private Label presenceCostWarning;
+        private VisualElement saveToConfigSection;
+        private Button saveToConfigBtn;
+        private Label consoleConfigNotice;
+
         /// <summary>
         /// Domain key of a game the developer just picked, held until a config file is created for
         /// it. While a file config is active the asset is not written, so without this a game switch
@@ -238,7 +250,7 @@ namespace LootLocker.Extension
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.None;
             if (emailField != null) emailField.value = "";
             if (passwordField != null) passwordField.value = "";
-            SetMenuVisibility(apiKey: false, changeGame: false, logout: true);
+            SetMenuVisibility(apiKey: false, changeGame: false, logout: true, settings: false);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.None;
             CreateGameButtons();
         }
@@ -248,7 +260,7 @@ namespace LootLocker.Extension
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.Flex;
             if (gameName != null) gameName.text = LootLockerEditorData.GetSelectedGameName();
             UpdateLicenseCountdownUI();
-            SetMenuVisibility(apiKey: true, changeGame: true, logout: true);
+            SetMenuVisibility(apiKey: true, changeGame: true, logout: true, settings: true);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.Flex;
 
             RefreshAPIKeys();
@@ -258,7 +270,7 @@ namespace LootLocker.Extension
         {
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.Flex;
             if (licenseCountdownContainer != null) licenseCountdownContainer.style.display = DisplayStyle.None;
-            SetMenuVisibility(apiKey: true, changeGame: true, logout: true);
+            SetMenuVisibility(apiKey: true, changeGame: true, logout: true, settings: true);
             if (createApiKeyWindow != null) createApiKeyWindow.style.display = DisplayStyle.None;
             LoadSettingsUI();
         }
@@ -275,7 +287,7 @@ namespace LootLocker.Extension
         private void ConfigureMfaFlow()
         {
             if (settingsBtn != null) settingsBtn.style.display = DisplayStyle.None;
-            SetMenuVisibility(apiKey: false, changeGame: false, logout: true);
+            SetMenuVisibility(apiKey: false, changeGame: false, logout: true, settings: false);
         }
         #endregion
     }
