@@ -533,6 +533,48 @@ namespace LootLockerTests.PlayMode
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void Json_AppendingCatalogPagesKeepsItemTemplateDetails_Succeeds()
+        {
+            // Given two pages that each contribute an item template entry and its details
+            const string firstPage =
+                "{\"success\":true,\"catalog\":{\"name\":\"store\",\"key\":\"store\",\"id\":\"01HBBBBBBBBBBBBBBBBBBBBBBB\"}," +
+                "\"entries\":[{\"created_at\":\"2024-01-01T00:00:00Z\",\"listings\":{},\"entity_kind\":\"item_template\",\"entity_name\":\"Sword\"," +
+                "\"prices\":[],\"entity_id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\",\"catalog_listing_id\":\"01HDDDDDDDDDDDDDDDDDDDDDDD\"," +
+                "\"purchasable\":true,\"non_refundable\":false,\"metadata\":[]}]," +
+                "\"assets_details\":[],\"progression_points_details\":[],\"progression_resets_details\":[],\"currency_details\":[],\"group_details\":[]," +
+                "\"item_template_details\":[{\"name\":\"Sword\",\"item_type\":\"instanced\",\"consumable\":false," +
+                "\"id\":\"01HCCCCCCCCCCCCCCCCCCCCCCC\",\"catalog_listing_id\":\"01HDDDDDDDDDDDDDDDDDDDDDDD\"}]," +
+                "\"pagination\":{\"total\":2,\"offset\":0,\"per_page\":1,\"last_page\":2,\"current_page\":1,\"next_page\":2,\"prev_page\":null}}";
+            const string secondPage =
+                "{\"success\":true,\"catalog\":{\"name\":\"store\",\"key\":\"store\",\"id\":\"01HBBBBBBBBBBBBBBBBBBBBBBB\"}," +
+                "\"entries\":[{\"created_at\":\"2024-01-01T00:00:00Z\",\"listings\":{},\"entity_kind\":\"item_template\",\"entity_name\":\"Shield\"," +
+                "\"prices\":[],\"entity_id\":\"01HEEEEEEEEEEEEEEEEEEEEEE\",\"catalog_listing_id\":\"01HFFFFFFFFFFFFFFFFFFFFFF\"," +
+                "\"purchasable\":true,\"non_refundable\":false,\"metadata\":[]}]," +
+                "\"assets_details\":[],\"progression_points_details\":[],\"progression_resets_details\":[],\"currency_details\":[],\"group_details\":[]," +
+                "\"item_template_details\":[{\"name\":\"Shield\",\"item_type\":\"stackable\",\"consumable\":true," +
+                "\"id\":\"01HEEEEEEEEEEEEEEEEEEEEEE\",\"catalog_listing_id\":\"01HFFFFFFFFFFFFFFFFFFFFFF\"}]," +
+                "\"pagination\":{\"total\":2,\"offset\":1,\"per_page\":1,\"last_page\":2,\"current_page\":2,\"next_page\":null,\"prev_page\":1}}";
+
+            var accumulated = new LootLockerListCatalogPricesV2Response(
+                new LootLockerResponse { success = true, statusCode = 200, text = firstPage });
+            var nextPage = new LootLockerListCatalogPricesV2Response(
+                new LootLockerResponse { success = true, statusCode = 200, text = secondPage });
+
+            // When
+            accumulated.AppendCatalogItems(nextPage);
+
+            // Then the second page's item template details must be merged, otherwise it cannot be inlined
+            Assert.AreEqual(2, accumulated.entries.Length, "Wrong number of entries");
+            Assert.IsNotNull(accumulated.item_template_details, "item_template_details is null");
+            Assert.AreEqual(2, accumulated.item_template_details.Count, "Second page item template details were not merged");
+
+            var inlined = accumulated.GetLootLockerInlinedCatalogEntries();
+            Assert.AreEqual(2, inlined.Length, "Wrong number of inlined entries");
+            Assert.IsNotNull(inlined[1].item_template_details, "Inlined second page item template details is null");
+            Assert.AreEqual("Shield", inlined[1].item_template_details.name, "Wrong inlined item template name");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void Json_DeserializingRewardNotificationWithItemTemplate_Succeeds()
         {
             // Given
