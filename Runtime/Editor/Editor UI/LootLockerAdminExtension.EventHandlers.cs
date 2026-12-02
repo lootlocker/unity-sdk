@@ -300,30 +300,39 @@ namespace LootLocker.Extension
         }
 
         /// <summary>
-        /// Looks up what is known about a rendered key.
+        /// Looks up what is known about a key.
         ///
-        /// Returns null when the key is no longer in the list, which happens if it was created in
-        /// another window after this one was drawn.
+        /// Prefers the rendered button, which is the freshest source, and falls back to the cache so
+        /// the Settings flow works without the API Keys tab having been opened. Returns null when the
+        /// key is unknown, which happens if it was created in another window after this one was
+        /// drawn.
         /// </summary>
         private AdminApiKeyInfo FindKeyInfo(string apiKey)
         {
-            if (apiKeyList == null)
+            if (string.IsNullOrEmpty(apiKey))
             {
                 return null;
             }
 
-            foreach (var element in apiKeyList.Children())
+            if (apiKeyList != null)
             {
-                var button = element as Button;
-                if (button == null || button.name != apiKey)
+                foreach (var element in apiKeyList.Children())
                 {
-                    continue;
-                }
+                    var button = element as Button;
+                    if (button == null || button.name != apiKey)
+                    {
+                        continue;
+                    }
 
-                return button.userData as AdminApiKeyInfo;
+                    var fromButton = button.userData as AdminApiKeyInfo;
+                    if (fromButton != null)
+                    {
+                        return fromButton;
+                    }
+                }
             }
 
-            return null;
+            return apiKeyInfoCache.TryGetValue(apiKey, out AdminApiKeyInfo cached) ? cached : null;
         }
 
         private void LicenseCountdownIconClick(MouseDownEvent evt)

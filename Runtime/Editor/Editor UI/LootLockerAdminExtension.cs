@@ -117,6 +117,16 @@ namespace LootLocker.Extension
         /// would silently keep the previous game's domain key.
         /// </summary>
         private string pendingDomainKey;
+
+        /// <summary>
+        /// What is known about each API key, by key value.
+        ///
+        /// The rendered buttons carry the same information, but they only exist while the key list is
+        /// on screen. The Settings flow can be opened without visiting the API Keys tab and still
+        /// needs the game a key belongs to, so the data is kept here as well. Rebuilt from the same
+        /// response that renders the list, so it cannot describe a different set of keys.
+        /// </summary>
+        private readonly Dictionary<string, AdminApiKeyInfo> apiKeyInfoCache = new Dictionary<string, AdminApiKeyInfo>();
         #endregion
 
         #region SDK Tools
