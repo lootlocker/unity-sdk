@@ -25,6 +25,14 @@ namespace LootLocker.Extension
             EditorPrefs.DeleteKey(newSession);
             // Delete legacy environment key used by older versions so resets fully clear LootLocker editor state
             EditorPrefs.DeleteKey(PlayerSettings.productGUID.ToString() + ".LootLocker.Environment");
+
+            // The in-memory copy has to go too. Deleting the pref only removes the durable value, and
+            // a request made before the next domain reload would still authenticate with the token
+            // still sitting in the config cache - so "log out" would not actually log out.
+            if (LootLockerConfig.current != null)
+            {
+                LootLockerConfig.current.adminToken = null;
+            }
         }
 
         public static void SetAdminToken(string _adminToken)

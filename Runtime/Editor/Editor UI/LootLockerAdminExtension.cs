@@ -90,6 +90,21 @@ namespace LootLocker.Extension
         private EnumField logLevelField;
 #endif
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
+
+        // File config UI
+        private Label settingsFileConfigBanner;
+        private VisualElement configFileSection;
+        private DropdownField configFileDropdown;
+        private Button configFileRefreshBtn;
+        private Label configFileMissingWarning;
+        private Button logLevelLockBtn, logErrorsAsWarningsLockBtn, logInBuildsLockBtn, allowTokenRefreshLockBtn;
+
+        /// <summary>
+        /// Domain key of a game the developer just picked, held until a config file is created for
+        /// it. While a file config is active the asset is not written, so without this a game switch
+        /// would silently keep the previous game's domain key.
+        /// </summary>
+        private string pendingDomainKey;
         #endregion
 
         #region SDK Tools
