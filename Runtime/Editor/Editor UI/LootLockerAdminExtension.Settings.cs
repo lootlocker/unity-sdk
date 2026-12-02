@@ -278,104 +278,26 @@ namespace LootLocker.Extension
         }
 
         /// <summary>
-        /// Opens the console's SDK page for the current game, where config files are generated.
+        /// Opens the console's SDK page, where config files are generated.
         ///
-        /// The console has no game-agnostic SDK page - the route is always
-        /// <c>/{gameId}/settings/sdk</c> - so the game id has to be resolved before the link can be
-        /// built. When it cannot be, the console root is opened rather than a URL that would 404.
+        /// The link is deliberately game-agnostic. The console resolves the game itself - from the
+        /// last selected game in its own storage, or by asking the developer to pick one - so passing
+        /// an id here would only be a second, staler opinion about which game is current.
         /// </summary>
         private void OnOpenConsoleConfigClick()
         {
-            OpenConsolePage("settings/sdk");
+            Application.OpenURL($"{ConsoleBaseUrl}/settings/sdk");
         }
 
         /// <summary>
-        /// Opens the console's API key page for the current game, where keys can be rotated, renamed,
-        /// revoked and deleted.
+        /// Opens the console's API key page, where keys can be rotated, renamed, revoked and deleted.
         ///
-        /// The extension can only create and select keys; everything else is a console action.
+        /// The extension can only create and select keys; everything else is a console action. The
+        /// link is game-agnostic for the same reason as the SDK link.
         /// </summary>
         private void OnManageKeysClick()
         {
-            OpenConsolePage("settings/api-keys");
-        }
-
-        /// <summary>
-        /// Opens a game-scoped console page, resolving the game id first.
-        ///
-        /// The console routes on the development id (it selects <c>game.development?.id ?? game.id</c>),
-        /// which is the same id API keys belong to, so the key's own game id is the right value.
-        ///
-        /// Resolution is layered because the links must work on a cold window, where neither the key
-        /// list nor the game data has been loaded: the key in effect, then the selected game, then a
-        /// game info request for the current key. When none of those produce an id the console root is
-        /// opened - a game-scoped URL without an id would 404, and sending the developer somewhere
-        /// broken is worse than sending them to the front door.
-        /// </summary>
-        private void OpenConsolePage(string path)
-        {
-            int known = ResolveConsoleGameId();
-            if (known > 0)
-            {
-                Application.OpenURL($"{ConsoleBaseUrl}/{known}/{path}");
-                return;
-            }
-
-            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
-            if (string.IsNullOrEmpty(apiKey))
-            {
-                OpenConsoleRoot(path, "no API key is in effect");
-                return;
-            }
-
-            ShowLoadingAndExecute(() =>
-            {
-                LootLocker.Requests.LootLockerSDKManager.GetGameInfo(response =>
-                {
-                    HideLoading();
-
-                    if (!response.success || response.info == null || response.info.game_id <= 0)
-                    {
-                        OpenConsoleRoot(path, "the game info request did not return a game id");
-                        return;
-                    }
-
-                    Application.OpenURL($"{ConsoleBaseUrl}/{response.info.game_id}/{path}");
-                });
-            });
-        }
-
-        private static void OpenConsoleRoot(string path, string reason)
-        {
-            LootLockerLogger.Log(
-                $"Could not determine the game id for the console link '{path}' ({reason}). Opening the console root instead.",
-                LootLockerLogger.LogLevel.Warning);
-            Application.OpenURL(ConsoleBaseUrl);
-        }
-
-        /// <summary>
-        /// The game id the console uses in its URLs, from data already in memory.
-        ///
-        /// Prefers the key in effect, because its own game id is authoritative and needs no request.
-        /// Falls back to the selected game's development id. Returns 0 when neither is known, which
-        /// is the cold-window case <see cref="OpenConsolePage"/> handles with a request.
-        /// </summary>
-        private int ResolveConsoleGameId()
-        {
-            string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
-            AdminApiKeyInfo keyInfo = FindKeyInfo(apiKey);
-            if (keyInfo != null && keyInfo.game_id > 0)
-            {
-                return keyInfo.game_id;
-            }
-
-            int selectedGameId = LootLockerEditorData.GetSelectedGame();
-            if (selectedGameId != 0 && gameData.TryGetValue(selectedGameId, out LootLocker.Extension.DataTypes.Game game) && game?.development != null)
-            {
-                return game.development.id;
-            }
-
-            return 0;
+            Application.OpenURL($"{ConsoleBaseUrl}/settings/api-keys");
         }
 
         /// <summary>
