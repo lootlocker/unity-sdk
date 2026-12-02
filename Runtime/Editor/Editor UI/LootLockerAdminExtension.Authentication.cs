@@ -168,7 +168,11 @@ namespace LootLocker.Extension
         public void RefreshAPIKeys()
         {
             if (apiKeyList != null) apiKeyList.Clear();
-            
+
+            // The cache is rebuilt from the same response that renders the list, so it can never
+            // describe a different set of keys than the one on screen.
+            apiKeyInfoCache.Clear();
+
             int gameID = LootLockerEditorData.GetSelectedGame();
             if (gameID == 0 || !gameData.ContainsKey(gameID))
             {

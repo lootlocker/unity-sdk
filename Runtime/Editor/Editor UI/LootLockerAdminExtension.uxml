@@ -9,6 +9,7 @@
             <ui:VisualElement name="MenuBar" style="flex-grow: 0; flex-shrink: 0; visibility: visible; display: flex; border-bottom-width: 2px; border-bottom-color: rgb(46, 46, 46); flex-direction: row; justify-content: flex-start; align-self: auto; align-items: center; margin-left: 0; margin-bottom: 12px; min-height: 40px;">
                 <ui:VisualElement name="DynamicMenu" style="flex-grow: 1; flex-direction: row; align-items: center;">
                     <ui:Button text="API Keys" display-tooltip-when-elided="true" name="APIKeyBtn" class="menuBtn" style="-unity-font-style: bold; background-color: rgba(188, 188, 188, 0); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); margin-left: 20px;" />
+                    <ui:Button text="Settings" display-tooltip-when-elided="true" name="MenuSettingsBtn" class="menuBtn" style="-unity-font-style: bold; background-color: rgba(188, 188, 188, 0); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); margin-left: 10px;" />
                     <ui:Button text="Open Log Viewer" display-tooltip-when-elided="true" name="LogViewerBtn" class="menuBtn" style="-unity-font-style: bold; background-color: rgba(188, 188, 188, 0); border-left-color: rgba(149, 149, 149, 0); border-right-color: rgba(149, 149, 149, 0); border-top-color: rgba(149, 149, 149, 0); border-bottom-color: rgba(149, 149, 149, 0); margin-left: 10px;" />
                 </ui:VisualElement>
                 <ui:VisualElement name="StaticMenu" style="flex-grow: 0; align-self: center; flex-direction: row-reverse; margin-right: 15px; align-items: center;">
@@ -56,19 +57,11 @@
                 <ui:VisualElement name="Keys" style="flex-grow: 1; align-self: stretch; align-items: center; justify-content: flex-start; -unity-text-align: middle-center; flex-direction: column; min-width: 300px;">
                     <ui:Label tabindex="-1" text="API Keys" display-tooltip-when-elided="true" name="Title" style="font-size: 24px; align-items: auto; justify-content: space-evenly; align-self: center; margin-bottom: 0; padding-bottom: 0;" />
                     <ui:Label tabindex="-1" text="Select a key to use" display-tooltip-when-elided="true" name="Title" style="font-size: 14px; align-items: auto; justify-content: space-evenly; align-self: center; margin-bottom: 10px; padding-top: 0; margin-top: 0;" />
+                    <ui:Button text="Manage API keys in the console" name="ManageKeysBtn" style="font-size: 12px; padding: 4px 10px; margin-bottom: 12px;" />
                     <ui:ScrollView name="APIKeyList" style="background-color: rgb(53, 53, 53); flex-direction: column-reverse;" />
                 </ui:VisualElement>
             </ui:VisualElement>            <ui:VisualElement name="SettingsFlow" style="flex-grow: 1; flex-direction: column; display: none; padding: 32px; align-items: flex-start;">
                 <ui:Label text="LootLocker Settings" style="font-size: 24px; margin-bottom: 16px;" />
-                <ui:Label name="SettingsFileConfigBanner" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-bottom: 16px; display: none;" />
-                <ui:VisualElement name="ConfigFileSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
-                    <ui:Label text="Config File" style="margin-bottom: 4px;" />
-                    <ui:VisualElement style="flex-direction: row; align-items: center;">
-                        <ui:DropdownField name="ConfigFileDropdown" style="min-width: 200px; margin-right: 8px;" />
-                        <ui:Button text="Refresh" name="ConfigFileRefreshBtn" style="font-size: 12px; padding: 4px 8px;" />
-                    </ui:VisualElement>
-                    <ui:Label name="ConfigFileMissingWarning" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-top: 4px; display: none;" />
-                </ui:VisualElement>
                 <ui:Label text="Game Version" style="margin-bottom: 4px;" />
                 <ui:TextField name="GameVersionField" style="margin-bottom: 12px; min-width: 200px;" />
                 <ui:Label name="GameVersionWarning" text="" style="color: rgb(255,80,80); margin-bottom: 8px; display: none;" />
@@ -88,6 +81,38 @@
                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 24px;">
                     <ui:Toggle name="AllowTokenRefreshToggle" label="Allow Token Refresh" />
                     <ui:Button text="Override" name="AllowTokenRefreshLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:Label text="Session" style="font-size: 16px; margin-bottom: 8px;" />
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 24px;">
+                    <ui:EnumField name="MultiUserSessionModeField" style="min-width: 200px;" />
+                    <ui:Button text="Override" name="MultiUserSessionModeLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:Label text="Logging" style="font-size: 16px; margin-bottom: 8px;" />
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="PrettifyJsonToggle" label="Log JSON Formatted" />
+                    <ui:Button text="Override" name="PrettifyJsonLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:Label text="Presence" style="font-size: 16px; margin-top: 16px; margin-bottom: 8px;" />
+                <ui:Label name="PresenceCostWarning" text="This may incur additional costs and needs to be enabled for your game. Contact us to enable presence features." style="color: rgb(255, 200, 80); white-space: normal; margin-bottom: 8px; display: none;" />
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="EnablePresenceToggle" label="Enable Presence" />
+                    <ui:Button text="Override" name="EnablePresenceLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="EnablePresenceAutoConnectToggle" label="Auto Connect" />
+                    <ui:Button text="Override" name="EnablePresenceAutoConnectLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="EnablePresenceAutoDisconnectToggle" label="Auto Pause Presence" />
+                    <ui:Button text="Override" name="EnablePresenceAutoDisconnectLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 24px;">
+                    <ui:Toggle name="EnablePresenceInEditorToggle" label="Enable Presence in Editor" />
+                    <ui:Button text="Override" name="EnablePresenceInEditorLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement name="SaveToConfigSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
+                    <ui:Button text="Save to config file" name="SaveToConfigBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 10px; margin-bottom: 4px;" />
+                    <ui:Label name="SaveToConfigHint" text="Re-renders the selected config file from the settings above." style="color: rgb(160, 160, 160); white-space: normal; font-size: 11px;" />
                 </ui:VisualElement>
                 <ui:Button text="← Back" name="SettingsBackBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 8px; background-color: rgba(80, 80, 80, 0.3); border-color: rgba(120, 120, 120, 0.5); color: rgb(180, 180, 180);" />
             </ui:VisualElement>
