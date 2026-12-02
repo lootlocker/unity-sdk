@@ -35,6 +35,24 @@ namespace LootLocker.Extension
 
         public static void SendAdminRequest(string endPoint, LootLockerHTTPMethod httpMethod, string json, Action<LootLockerResponse> onComplete, bool useAuthToken)
         {
+            SendAdminRequest(endPoint, httpMethod, json, onComplete, useAuthToken, deserializeResponse: true);
+        }
+
+        /// <summary>
+        /// Sends an admin request.
+        /// </summary>
+        /// <param name="endPoint">Endpoint path, already formatted.</param>
+        /// <param name="httpMethod">HTTP method.</param>
+        /// <param name="json">Request body.</param>
+        /// <param name="onComplete">Receives the response.</param>
+        /// <param name="useAuthToken">Whether to send the admin session token.</param>
+        /// <param name="deserializeResponse">
+        /// Whether to parse the body as JSON into the callback's type. Pass false for endpoints that
+        /// return something other than JSON - the SDK config download returns the config payload
+        /// itself, and parsing it as JSON throws before the caller ever sees the bytes.
+        /// </param>
+        public static void SendAdminRequest(string endPoint, LootLockerHTTPMethod httpMethod, string json, Action<LootLockerResponse> onComplete, bool useAuthToken, bool deserializeResponse)
+        {
             // Only save the log level if this is the first admin request
             if (activeAdminRequestCount == 0)
             {
@@ -48,7 +66,14 @@ namespace LootLocker.Extension
                 LootLockerServerRequest.CallAPI(null, endPoint, httpMethod, json, onComplete: (serverResponse) => { 
                     try 
                     {
-                        LootLockerResponse.Deserialize(onComplete, serverResponse); 
+                        if (deserializeResponse)
+                        {
+                            LootLockerResponse.Deserialize(onComplete, serverResponse);
+                        }
+                        else
+                        {
+                            onComplete?.Invoke(serverResponse);
+                        }
                     } finally 
                     {
                         activeAdminRequestCount--;
@@ -174,6 +199,25 @@ namespace LootLocker.Extension
 
             SendAdminRequest(getVariable, endPoint.httpMethod, "",
                 (serverResponse) => LootLockerResponse.Deserialize(onComplete, serverResponse), true);
+        }
+
+        /// <summary>
+        /// Downloads a rendered config file for a game.
+        ///
+        /// The response body is the encrypted config, not JSON, so it is passed through as raw text
+        /// rather than deserialized - <see cref="LootLockerResponse.Deserialize{T}"/> would try to
+        /// parse it as JSON and fail.
+        /// </summary>
+        /// <param name="game_id">The game to render the config for.</param>
+        /// <param name="json">Request body, see <see cref="LootLocker.Admin.LootLockerAdminConfigDownload.BuildRequestJson"/>.</param>
+        /// <param name="onComplete">Receives the raw config payload in <c>text</c>.</param>
+        public static void GenerateSDKConfig(int game_id, string json, Action<LootLockerResponse> onComplete)
+        {
+            EndPointClass endPoint = LootLockerAdminEndPoints.adminExtensionGenerateSDKConfig;
+            string getVariable = endPoint.WithPathParameter(game_id);
+
+            // Not deserialized: the body is the config payload, not JSON.
+            SendAdminRequest(getVariable, endPoint.httpMethod, json, onComplete, true, deserializeResponse: false);
         }
     }
 }

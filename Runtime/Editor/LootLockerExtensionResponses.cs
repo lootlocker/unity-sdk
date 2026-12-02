@@ -164,5 +164,20 @@ namespace LootLocker.Extension.Responses
         public string updated_at { get; set; }
     }
 
+    /// <summary>
+    /// What the admin extension needs to know about an API key after the list is rendered.
+    ///
+    /// The key's own <see cref="game_id"/> is authoritative for which game owns it. The game
+    /// selector stores a game id from the user information payload, and that is not reliably the
+    /// same id a key belongs to - guessing between the production and development ids is what made
+    /// selecting a key fail with "the selected API key does not belong to this game".
+    /// </summary>
+    public class AdminApiKeyInfo
+    {
+        public string api_key;
+        public string name;
+        public int game_id;
+    }
+
 }
 #endif

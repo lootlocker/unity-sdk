@@ -60,14 +60,35 @@
                 </ui:VisualElement>
             </ui:VisualElement>            <ui:VisualElement name="SettingsFlow" style="flex-grow: 1; flex-direction: column; display: none; padding: 32px; align-items: flex-start;">
                 <ui:Label text="LootLocker Settings" style="font-size: 24px; margin-bottom: 16px;" />
+                <ui:Label name="SettingsFileConfigBanner" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-bottom: 16px; display: none;" />
+                <ui:VisualElement name="ConfigFileSection" style="flex-direction: column; margin-bottom: 16px; display: none;">
+                    <ui:Label text="Config File" style="margin-bottom: 4px;" />
+                    <ui:VisualElement style="flex-direction: row; align-items: center;">
+                        <ui:DropdownField name="ConfigFileDropdown" style="min-width: 200px; margin-right: 8px;" />
+                        <ui:Button text="Refresh" name="ConfigFileRefreshBtn" style="font-size: 12px; padding: 4px 8px;" />
+                    </ui:VisualElement>
+                    <ui:Label name="ConfigFileMissingWarning" text="" style="color: rgb(255, 200, 80); white-space: normal; margin-top: 4px; display: none;" />
+                </ui:VisualElement>
                 <ui:Label text="Game Version" style="margin-bottom: 4px;" />
                 <ui:TextField name="GameVersionField" style="margin-bottom: 12px; min-width: 200px;" />
                 <ui:Label name="GameVersionWarning" text="" style="color: rgb(255,80,80); margin-bottom: 8px; display: none;" />
                 <ui:Label text="Log Level" style="margin-bottom: 4px;" />
-                <ui:EnumField name="LogLevelField" style="margin-bottom: 12px; min-width: 200px;" />
-                <ui:Toggle name="LogErrorsAsWarningsToggle" label="Log Errors As Warnings" style="margin-bottom: 8px;" />
-                <ui:Toggle name="LogInBuildsToggle" label="Log In Builds" style="margin-bottom: 8px;" />
-                <ui:Toggle name="AllowTokenRefreshToggle" label="Allow Token Refresh" style="margin-bottom: 24px;" />
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 12px;">
+                    <ui:EnumField name="LogLevelField" style="min-width: 200px;" />
+                    <ui:Button text="Override" name="LogLevelLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="LogErrorsAsWarningsToggle" label="Log Errors As Warnings" />
+                    <ui:Button text="Override" name="LogErrorsAsWarningsLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
+                    <ui:Toggle name="LogInBuildsToggle" label="Log In Builds" />
+                    <ui:Button text="Override" name="LogInBuildsLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
+                <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 24px;">
+                    <ui:Toggle name="AllowTokenRefreshToggle" label="Allow Token Refresh" />
+                    <ui:Button text="Override" name="AllowTokenRefreshLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
+                </ui:VisualElement>
                 <ui:Button text="← Back" name="SettingsBackBtn" style="align-self: flex-start; font-size: 12px; padding: 4px 8px; background-color: rgba(80, 80, 80, 0.3); border-color: rgba(120, 120, 120, 0.5); color: rgb(180, 180, 180);" />
             </ui:VisualElement>
             <!-- LogViewerFlow and all log viewer UI elements have been removed. -->
