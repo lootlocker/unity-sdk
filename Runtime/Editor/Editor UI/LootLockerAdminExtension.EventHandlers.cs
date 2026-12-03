@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEditor;
-using LootLocker.Admin;
 
 #if UNITY_EDITOR && UNITY_2021_3_OR_NEWER && !LOOTLOCKER_DISABLE_EDITOR_EXTENSION
+using LootLocker.Admin;
 using LootLocker.Extension.Responses;
 
 namespace LootLocker.Extension
