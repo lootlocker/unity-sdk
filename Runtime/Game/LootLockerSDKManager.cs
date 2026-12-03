@@ -3587,6 +3587,447 @@ namespace LootLocker.Requests
 
         #endregion
 
+        #region Publisher Account
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Register a publisher account for the publisher that owns the configured game.
+        /// <para>
+        /// The answer is the same whether or not the address was already registered, so this
+        /// cannot be used to find out whether an account exists. Only a new account receives a
+        /// verification email, and an unverified account cannot log in.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password. 8 to 72 bytes</param>
+        /// <param name="scope">Optional: The login to sign up through. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountSignUp(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountSignUpResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSignUpResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountSignUp(email, password, scope, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Register a publisher account for the publisher that owns the configured game, through
+        /// the publisher login.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password. 8 to 72 bytes</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountSignUp(string email, string password, Action<LootLockerPublisherAccountSignUpResponse> onComplete)
+        {
+            PublisherAccountSignUp(email, password, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Log in to a publisher account and receive a publisher session.
+        /// <para>
+        /// The publisher session is not a game session. Use
+        /// <see cref="PublisherAccountExchangeSession"/> to turn it into one, or
+        /// <see cref="PublisherAccountLoginAndStartSession"/> to do both at once.
+        /// </para>
+        /// <para>
+        /// An account whose email is not verified is refused with a 401 and the error code
+        /// <c>user_not_verified</c>.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password</param>
+        /// <param name="scope">Optional: The login to sign in through. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountLogin(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountSessionResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSessionResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountLogin(email, password, scope, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Log in to a publisher account through the publisher login and receive a publisher session.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountLogin(string email, string password, Action<LootLockerPublisherAccountSessionResponse> onComplete)
+        {
+            PublisherAccountLogin(email, password, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Log in to a publisher account and start a game session in the configured game.
+        /// <para>
+        /// The response is nested. The top properties give the complete success condition and
+        /// eventual error data. Nested inside the response you can find the specific responses of
+        /// the two composite calls using LoginResponse and SessionResponse respectively.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password</param>
+        /// <param name="scope">Optional: The login to sign in through. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountLoginAndStartSession(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountLoginAndStartSessionResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountLoginAndStartSessionResponse>(null));
+                return;
+            }
+
+            PublisherAccountLogin(email, password, scope, loginResponse =>
+            {
+                if (!loginResponse.success)
+                {
+                    onComplete?.Invoke(LootLockerPublisherAccountLoginAndStartSessionResponse.MakePublisherAccountLoginAndStartSessionResponse(loginResponse, null));
+                    return;
+                }
+
+                PublisherAccountExchangeSession(loginResponse.token, LootLockerConfig.current?.game_version, loginResponse, sessionResponse =>
+                {
+                    onComplete?.Invoke(LootLockerPublisherAccountLoginAndStartSessionResponse.MakePublisherAccountLoginAndStartSessionResponse(loginResponse, sessionResponse));
+                });
+            });
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Log in to a publisher account through the publisher login and start a game session in
+        /// the configured game.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="password">The account password</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountLoginAndStartSession(string email, string password, Action<LootLockerPublisherAccountLoginAndStartSessionResponse> onComplete)
+        {
+            PublisherAccountLoginAndStartSession(email, password, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Exchange a publisher session for a game session in the configured game.
+        /// <para>
+        /// On success the player is signed in to the SDK: the game session token, the player ULID
+        /// and the legacy player id are stored, and the publisher session token is kept on the
+        /// player so the session can be exchanged into another game or revoked later.
+        /// </para>
+        /// </summary>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="gameVersion">Optional: The game version to record on the player session. Must be numeric dot-separated</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        {
+            PublisherAccountExchangeSession(publisherToken, gameVersion, null, onComplete);
+        }
+
+        /// <summary>
+        /// Exchange a publisher session for a game session, carrying the login metadata onto the player record.
+        /// </summary>
+        private static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, LootLockerPublisherAccountSessionResponse loginResponse, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountExchangeSessionResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountExchangeSession(publisherToken, gameVersion, response =>
+            {
+                if (response.success)
+                {
+                    var playerData = new LootLockerPlayerData
+                    {
+                        SessionToken = response.token,
+                        ULID = response.player_ulid,
+                        LegacyID = (int)response.player_id,
+                        PublisherAccountToken = publisherToken,
+                        PublisherAccountPublisherId = loginResponse?.publisher_id ?? 0,
+                        PublisherAccountScopeKind = loginResponse?.scope_kind.ToWireValue(),
+                        PublisherAccountScopeId = loginResponse?.scope_id ?? 0,
+                        CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(LL_AuthPlatforms.PublisherAccount),
+                        LastSignIn = DateTime.UtcNow,
+                        CreatedAt = DateTime.UtcNow,
+                    };
+                    StartSessionManual(playerData);
+                }
+
+                onComplete?.Invoke(response);
+            });
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Exchange a publisher session for a game session in the configured game, recording the
+        /// configured game version on the player session.
+        /// </summary>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountExchangeSession(string publisherToken, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        {
+            PublisherAccountExchangeSession(publisherToken, LootLockerConfig.current?.game_version, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a verification link to a publisher account.
+        /// <para>
+        /// The answer is the same for a known address, an unknown address and an already verified
+        /// account, so this cannot be used to find out whether an account exists.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="scope">Optional: The login the account belongs to. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestVerification(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountRequestVerification(email, scope, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a verification link to a publisher account through the publisher login.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestVerification(string email, Action<LootLockerResponse> onComplete)
+        {
+            PublisherAccountRequestVerification(email, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Spend the token from a verification link.
+        /// </summary>
+        /// <param name="token">The single-use token from the emailed link</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountConfirmVerification(string token, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountConfirmVerification(token, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a password reset link to a publisher account.
+        /// <para>
+        /// The answer is the same whether or not the address is registered.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="scope">Optional: The login the account belongs to. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestPasswordReset(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountRequestPasswordReset(email, scope, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a password reset link to a publisher account through the publisher login.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestPasswordReset(string email, Action<LootLockerResponse> onComplete)
+        {
+            PublisherAccountRequestPasswordReset(email, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Spend the token from a password reset link and replace the password.
+        /// <para>
+        /// Every session of the account's identity is revoked.
+        /// </para>
+        /// </summary>
+        /// <param name="token">The single-use token from the emailed link</param>
+        /// <param name="password">The new password. 8 to 72 bytes</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountConfirmPasswordReset(string token, string password, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountConfirmPasswordReset(token, password, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a sign-in link, creating the account when the mailbox has none.
+        /// <para>
+        /// The answer is the same for a delivered link, a reserved address and an address that
+        /// cannot be used, so this cannot be used to find out whether an account exists.
+        /// </para>
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="scope">Optional: The login to sign in through. Omit for the publisher login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestMagicLink(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountRequestMagicLink(email, scope, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Mail a sign-in link through the publisher login, creating the account when the mailbox
+        /// has none.
+        /// </summary>
+        /// <param name="email">The account email address</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRequestMagicLink(string email, Action<LootLockerResponse> onComplete)
+        {
+            PublisherAccountRequestMagicLink(email, null, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Spend the token from a magic link and receive a publisher session.
+        /// <para>
+        /// The token can sign a session in once.
+        /// </para>
+        /// </summary>
+        /// <param name="token">The single-use token from the emailed link</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountConfirmMagicLink(string token, Action<LootLockerPublisherAccountSessionResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSessionResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountConfirmMagicLink(token, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Revoke a publisher session and every game session it minted.
+        /// </summary>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountRevokeSession(string publisherToken, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountRevokeSession(publisherToken, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// List the caller's live publisher sessions, each with the game sessions it minted.
+        /// </summary>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountListSessions(string publisherToken, Action<LootLockerPublisherAccountListSessionsResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountListSessionsResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountListSessions(publisherToken, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Delete the account that owns the publisher session.
+        /// <para>
+        /// The token is the credential and the authority: no account id travels, so this can only
+        /// ever delete the account the caller is signed in to.
+        /// </para>
+        /// </summary>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountDeleteAccount(string publisherToken, Action<LootLockerResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountDeleteAccount(publisherToken, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Complete a remote-login lease with a signed-in publisher session, so the session
+        /// reaches the game that is waiting for it.
+        /// <para>
+        /// The body names the lease and the session, never the game: the game is the lease's,
+        /// resolved server-side. The answer carries no token, because the game's poll collects it.
+        /// </para>
+        /// </summary>
+        /// <param name="leaseCode">The lease code the redirect URL carried</param>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="nonce">Optional: The lease's nonce, as a cross-check</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountCompleteLease(string leaseCode, string publisherToken, string nonce, Action<LootLockerPublisherAccountCompleteLeaseResponse> onComplete)
+        {
+            if (!CheckInitialized(false))
+            {
+                onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountCompleteLeaseResponse>(null));
+                return;
+            }
+
+            LootLockerAPIManager.PublisherAccountCompleteLease(leaseCode, publisherToken, nonce, onComplete);
+        }
+
+        /// @ingroup PublisherAccount
+        /// <summary>
+        /// Complete a remote-login lease with a signed-in publisher session.
+        /// </summary>
+        /// <param name="leaseCode">The lease code the redirect URL carried</param>
+        /// <param name="publisherToken">The publisher session token from login</param>
+        /// <param name="onComplete">onComplete Action for handling the response</param>
+        public static void PublisherAccountCompleteLease(string leaseCode, string publisherToken, Action<LootLockerPublisherAccountCompleteLeaseResponse> onComplete)
+        {
+            PublisherAccountCompleteLease(leaseCode, publisherToken, null, onComplete);
+        }
+
+        #endregion
+
         #region Player
         /// @ingroup Player
         /// <summary>
