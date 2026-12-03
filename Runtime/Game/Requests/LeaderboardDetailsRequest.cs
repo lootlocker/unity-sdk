@@ -655,7 +655,7 @@ namespace LootLocker.Requests
         /// <summary>
         /// The type of the item (instanced or stackable).
         /// </summary>
-        public LootLockerItemType item_type { get; set; }
+                public LootLocker.LootLockerEnums.LootLockerItemType item_type { get; set; }
         /// <summary>
         /// True if the item can be consumed by the player.
         /// </summary>
