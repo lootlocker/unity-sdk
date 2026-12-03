@@ -202,11 +202,9 @@ namespace LootLocker.Admin
 
             for (int suffix = 1; suffix < 1000; suffix++)
             {
-                string candidate = suffix == 1 ? preferredId : $"{preferredId}-{suffix}";
-                if (candidate.Length > MaxConfigIdLength)
-                {
-                    candidate = candidate.Substring(0, MaxConfigIdLength).TrimEnd('-', '.');
-                }
+                string candidate = suffix == 1
+                    ? preferredId
+                    : $"{TruncateForSuffix(preferredId, suffix)}-{suffix}";
 
                 if (!LootLockerConfigFileResolution.IsValidFileConfigId(candidate) || candidate.Length == 0)
                 {
@@ -228,6 +226,26 @@ namespace LootLocker.Admin
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Shortens a base identifier so a numeric suffix still fits within the maximum length.
+        ///
+        /// Truncating the whole candidate instead would make every suffixed candidate identical to
+        /// the base id once the base is already at the limit, so a collision could never be resolved
+        /// and a long key name could never get a second config file.
+        /// </summary>
+        private static string TruncateForSuffix(string baseId, int suffix)
+        {
+            int room = MaxConfigIdLength - suffix.ToString(System.Globalization.CultureInfo.InvariantCulture).Length - 1;
+            if (room <= 0)
+            {
+                return baseId;
+            }
+
+            return baseId.Length <= room
+                ? baseId
+                : baseId.Substring(0, room).TrimEnd('-', '.');
         }
 
         private static bool ConfigFileHasKey(string path, string apiKey)
