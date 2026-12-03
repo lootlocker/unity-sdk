@@ -22,6 +22,7 @@ namespace LootLocker.Requests
     ,Meta
     ,Remote
     ,Discord
+    ,PublisherAccount
     }
     public struct LL_AuthPlatformRepresentation
     {
@@ -32,8 +33,8 @@ namespace LootLocker.Requests
 
     public class LootLockerAuthPlatformSettings
     {
-        public static List<LL_AuthPlatforms> PlatformsWithRefreshTokens = new List<LL_AuthPlatforms> { LL_AuthPlatforms.AppleGameCenter, LL_AuthPlatforms.AppleSignIn, LL_AuthPlatforms.Epic, LL_AuthPlatforms.Google, LL_AuthPlatforms.GooglePlayGames, LL_AuthPlatforms.Remote, LL_AuthPlatforms.Discord };
-        public static List<LL_AuthPlatforms> PlatformsWithStoredAuthData = new List<LL_AuthPlatforms> { LL_AuthPlatforms.Guest, LL_AuthPlatforms.WhiteLabel, LL_AuthPlatforms.AmazonLuna, LL_AuthPlatforms.PlayStationNetwork, LL_AuthPlatforms.XboxOne };
+        public static List<LL_AuthPlatforms> PlatformsWithRefreshTokens = new List<LL_AuthPlatforms> { LL_AuthPlatforms.AppleGameCenter, LL_AuthPlatforms.AppleSignIn, LL_AuthPlatforms.Epic, LL_AuthPlatforms.Google, LL_AuthPlatforms.GooglePlayGames, LL_AuthPlatforms.Remote, LL_AuthPlatforms.Discord, LL_AuthPlatforms.PublisherAccount };
+        public static List<LL_AuthPlatforms> PlatformsWithStoredAuthData = new List<LL_AuthPlatforms> { LL_AuthPlatforms.Guest, LL_AuthPlatforms.WhiteLabel, LL_AuthPlatforms.AmazonLuna, LL_AuthPlatforms.PlayStationNetwork, LL_AuthPlatforms.XboxOne, LL_AuthPlatforms.PublisherAccount };
     }
 
     public class LootLockerAuthPlatform
@@ -70,6 +71,7 @@ namespace LootLocker.Requests
             ,"meta" // Meta
             ,"remote" // Remote (leased) session
             ,"discord" // Discord
+            ,"publisher_account" // Publisher Account
         };
 
         private static readonly string[] PlatformFriendlyStrings = new[]
@@ -91,6 +93,7 @@ namespace LootLocker.Requests
             ,"Meta" // Meta
             ,"Remote" // Remote (leased) session
             ,"Discord" // Discord
+            ,"Publisher Account" // Publisher Account
         };
 
         public static LL_AuthPlatformRepresentation GetPlatformRepresentation(LL_AuthPlatforms platform)

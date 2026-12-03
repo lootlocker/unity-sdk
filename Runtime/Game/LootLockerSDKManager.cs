@@ -2935,6 +2935,40 @@ namespace LootLocker.Requests
             float timeOutAfterMinutes = 5.0f,
             LootLockerAccountProvider provider = LootLockerAccountProvider.guest)
         {
+            LootLockerPublisherAccountScope scope = LootLockerConfig.current.publisher_account_scope;
+            return StartRemoteSession(remoteSessionLeaseInformation, remoteSessionLeaseStatusUpdate, onComplete,
+                pollingIntervalSeconds, timeOutAfterMinutes, provider,
+                scope != null ? scope.kind.ToLoginKind() : LootLockerRemoteSessionLoginKind.none,
+                scope != null ? scope.scope_id : 0);
+        }
+
+        /// @ingroup RemoteSessions
+        /// <summary>
+        /// Start a remote session, naming the login the player is meant to use.
+        /// <para>
+        /// A lease that names a login is completed on that login, and its redirect_url points at that login's
+        /// page. Omit the login and the lease names none: any login may complete it and the redirect stays on
+        /// /connect.
+        /// </para>
+        /// </summary>
+        /// <param name="remoteSessionLeaseInformation">Will be invoked once to provide the lease information that the secondary device can use to authenticate</param>
+        /// <param name="remoteSessionLeaseStatusUpdate">Will be invoked intermittently to update the status lease process</param>
+        /// <param name="onComplete">Invoked when the remote session process has run to completion containing either a valid session or information on why the process failed</param>
+        /// <param name="pollingIntervalSeconds">Optional: How often to poll the status of the remote session process</param>
+        /// <param name="timeOutAfterMinutes">Optional: How long to allow the process to take in its entirety</param>
+        /// <param name="provider">Optional: Preloads the connection flow with which provider to use for sign-in, so the user does not have to select it manually. When set to any value other than guest, the provider is embedded in the redirect_url returned with the lease information.</param>
+        /// <param name="loginKind">The login the player is meant to use, <c>publisher</c> or <c>franchise</c>. It decides which login may complete the lease and which page the redirect_url points at. Omit it and the lease names no login: any login may complete it and the redirect stays on /connect.</param>
+        /// <param name="loginScopeId">The franchise scope id. Required with <c>loginKind = franchise</c>, refused with <c>loginKind = publisher</c>.</param>
+        private static Guid StartRemoteSession(
+            Action<LootLockerLeaseRemoteSessionResponse> remoteSessionLeaseInformation,
+            Action<LootLockerRemoteSessionStatusPollingResponse> remoteSessionLeaseStatusUpdate,
+            Action<LootLockerStartRemoteSessionResponse> onComplete,
+            float pollingIntervalSeconds,
+            float timeOutAfterMinutes,
+            LootLockerAccountProvider provider,
+            LootLockerRemoteSessionLoginKind loginKind,
+            long loginScopeId)
+        {
             if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerStartRemoteSessionResponse>(null));
@@ -2949,7 +2983,9 @@ namespace LootLocker.Requests
                 pollingIntervalSeconds,
                 timeOutAfterMinutes,
                 null,
-                provider
+                provider,
+                loginKind,
+                loginScopeId
             );
         }
 
@@ -2990,7 +3026,9 @@ namespace LootLocker.Requests
                 pollingIntervalSeconds,
                 timeOutAfterMinutes,
                 forPlayerWithUlid,
-                provider
+                provider,
+                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.kind : LootLockerRemoteSessionLoginKind.none,
+                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.scope_id : 0
             );
         }
 
@@ -3050,6 +3088,22 @@ namespace LootLocker.Requests
                 refreshToken = playerData.RefreshToken;
             }
 
+            // A refresh keeps the platform the session was started with, so a publisher
+            // account session is not silently rewritten as a remote session on refresh.
+            LL_AuthPlatforms platformForRefresh = LL_AuthPlatforms.Remote;
+            {
+                string platformLookupUlid = forPlayerWithUlid;
+                if (string.IsNullOrEmpty(platformLookupUlid))
+                {
+                    platformLookupUlid = GetDefaultPlayerUlid();
+                }
+                var platformPlayerData = LootLockerStateData.GetPlayerDataForPlayerWithUlidWithoutChangingState(platformLookupUlid);
+                if (platformPlayerData != null && platformPlayerData.CurrentPlatform.Platform != LL_AuthPlatforms.None)
+                {
+                    platformForRefresh = platformPlayerData.CurrentPlatform.Platform;
+                }
+            }
+
             LootLockerServerRequest.CallAPI(null, 
                 LootLockerEndPoints.startRemoteSession.endPoint, LootLockerEndPoints.startRemoteSession.httpMethod, 
                 LootLockerJson.SerializeObject(new LootLockerRefreshRemoteSessionRequest(refreshToken)),
@@ -3069,7 +3123,7 @@ namespace LootLocker.Requests
                             Name = response.player_name,
                             WhiteLabelEmail = "",
                             WhiteLabelToken = "",
-                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(LL_AuthPlatforms.Remote),
+                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(platformForRefresh),
                             LastSignIn = DateTime.Now,
                             CreatedAt = response.player_created_at,
                             WalletID = response.wallet_id,
