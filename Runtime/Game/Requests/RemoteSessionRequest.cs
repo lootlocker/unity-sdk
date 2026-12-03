@@ -60,6 +60,25 @@ namespace LootLocker.Requests
         /// Optional list of identity providers to restrict the remote session to (e.g., "steam", "apple")
         /// </summary>
         public string[] providers { get; set; }
+        /// <summary>
+        /// The login the player is meant to use. It decides which login may complete the lease and
+        /// which page the redirect URL points at. <see cref="LootLockerRemoteSessionLoginKind.none"/>
+        /// leaves the lease naming no login: any login may complete it and the redirect stays on
+        /// /connect.
+        /// </summary>
+        public LootLockerRemoteSessionLoginKind login_kind { get; set; }
+        /// <summary>
+        /// The franchise the login belongs to. Required with
+        /// <see cref="LootLockerRemoteSessionLoginKind.franchise"/> and refused with
+        /// <see cref="LootLockerRemoteSessionLoginKind.publisher"/>. Omitted when zero.
+        /// </summary>
+        public long login_scope_id { get; set; }
+
+        /// <summary>Whether to send <see cref="login_kind"/>.</summary>
+        public bool ShouldSerializelogin_kind() => login_kind != LootLockerRemoteSessionLoginKind.none;
+
+        /// <summary>Whether to send <see cref="login_scope_id"/>.</summary>
+        public bool ShouldSerializelogin_scope_id() => login_scope_id != 0;
 
         public LootLockerLeaseRemoteSessionRequest(string titleId, string environmentId)
             : this(titleId, environmentId, null)
@@ -72,6 +91,21 @@ namespace LootLocker.Requests
             environment_id = environmentId;
             game_version = LootLockerConfig.current.game_version;
             this.providers = providers;
+        }
+
+        /// <summary>
+        /// A lease that names the login the player is meant to use.
+        /// </summary>
+        /// <param name="titleId">The Title ID of the game</param>
+        /// <param name="environmentId">The Environment ID of the game and environment</param>
+        /// <param name="providers">Optional: identity providers to preselect on the page</param>
+        /// <param name="loginKind">The login the player is meant to use</param>
+        /// <param name="loginScopeId">The franchise scope id. Required with Franchise, omitted with Publisher</param>
+        public LootLockerLeaseRemoteSessionRequest(string titleId, string environmentId, string[] providers, LootLockerRemoteSessionLoginKind loginKind, long loginScopeId)
+            : this(titleId, environmentId, providers)
+        {
+            login_kind = loginKind;
+            login_scope_id = loginScopeId;
         }
     }
 
@@ -300,6 +334,26 @@ namespace LootLocker
                 string forPlayerWithUlid = null,
                 LootLockerAccountProvider provider = LootLockerAccountProvider.guest)
             {
+                return StartRemoteSessionWithContinualPolling(leaseIntent, remoteSessionLeaseInformation,
+                    remoteSessionLeaseStatusUpdateCallback, remoteSessionCompleted, pollingIntervalSeconds,
+                    timeOutAfterMinutes, forPlayerWithUlid, provider, LootLockerRemoteSessionLoginKind.none, 0);
+            }
+
+            /// <summary>
+            /// Start a remote session lease process, naming the login the player is meant to use.
+            /// </summary>
+            public static Guid StartRemoteSessionWithContinualPolling(
+                LootLockerRemoteSessionLeaseIntent leaseIntent,
+                Action<LootLockerLeaseRemoteSessionResponse> remoteSessionLeaseInformation,
+                Action<LootLockerRemoteSessionStatusPollingResponse> remoteSessionLeaseStatusUpdateCallback,
+                Action<LootLockerStartRemoteSessionResponse> remoteSessionCompleted,
+                float pollingIntervalSeconds,
+                float timeOutAfterMinutes,
+                string forPlayerWithUlid,
+                LootLockerAccountProvider provider,
+                LootLockerRemoteSessionLoginKind loginKind,
+                long loginScopeId)
+            {
                 var instance = GetInstance();
                 if (instance == null)
                 {
@@ -313,7 +367,7 @@ namespace LootLocker
                 }
                 return instance._StartRemoteSessionWithContinualPolling(leaseIntent, remoteSessionLeaseInformation,
                     remoteSessionLeaseStatusUpdateCallback, remoteSessionCompleted, pollingIntervalSeconds,
-                    timeOutAfterMinutes, forPlayerWithUlid, provider);
+                    timeOutAfterMinutes, forPlayerWithUlid, provider, loginKind, loginScopeId);
             }
 
             private static string GetProviderUrlParam(LootLockerAccountProvider provider)
@@ -344,6 +398,7 @@ namespace LootLocker
                 public int Retries = 0;
                 public bool ShouldCancel;
                 public LootLockerRemoteSessionLeaseIntent Intent;
+                public LootLockerRemoteSessionLoginKind LoginKind;
                 public string forPlayerWithUlid;
                 public string ProviderUrlParam; // empty string means no provider
                 public Action<LootLockerRemoteSessionStatusPollingResponse> UpdateCallbackAction;
@@ -481,7 +536,9 @@ namespace LootLocker
                 float pollingIntervalSeconds = 1.0f,
                 float timeOutAfterMinutes = 5.0f,
                 string forPlayerWithUlid = null,
-                LootLockerAccountProvider provider = LootLockerAccountProvider.guest)
+                LootLockerAccountProvider provider = LootLockerAccountProvider.guest,
+                LootLockerRemoteSessionLoginKind loginKind = LootLockerRemoteSessionLoginKind.none,
+                long loginScopeId = 0)
             {
                 if (_remoteSessionsProcesses.Count > 0)
                 {
@@ -501,6 +558,7 @@ namespace LootLocker
                     UpdateCallbackAction = remoteSessionLeaseStatusUpdateCallback,
                     ProcessCompletedCallbackAction = remoteSessionCompleted,
                     Intent = leaseIntent,
+                    LoginKind = loginKind,
                     forPlayerWithUlid = forPlayerWithUlid,
                     ProviderUrlParam = capturedProviderUrlParam
                 };
@@ -546,7 +604,7 @@ namespace LootLocker
                         process.LastUpdatedStatus = leaseRemoteSessionResponse.status;
                         process.LastUpdatedAt = DateTime.UtcNow;
                         StartCoroutine(ContinualPollingAction(processGuid));
-                    }, capturedProviderUrlParam);
+                    }, capturedProviderUrlParam, loginKind, loginScopeId);
                 });
                 return processGuid;
             }
@@ -565,11 +623,13 @@ namespace LootLocker
                 string environmentId,
                 string forPlayerWithUlid,
                 Action<LootLockerLeaseRemoteSessionResponse> onComplete,
-                string providerUrlParam = null)
+                string providerUrlParam = null,
+                LootLockerRemoteSessionLoginKind loginKind = LootLockerRemoteSessionLoginKind.none,
+                long loginScopeId = 0)
             {
                 string[] providers = string.IsNullOrEmpty(providerUrlParam) ? null : new[] { providerUrlParam };
                 LootLockerLeaseRemoteSessionRequest leaseRemoteSessionRequest =
-                    new LootLockerLeaseRemoteSessionRequest(titleId, environmentId, providers);
+                    new LootLockerLeaseRemoteSessionRequest(titleId, environmentId, providers, loginKind, loginScopeId);
 
                 EndPointClass endPoint = leaseIntent == LootLockerRemoteSessionLeaseIntent.login ? LootLockerEndPoints.leaseRemoteSession : LootLockerEndPoints.leaseRemoteSessionForLinking;
 
@@ -614,7 +674,7 @@ namespace LootLocker
                             Name = response.player_name,
                             WhiteLabelEmail = "",
                             WhiteLabelToken = "",
-                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(LL_AuthPlatforms.Remote),
+                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(processAfterStatusCheck.LoginKind == LootLockerRemoteSessionLoginKind.none ? LL_AuthPlatforms.Remote : LL_AuthPlatforms.PublisherAccount),
                             LastSignIn = DateTime.Now,
                             CreatedAt = response.player_created_at,
                             WalletID = response.wallet_id,
