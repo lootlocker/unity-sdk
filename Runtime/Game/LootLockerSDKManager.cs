@@ -3027,7 +3027,7 @@ namespace LootLocker.Requests
                 timeOutAfterMinutes,
                 forPlayerWithUlid,
                 provider,
-                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.kind : LootLockerRemoteSessionLoginKind.none,
+                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.kind.ToLoginKind() : LootLockerRemoteSessionLoginKind.none,
                 LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.scope_id : 0
             );
         }
