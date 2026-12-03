@@ -906,10 +906,7 @@ namespace LootLocker.Requests
             pagination.total = catalogPrices.pagination.total;
             pagination.next_cursor = catalogPrices.pagination.next_cursor;
 
-            foreach (var assetDetail in catalogPrices.asset_details)
-            {
-                asset_details.Add(assetDetail.Key, assetDetail.Value);
-            }
+            asset_details = MergeDetails(asset_details, catalogPrices.asset_details);
 
             // Also append asset detail variants if they exist
             if (catalogPrices.optional_asset_detail_variants != null)
@@ -924,38 +921,39 @@ namespace LootLocker.Requests
                 }
             }
 
-            foreach (var progressionPointDetail in catalogPrices.progression_points_details)
+            progression_points_details = MergeDetails(progression_points_details, catalogPrices.progression_points_details);
+            progression_resets_details = MergeDetails(progression_resets_details, catalogPrices.progression_resets_details);
+            currency_details = MergeDetails(currency_details, catalogPrices.currency_details);
+            group_details = MergeDetails(group_details, catalogPrices.group_details);
+            item_template_details = MergeDetails(item_template_details, catalogPrices.item_template_details);
+
+        }
+
+        /// <summary>
+        /// Merges one page's detail lookup into the accumulated one. Either side may be
+        /// null: a page containing no entries of a given kind deserializes that lookup as
+        /// null, and the accumulated lookup is only created once a page contributes to it.
+        /// </summary>
+        private static Dictionary<TKey, TValue> MergeDetails<TKey, TValue>(
+            Dictionary<TKey, TValue> accumulated,
+            Dictionary<TKey, TValue> page)
+        {
+            if (page == null || page.Count == 0)
             {
-                progression_points_details.Add(progressionPointDetail.Key, progressionPointDetail.Value);
+                return accumulated;
             }
 
-            foreach (var progressionResetDetail in catalogPrices.progression_resets_details)
+            if (accumulated == null)
             {
-                progression_resets_details.Add(progressionResetDetail.Key, progressionResetDetail.Value);
+                accumulated = new Dictionary<TKey, TValue>();
             }
 
-            foreach (var currencyDetail in catalogPrices.currency_details)
+            foreach (var detail in page)
             {
-                currency_details.Add(currencyDetail.Key, currencyDetail.Value);
+                accumulated[detail.Key] = detail.Value;
             }
 
-            foreach (var groupDetail in catalogPrices.group_details)
-            {
-                group_details.Add(groupDetail.Key, groupDetail.Value);
-            }
-
-            if (catalogPrices.item_template_details != null)
-            {
-                if (item_template_details == null)
-                {
-                    item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
-                }
-                foreach (var itemTemplateDetail in catalogPrices.item_template_details)
-                {
-                    item_template_details.Add(itemTemplateDetail.Key, itemTemplateDetail.Value);
-                }
-            }
-
+            return accumulated;
         }
 
         public LootLockerListCatalogPricesResponse() { }
