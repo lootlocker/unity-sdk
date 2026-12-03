@@ -13,11 +13,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Leaderboard was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Leaderboard was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The Leaderboards Key.
         /// </summary>
@@ -87,11 +87,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Currency reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Currency reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The amount of Currency to be rewarded.
         /// </summary>
@@ -141,11 +141,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Progression Points reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Progression Points was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details of the Progression.
         /// </summary>
@@ -195,11 +195,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Progression Reset reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Progression Reset reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details of the Progression reward.
         /// </summary>
@@ -241,11 +241,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Asset reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Asset reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details on the Asset.
         /// </summary>
@@ -416,7 +416,7 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Group reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         
         /// <summary>
         /// The name of the Group.
@@ -447,11 +447,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Platform Key reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Platform Key reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details of the Platform Key.
         /// </summary>
@@ -493,11 +493,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Player Metadata reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Player Metadata reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details of the Player Metadata.
         /// </summary>
@@ -547,11 +547,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the File reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the File reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The ID of the reward.
         /// </summary>
@@ -578,11 +578,11 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Discord Role reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The date the Discord Role reward was last updated.
         /// </summary>
-        public string updated_at { get; set; }
+        public DateTime updated_at { get; set; }
         /// <summary>
         /// The details of the Discord Role.
         /// </summary>
@@ -624,7 +624,7 @@ namespace LootLocker.Requests
         /// <summary>
         /// The date the Item Template reward was created.
         /// </summary>
-        public string created_at { get; set; }
+        public DateTime created_at { get; set; }
         /// <summary>
         /// The details of the Item Template.
         /// </summary>
