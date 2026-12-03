@@ -1,4 +1,5 @@
 using LootLocker;
+using LootLocker.LootLockerEnums;
 using LootLocker.Requests;
 using NUnit.Framework;
 
@@ -85,7 +86,7 @@ namespace LootLockerTests.PlayMode
             Assert.AreEqual(1, response.candidates.Length);
             Assert.AreEqual(42, response.candidates[0].count);
             Assert.AreEqual(10, response.candidates[0].equippable, "equippable is the stack count capped at max_items");
-            Assert.AreEqual("stackable", response.candidates[0].item_type);
+            Assert.AreEqual(LootLockerItemType.stackable, response.candidates[0].item_type);
             Assert.IsTrue(response.candidates[0].item_template.deletable);
         }
 
