@@ -235,10 +235,15 @@ namespace LootLocker.Extension
         /// <summary>
         /// Shows the save button only when there is something to save.
         ///
-        /// The button re-renders the selected file from the settings on screen, so it needs a selected
+        /// The button re-renders the file in effect from the settings on screen, so it needs a config
         /// file to write into and at least one local override to write. Without an override the file
         /// already matches what is in effect, and offering the button would invite a no-op that
         /// rewrites a committed file for nothing.
+        ///
+        /// The file in effect is resolved rather than read from the selection, because a null
+        /// selection means auto-detect and can still resolve to a config file - including the legacy
+        /// unsuffixed one. Requiring an explicit id would hide the button for those projects even
+        /// though they have overrides to promote.
         /// </summary>
         private void RefreshSaveToConfigState()
         {
@@ -247,13 +252,12 @@ namespace LootLocker.Extension
                 return;
             }
 
-            bool hasSelectedConfig = LootLockerConfig.current != null
-                && !string.IsNullOrEmpty(LootLockerConfig.current.selectedFileConfigId);
+            bool hasConfigFile = LootLockerConfig.IsFileConfigActive;
 
             bool hasOverrides = LootLockerConfig.LocalOverrideFields != null
                 && LootLockerConfig.LocalOverrideFields.Count > 0;
 
-            saveToConfigSection.style.display = hasSelectedConfig && hasOverrides
+            saveToConfigSection.style.display = hasConfigFile && hasOverrides
                 ? DisplayStyle.Flex
                 : DisplayStyle.None;
         }
@@ -314,19 +318,22 @@ namespace LootLocker.Extension
         }
 
         /// <summary>
-        /// Re-renders the selected config file from the settings currently in effect.
+        /// Re-renders the config file in effect from the settings currently in effect.
         ///
         /// The config download API accepts every setting, but the API key flow downloads immediately
         /// with whatever is in effect, so there was no way to change a setting and then produce a
-        /// config containing it. This replaces the selected file in place rather than creating
-        /// another one: the developer is updating the config they already chose.
+        /// config containing it. This replaces the file in place rather than creating another one:
+        /// the developer is updating the config they already have.
+        ///
+        /// The id is resolved rather than read from the selection, because a null selection means
+        /// auto-detect and can still resolve to a config file.
         /// </summary>
         private void OnSaveToConfigClick()
         {
-            string id = LootLockerConfig.current != null ? LootLockerConfig.current.selectedFileConfigId : null;
+            string id = LootLockerConfig.GetResolvedFileConfigId();
             if (string.IsNullOrEmpty(id))
             {
-                ShowPopup("Cannot save", "No config file is selected. Select one in the Config File dropdown first.");
+                ShowPopup("Cannot save", "No config file is in effect, so there is nothing to replace. Select one in Project Settings first.");
                 return;
             }
 
