@@ -398,7 +398,6 @@ namespace LootLocker
                 public int Retries = 0;
                 public bool ShouldCancel;
                 public LootLockerRemoteSessionLeaseIntent Intent;
-                public LootLockerRemoteSessionLoginKind LoginKind;
                 public string forPlayerWithUlid;
                 public string ProviderUrlParam; // empty string means no provider
                 public Action<LootLockerRemoteSessionStatusPollingResponse> UpdateCallbackAction;
@@ -473,7 +472,7 @@ namespace LootLocker
 
                     // Get latest state (or start a session if it's finished)
                     LootLockerStartRemoteSessionResponse startSessionResponse = null;
-                    StartRemoteSession(process.LeaseCode, process.LeaseNonce, process.LoginKind,
+                    StartRemoteSession(process.LeaseCode, process.LeaseNonce,
                         response => { startSessionResponse = response; });
                     yield return new WaitUntil(() => startSessionResponse != null);
 
@@ -558,7 +557,6 @@ namespace LootLocker
                     UpdateCallbackAction = remoteSessionLeaseStatusUpdateCallback,
                     ProcessCompletedCallbackAction = remoteSessionCompleted,
                     Intent = leaseIntent,
-                    LoginKind = loginKind,
                     forPlayerWithUlid = forPlayerWithUlid,
                     ProviderUrlParam = capturedProviderUrlParam
                 };
@@ -643,7 +641,7 @@ namespace LootLocker
                     },
                     leaseIntent == LootLockerRemoteSessionLeaseIntent.link);
             }
-            private void StartRemoteSession(string leaseCode, string nonce, LootLockerRemoteSessionLoginKind loginKind, Action<LootLockerStartRemoteSessionResponse> onComplete)
+            private void StartRemoteSession(string leaseCode, string nonce, Action<LootLockerStartRemoteSessionResponse> onComplete)
             {
                 LootLockerStartRemoteSessionRequest remoteSessionRequest = new LootLockerStartRemoteSessionRequest
                 {
@@ -674,7 +672,7 @@ namespace LootLocker
                             Name = response.player_name,
                             WhiteLabelEmail = "",
                             WhiteLabelToken = "",
-                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(loginKind == LootLockerRemoteSessionLoginKind.none ? LL_AuthPlatforms.Remote : LL_AuthPlatforms.PublisherAccount),
+                            CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(LL_AuthPlatforms.Remote),
                             LastSignIn = DateTime.Now,
                             CreatedAt = response.player_created_at,
                             WalletID = response.wallet_id,
