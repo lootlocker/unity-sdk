@@ -198,7 +198,7 @@ namespace LootLocker.Requests
         /// <summary>
         /// The item type of the stack.
         /// </summary>
-        public string item_type { get; set; }
+        public LootLocker.LootLockerEnums.LootLockerItemType item_type { get; set; }
         /// <summary>
         /// The number of items in the inventory stack.
         /// </summary>
