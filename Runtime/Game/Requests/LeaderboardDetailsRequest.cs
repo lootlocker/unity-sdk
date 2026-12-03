@@ -344,6 +344,26 @@ namespace LootLocker.Requests
         /// The Group reward, will be null if the reward is of another type.
         /// </summary>
         public LootLockerLeaderboardRewardGroup group { get; set; }
+        /// <summary>
+        /// The Platform Key reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlatformKey platform_key { get; set; }
+        /// <summary>
+        /// The Player Metadata reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlayerMetadata player_metadata { get; set; }
+        /// <summary>
+        /// The File reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardFile file { get; set; }
+        /// <summary>
+        /// The Discord Role reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardDiscordRole discord_role { get; set; }
+        /// <summary>
+        /// The Item Template reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardItemTemplate item_template { get; set; }
     }
 
     /// <summary>
@@ -419,6 +439,233 @@ namespace LootLocker.Requests
         public string reward_id { get; set; }
     }
 
+    /// <summary>
+    /// A platform key reward attached to a leaderboard, granting a platform key from a campaign when triggered.
+    /// </summary>
+    public class LootLockerLeaderboardRewardPlatformKey
+    {
+        /// <summary>
+        /// The date the Platform Key reward was created.
+        /// </summary>
+        public string created_at { get; set; }
+        /// <summary>
+        /// The date the Platform Key reward was last updated.
+        /// </summary>
+        public string updated_at { get; set; }
+        /// <summary>
+        /// The details of the Platform Key.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlatformKeyDetails details { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string reward_id { get; set; }
+        /// <summary>
+        /// The ID of the campaign the platform key belongs to.
+        /// </summary>
+        public string campaign_id { get; set; }
+    }
+
+    /// <summary>
+    /// Details about the campaign associated with a leaderboard platform key reward.
+    /// </summary>
+    public class LootLockerLeaderboardRewardPlatformKeyDetails
+    {
+        /// <summary>
+        /// The name of the campaign.
+        /// </summary>
+        public string campaign_name { get; set; }
+        /// <summary>
+        /// The platform the key is for.
+        /// </summary>
+        public string platform { get; set; }
+        /// <summary>
+        /// The ID of the campaign.
+        /// </summary>
+        public string id { get; set; }
+    }
+
+    /// <summary>
+    /// A player metadata reward attached to a leaderboard, setting a metadata key on the player when triggered.
+    /// </summary>
+    public class LootLockerLeaderboardRewardPlayerMetadata
+    {
+        /// <summary>
+        /// The date the Player Metadata reward was created.
+        /// </summary>
+        public string created_at { get; set; }
+        /// <summary>
+        /// The date the Player Metadata reward was last updated.
+        /// </summary>
+        public string updated_at { get; set; }
+        /// <summary>
+        /// The details of the Player Metadata.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlayerMetadataDetails details { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string reward_id { get; set; }
+        /// <summary>
+        /// The type of the entity the metadata is set on.
+        /// </summary>
+        public string entity_type { get; set; }
+        /// <summary>
+        /// The name of the metadata key.
+        /// </summary>
+        public string key_name { get; set; }
+        /// <summary>
+        /// The raw JSON value to set for the metadata key.
+        /// </summary>
+        public object value_json { get; set; }
+    }
+
+    /// <summary>
+    /// Details about the metadata key associated with a leaderboard player metadata reward.
+    /// </summary>
+    public class LootLockerLeaderboardRewardPlayerMetadataDetails
+    {
+        /// <summary>
+        /// The type of the entity the metadata is set on.
+        /// </summary>
+        public string entity_type { get; set; }
+        /// <summary>
+        /// The name of the metadata key.
+        /// </summary>
+        public string key_name { get; set; }
+        /// <summary>
+        /// The raw JSON value to set for the metadata key.
+        /// </summary>
+        public object value_json { get; set; }
+    }
+
+    /// <summary>
+    /// A file reward attached to a leaderboard, granting a file to the player when triggered.
+    /// </summary>
+    public class LootLockerLeaderboardRewardFile
+    {
+        /// <summary>
+        /// The date the File reward was created.
+        /// </summary>
+        public string created_at { get; set; }
+        /// <summary>
+        /// The date the File reward was last updated.
+        /// </summary>
+        public string updated_at { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string reward_id { get; set; }
+        /// <summary>
+        /// The R2 object key of the file.
+        /// </summary>
+        public string file_key { get; set; }
+        /// <summary>
+        /// The display name of the file.
+        /// </summary>
+        public string file_name { get; set; }
+        /// <summary>
+        /// True if granting this reward produces a gated, linkless player file.
+        /// </summary>
+        public bool @private { get; set; }
+    }
+
+    /// <summary>
+    /// A Discord role reward attached to a leaderboard, granting a Discord role to the player when triggered.
+    /// </summary>
+    public class LootLockerLeaderboardRewardDiscordRole
+    {
+        /// <summary>
+        /// The date the Discord Role reward was created.
+        /// </summary>
+        public string created_at { get; set; }
+        /// <summary>
+        /// The date the Discord Role reward was last updated.
+        /// </summary>
+        public string updated_at { get; set; }
+        /// <summary>
+        /// The details of the Discord Role.
+        /// </summary>
+        public LootLockerLeaderboardRewardDiscordRoleDetails details { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string reward_id { get; set; }
+        /// <summary>
+        /// The ID of the Discord guild.
+        /// </summary>
+        public string guild_id { get; set; }
+        /// <summary>
+        /// The ID of the Discord role.
+        /// </summary>
+        public string role_id { get; set; }
+    }
+
+    /// <summary>
+    /// Details about the Discord role associated with a leaderboard Discord role reward.
+    /// </summary>
+    public class LootLockerLeaderboardRewardDiscordRoleDetails
+    {
+        /// <summary>
+        /// The ID of the Discord guild.
+        /// </summary>
+        public string guild_id { get; set; }
+        /// <summary>
+        /// The ID of the Discord role.
+        /// </summary>
+        public string role_id { get; set; }
+    }
+
+    /// <summary>
+    /// An item template reward attached to a leaderboard, granting items created from a template when triggered.
+    /// </summary>
+    public class LootLockerLeaderboardRewardItemTemplate
+    {
+        /// <summary>
+        /// The date the Item Template reward was created.
+        /// </summary>
+        public string created_at { get; set; }
+        /// <summary>
+        /// The details of the Item Template.
+        /// </summary>
+        public LootLockerLeaderboardRewardItemTemplateDetails details { get; set; }
+        /// <summary>
+        /// The ID of the Item Template.
+        /// </summary>
+        public string item_template_id { get; set; }
+        /// <summary>
+        /// The number of items granted from this template.
+        /// </summary>
+        public int count { get; set; }
+        /// <summary>
+        /// The ID of the reward.
+        /// </summary>
+        public string reward_id { get; set; }
+    }
+
+    /// <summary>
+    /// Details about the item template associated with a leaderboard item template reward.
+    /// </summary>
+    public class LootLockerLeaderboardRewardItemTemplateDetails
+    {
+        /// <summary>
+        /// The name of the Item Template.
+        /// </summary>
+        public string name { get; set; }
+        /// <summary>
+        /// The type of the item (instanced or stackable).
+        /// </summary>
+        public LootLockerItemType item_type { get; set; }
+        /// <summary>
+        /// True if the item can be consumed by the player.
+        /// </summary>
+        public bool consumable { get; set; }
+        /// <summary>
+        /// The ULID of the Item Template.
+        /// </summary>
+        public string id { get; set; }
+    }
+
 
     /// <summary>
     /// A single reward entry within a leaderboard reward group, specifying the kind and the associated reward details.
@@ -449,6 +696,36 @@ namespace LootLocker.Requests
         /// The Progression Reset reward, will be null if the reward is of another type.
         /// </summary>
         public LootLockerLeaderboardRewardProgressionReset progression_reset { get; set; }
+
+        /// <summary>
+        /// The Group reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardGroup group { get; set; }
+
+        /// <summary>
+        /// The Platform Key reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlatformKey platform_key { get; set; }
+
+        /// <summary>
+        /// The Player Metadata reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardPlayerMetadata player_metadata { get; set; }
+
+        /// <summary>
+        /// The File reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardFile file { get; set; }
+
+        /// <summary>
+        /// The Discord Role reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardDiscordRole discord_role { get; set; }
+
+        /// <summary>
+        /// The Item Template reward, will be null if the reward is of another type.
+        /// </summary>
+        public LootLockerLeaderboardRewardItemTemplate item_template { get; set; }
 
     }
 
