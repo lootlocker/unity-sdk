@@ -68,13 +68,7 @@ namespace LootLocker.Extension
 
             foreach (LootLockerConfigFileResolution.FileConfigDescriptor descriptor in discovered)
             {
-                string label = DescribeConfigId(descriptor.Id);
-                if (descriptor.State != LootLockerConfigFileResolution.FileConfigState.Valid)
-                {
-                    label += $" — {descriptor.Reason}";
-                }
-
-                choices.Add(label);
+                choices.Add(DescribeConfigChoice(descriptor));
             }
 
             if (!string.IsNullOrEmpty(selectedId) && !discovered.Exists(d => d.Id == selectedId))
@@ -83,6 +77,24 @@ namespace LootLocker.Extension
             }
 
             return choices;
+        }
+
+        /// <summary>
+        /// The label for one config entry.
+        ///
+        /// Shared by the choice list and the selection handler so the two cannot disagree: the
+        /// handler maps a label back to a descriptor, and a label built differently in each place
+        /// meant an invalid entry could never be matched and its explanation was never shown.
+        /// </summary>
+        private static string DescribeConfigChoice(LootLockerConfigFileResolution.FileConfigDescriptor descriptor)
+        {
+            string label = DescribeConfigId(descriptor.Id);
+            if (descriptor.State != LootLockerConfigFileResolution.FileConfigState.Valid)
+            {
+                label += $" — {descriptor.Reason}";
+            }
+
+            return label;
         }
 
         private static string DescribeConfigSelection(string selectedId, List<LootLockerConfigFileResolution.FileConfigDescriptor> discovered)
@@ -138,7 +150,7 @@ namespace LootLocker.Extension
 
             foreach (LootLockerConfigFileResolution.FileConfigDescriptor descriptor in discovered)
             {
-                if (DescribeConfigId(descriptor.Id) != evt.newValue)
+                if (DescribeConfigChoice(descriptor) != evt.newValue)
                 {
                     continue;
                 }

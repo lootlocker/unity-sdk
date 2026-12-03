@@ -69,11 +69,16 @@ namespace LootLocker.Admin
                 return;
             }
 
+            // LootLockerEditorData is compiled only for 2021.3+, because the admin extension it backs
+            // does not exist before that. On older editors there is no session to restore, and
+            // referencing the type would not compile.
+#if UNITY_2021_3_OR_NEWER
             string token = LootLocker.Extension.LootLockerEditorData.GetAdminToken();
             if (!string.IsNullOrEmpty(token))
             {
                 config.adminToken = token;
             }
+#endif
         }
 
         /// <summary>
@@ -251,6 +256,10 @@ namespace LootLocker.Admin
 
         /// <summary>
         /// The config files currently on disk, classified. Cached until <see cref="InvalidateDiscovery"/>.
+        ///
+        /// Discovery can fall through <c>ReadConfigFileText</c> to <c>AssetDatabase.Refresh()</c>,
+        /// which reloads the config asset and drops the [NonSerialized] admin token. The session is
+        /// restored afterwards so that merely listing config files cannot sign the developer out.
         /// </summary>
         internal static List<LootLockerConfigFileResolution.FileConfigDescriptor> DiscoveredConfigs
         {
@@ -259,6 +268,7 @@ namespace LootLocker.Admin
                 if (_discoveredConfigs == null)
                 {
                     _discoveredConfigs = LootLockerConfig.DiscoverFileConfigsForEditor();
+                    RestoreAdminSession();
                 }
 
                 return _discoveredConfigs;
