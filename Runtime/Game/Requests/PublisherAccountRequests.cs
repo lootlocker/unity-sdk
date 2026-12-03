@@ -642,27 +642,7 @@ namespace LootLocker
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountLogin;
                 LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
-                    (serverResponse) =>
-                    {
-                        var response = LootLockerResponse.Deserialize<LootLockerPublisherAccountSessionResponse>(serverResponse);
-                        if (response.success)
-                        {
-                            // The login is the only door that answers the publisher and scope the
-                            // session acts for, so it is recorded here. A later exchange reads it
-                            // back off the player record rather than asking the caller again.
-                            var playerData = LootLockerStateData.GetPlayerDataForPlayerWithUlidWithoutChangingState(GetDefaultPlayerUlid());
-                            if (playerData != null)
-                            {
-                                playerData.PublisherAccountToken = response.token;
-                                playerData.PublisherAccountPublisherId = response.publisher_id;
-                                playerData.PublisherAccountScopeKind = response.scope_kind.ToWireValue();
-                                playerData.PublisherAccountScopeId = response.scope_id;
-                                LootLockerStateData.SetPlayerData(playerData);
-                            }
-                        }
-
-                        onComplete?.Invoke(response);
-                    },
+                    (serverResponse) => { LootLockerResponse.Deserialize(onComplete, serverResponse); },
                     useAuthToken: false, callerRole: endPoint.callerRole);
             });
         }
