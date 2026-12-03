@@ -846,6 +846,18 @@ namespace LootLocker
                         }, refreshForPlayerUlid);
                     }
                     break;
+                case LL_AuthPlatforms.PublisherAccount:
+                    {
+                        // A publisher account session is refreshed by exchanging the publisher
+                        // session token for a new game session, not by a refresh token: the
+                        // exchange is what mints the game session in the first place.
+                        LootLockerSDKManager.PublisherAccountExchangeSession(playerData.PublisherAccountToken, response =>
+                        {
+                            newSessionResponse = response;
+                            callCompleted = true;
+                        });
+                    }
+                    break;
                 case LL_AuthPlatforms.AmazonLuna:
                     {
                         LootLockerSDKManager.StartAmazonLunaSession(playerData.Identifier, (response) =>
