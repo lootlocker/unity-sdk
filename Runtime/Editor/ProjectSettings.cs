@@ -338,6 +338,12 @@ namespace LootLocker.Admin
         private void DrawFileConfigSection()
         {
             List<LootLockerConfigFileResolution.FileConfigDescriptor> discovered = LootLockerConfigEditorWriter.DiscoveredConfigs;
+
+            // Drawn before the early returns below. Those returns exist to keep the selection UI
+            // quiet when there is nothing to choose, but the console link is not part of that UI: a
+            // project with no config files is exactly the one that needs it.
+            DrawConsoleConfigLink();
+
             if (discovered.Count == 0)
             {
                 return;
@@ -382,8 +388,6 @@ namespace LootLocker.Admin
                     $"The selected config '{selectedId}' is no longer available, so the settings stored in the config asset are being used. Select another config or (None) to clear this.",
                     MessageType.Warning);
             }
-
-            DrawConsoleConfigLink();
 
             EditorGUILayout.Space();
         }
@@ -435,9 +439,15 @@ namespace LootLocker.Admin
         ///
         /// The key in effect is preferred because its own game id is authoritative. The selected game
         /// is the fallback, using its development id, which is the id the console routes on.
+        ///
+        /// Guarded because the admin extension - and the key cache it owns - is compiled only for
+        /// 2021.3+ and only when the extension is not disabled, while this file compiles for every
+        /// editor. Without the guard, defining LOOTLOCKER_DISABLE_EDITOR_EXTENSION or using an older
+        /// supported Unity version would fail to compile here.
         /// </summary>
         private static int ResolveConsoleGameId()
         {
+#if UNITY_2021_3_OR_NEWER && !LOOTLOCKER_DISABLE_EDITOR_EXTENSION
             string apiKey = LootLockerConfig.current != null ? LootLockerConfig.current.apiKey : null;
             if (!string.IsNullOrEmpty(apiKey))
             {
@@ -447,6 +457,7 @@ namespace LootLocker.Admin
                     return keyInfo.game_id;
                 }
             }
+#endif
 
             return 0;
         }

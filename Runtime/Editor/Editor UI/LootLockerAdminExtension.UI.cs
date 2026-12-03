@@ -243,7 +243,6 @@ namespace LootLocker.Extension
             if (allowTokenRefreshToggle != null) allowTokenRefreshToggle.RegisterValueChangedCallback(evt => SaveAllowTokenRefresh(evt.newValue));
 
             // File config controls
-            if (saveToConfigBtn != null) saveToConfigBtn.clickable.clicked += OnSaveToConfigClick;
 #if UNITY_2022_1_OR_NEWER
             if (logLevelLockBtn != null) logLevelLockBtn.clickable.clicked += () =>
                 ToggleOverride(LootLockerConfigFields.LogLevel, LootLockerJson.SerializeObject(LootLockerConfig.current.logLevel.ToString()));
