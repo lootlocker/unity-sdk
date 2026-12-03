@@ -252,7 +252,7 @@ namespace LootLocker
             return redacted;
         }
 
-        private static readonly string[] CredentialFields = { "password", "token", "email" };
+        private static readonly string[] CredentialFields = { "password", "token", "email", "game_api_key" };
 
         /// <summary>
         /// Replaces the string value of one JSON field, leaving the key and the surrounding document
