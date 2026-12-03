@@ -341,6 +341,18 @@ namespace LootLocker
                 && requestUrl.IndexOf("player/files", StringComparison.Ordinal) >= 0;
         }
 
+        /// <summary>
+        /// Whether this request carries a credential in its body or its answer.
+        ///
+        /// The publisher-account doors take an email and a password, and answer with a publisher
+        /// session token. Both are bearer credentials, so they must never reach logs or the log UI.
+        /// </summary>
+        private static bool CarriesCredential(string requestUrl)
+        {
+            return !string.IsNullOrEmpty(requestUrl)
+                && requestUrl.IndexOf("publisher-account/", StringComparison.Ordinal) >= 0;
+        }
+
         private static LootLockerHttpLogEntry SanitizeForLogging(LootLockerHttpLogEntry entry)
         {
             if (entry == null)
@@ -348,24 +360,31 @@ namespace LootLocker
                 return null;
             }
 
-            // Only player-file responses can carry a signed download URL. Everything else is
-            // returned untouched, so the common path does no copying and no JSON traversal.
-            if (!CanReturnSignedDownloadUrl(entry.Url))
+            bool canCarrySignedUrl = CanReturnSignedDownloadUrl(entry.Url);
+            bool carriesCredential = CarriesCredential(entry.Url);
+
+            // Only player-file responses can carry a signed download URL, and only the
+            // publisher-account doors carry a credential. Everything else is returned untouched, so
+            // the common path does no copying and no JSON traversal.
+            if (!canCarrySignedUrl && !carriesCredential)
             {
                 return entry;
             }
 
-            // Signed download URLs are bearer credentials, so they are redacted regardless of the
-            // obfuscateLogs setting - a usable download token must never reach logs or the log UI.
+            // Signed download URLs and publisher-account credentials are bearer credentials, so they
+            // are redacted regardless of the obfuscateLogs setting - a usable token must never reach
+            // logs or the log UI.
             var sanitized = new LootLockerHttpLogEntry
             {
                 Method = entry.Method,
                 Url = entry.Url,
                 RequestHeaders = entry.RequestHeaders,
-                RequestBody = LootLockerObfuscator.RedactSignedDownloadUrlsForLogging(entry.RequestBody),
+                RequestBody = carriesCredential
+                    ? LootLockerObfuscator.RedactCredentialFieldsForLogging(entry.RequestBody)
+                    : LootLockerObfuscator.RedactSignedDownloadUrlsForLogging(entry.RequestBody),
                 StatusCode = entry.StatusCode,
                 ResponseHeaders = entry.ResponseHeaders,
-                Response = SanitizeForLogging(entry.Response),
+                Response = SanitizeForLogging(entry.Response, carriesCredential),
                 DurationSeconds = entry.DurationSeconds,
                 Timestamp = entry.Timestamp
             };
@@ -376,7 +395,7 @@ namespace LootLocker
         /// Returns a copy so the response handed back to the caller keeps its signed download URLs
         /// intact for deserialization - only the logged copy is redacted.
         /// </remarks>
-        private static LootLockerResponse SanitizeForLogging(LootLockerResponse response)
+        private static LootLockerResponse SanitizeForLogging(LootLockerResponse response, bool carriesCredential)
         {
             if (response == null)
             {
@@ -387,7 +406,9 @@ namespace LootLocker
             {
                 statusCode = response.statusCode,
                 success = response.success,
-                text = LootLockerObfuscator.RedactSignedDownloadUrlsForLogging(response.text),
+                text = carriesCredential
+                    ? LootLockerObfuscator.RedactCredentialFieldsForLogging(response.text)
+                    : LootLockerObfuscator.RedactSignedDownloadUrlsForLogging(response.text),
                 requestContext = response.requestContext,
                 errorData = response.errorData,
                 EventId = response.EventId
