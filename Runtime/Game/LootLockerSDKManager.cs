@@ -3657,7 +3657,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountSignUp(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountSignUpResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSignUpResponse>(null));
                 return;
@@ -3698,7 +3698,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountLogin(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountSessionResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSessionResponse>(null));
                 return;
@@ -3734,7 +3734,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountLoginAndStartSession(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountLoginAndStartSessionResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountLoginAndStartSessionResponse>(null));
                 return;
@@ -3790,7 +3790,7 @@ namespace LootLocker.Requests
         /// </summary>
         private static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, LootLockerPublisherAccountSessionResponse loginResponse, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountExchangeSessionResponse>(null));
                 return;
@@ -3845,7 +3845,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountRequestVerification(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -3873,7 +3873,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountConfirmVerification(string token, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -3894,7 +3894,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountRequestPasswordReset(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -3926,7 +3926,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountConfirmPasswordReset(string token, string password, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -3948,7 +3948,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountRequestMagicLink(string email, LootLockerPublisherAccountScope scope, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -3980,7 +3980,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountConfirmMagicLink(string token, Action<LootLockerPublisherAccountSessionResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountSessionResponse>(null));
                 return;
@@ -3997,7 +3997,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountRevokeSession(string publisherToken, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -4014,7 +4014,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountListSessions(string publisherToken, Action<LootLockerPublisherAccountListSessionsResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountListSessionsResponse>(null));
                 return;
@@ -4035,7 +4035,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountDeleteAccount(string publisherToken, Action<LootLockerResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerResponse>(null));
                 return;
@@ -4059,7 +4059,7 @@ namespace LootLocker.Requests
         /// <param name="onComplete">onComplete Action for handling the response</param>
         public static void PublisherAccountCompleteLease(string leaseCode, string publisherToken, string nonce, Action<LootLockerPublisherAccountCompleteLeaseResponse> onComplete)
         {
-            if (!CheckInitialized(false))
+            if (!CheckInitialized(true))
             {
                 onComplete?.Invoke(LootLockerResponseFactory.SDKNotInitializedError<LootLockerPublisherAccountCompleteLeaseResponse>(null));
                 return;
