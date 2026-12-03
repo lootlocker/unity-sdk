@@ -865,9 +865,6 @@ namespace LootLocker
                                 session_token = exchangeResponse.token,
                                 player_id = (int)exchangeResponse.player_id,
                                 player_ulid = exchangeResponse.player_ulid,
-                                public_uid = exchangeResponse.public_uid,
-                                player_name = exchangeResponse.player_name,
-                                player_created_at = exchangeResponse.player_created_at,
                             };
                             callCompleted = true;
                         });
