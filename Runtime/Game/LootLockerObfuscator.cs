@@ -229,6 +229,94 @@ namespace LootLocker
             return RedactEmbeddedJsonStrings(redactedJson);
         }
 
+        /// <summary>
+        /// Replaces the values of the credential-bearing fields in a JSON body, keeping the shape so
+        /// a log still shows which fields were sent.
+        ///
+        /// The publisher-account doors take an email and a password, and answer with a publisher
+        /// session token. Both are bearer credentials, so they must never reach logs or the log UI.
+        /// </summary>
+        public static string RedactCredentialFieldsForLogging(string json)
+        {
+            if (string.IsNullOrEmpty(json))
+            {
+                return json;
+            }
+
+            string redacted = json;
+            foreach (string field in CredentialFields)
+            {
+                redacted = RedactFieldValue(redacted, field);
+            }
+
+            return redacted;
+        }
+
+        private static readonly string[] CredentialFields = { "password", "token", "email" };
+
+        /// <summary>
+        /// Replaces the string value of one JSON field, leaving the key and the surrounding document
+        /// intact. A field that is absent, or whose value is not a string, is left alone.
+        /// </summary>
+        private static string RedactFieldValue(string json, string field)
+        {
+            string marker = "\"" + field + "\"";
+            int searchFrom = 0;
+
+            while (true)
+            {
+                int keyIndex = json.IndexOf(marker, searchFrom, StringComparison.Ordinal);
+                if (keyIndex < 0)
+                {
+                    return json;
+                }
+
+                int colonIndex = json.IndexOf(':', keyIndex + marker.Length);
+                if (colonIndex < 0)
+                {
+                    return json;
+                }
+
+                int valueStart = colonIndex + 1;
+                while (valueStart < json.Length && char.IsWhiteSpace(json[valueStart]))
+                {
+                    valueStart++;
+                }
+
+                if (valueStart >= json.Length || json[valueStart] != '"')
+                {
+                    // Not a string value, so there is nothing to redact here.
+                    searchFrom = colonIndex + 1;
+                    continue;
+                }
+
+                int valueEnd = valueStart + 1;
+                while (valueEnd < json.Length)
+                {
+                    if (json[valueEnd] == '\\')
+                    {
+                        valueEnd += 2;
+                        continue;
+                    }
+
+                    if (json[valueEnd] == '"')
+                    {
+                        break;
+                    }
+
+                    valueEnd++;
+                }
+
+                if (valueEnd >= json.Length)
+                {
+                    return json;
+                }
+
+                json = json.Substring(0, valueStart) + "\"[redacted]\"" + json.Substring(valueEnd + 1);
+                searchFrom = valueStart + "[redacted]".Length + 2;
+            }
+        }
+
         private static string RedactSignedDownloadUrlsInJson(string json)
         {
             if (string.IsNullOrEmpty(json))
