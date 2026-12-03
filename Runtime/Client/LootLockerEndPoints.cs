@@ -44,6 +44,23 @@ namespace LootLocker
                 public static EndPointClass previewIdentityMerge = new EndPointClass("identity/v1/merge/preview", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
                 public static EndPointClass mergeIdentities = new EndPointClass("identity/v1/merge", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
 
+        // Publisher Account
+        // The publisher-account surface is served from the domain root, not from /game, so these use the Base role.
+        [Header("Publisher Account")]
+        public static EndPointClass publisherAccountSignUp = new EndPointClass("publisher-account/v1/signup", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountLogin = new EndPointClass("publisher-account/v1/login", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountRequestVerification = new EndPointClass("publisher-account/v1/verify/request", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountConfirmVerification = new EndPointClass("publisher-account/v1/verify/confirm", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountRequestPasswordReset = new EndPointClass("publisher-account/v1/password/reset/request", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountConfirmPasswordReset = new EndPointClass("publisher-account/v1/password/reset/confirm", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountRequestMagicLink = new EndPointClass("publisher-account/v1/magic-link/request", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountConfirmMagicLink = new EndPointClass("publisher-account/v1/magic-link/confirm", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountExchangeSession = new EndPointClass("publisher-account/v1/session/exchange", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountRevokeSession = new EndPointClass("publisher-account/v1/session/revoke", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountListSessions = new EndPointClass("publisher-account/v1/session/list", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountDeleteAccount = new EndPointClass("publisher-account/v1/account/delete", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+        public static EndPointClass publisherAccountCompleteLease = new EndPointClass("publisher-account/v1/session/lease", LootLockerHTTPMethod.POST, LootLockerEnums.LootLockerCallerRole.Base);
+
         // Remote Sessions
         [Header("Remote Sessions")]
         public static EndPointClass leaseRemoteSession = new EndPointClass("session/remote/lease", LootLockerHTTPMethod.POST);
