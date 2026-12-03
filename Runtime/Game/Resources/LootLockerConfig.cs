@@ -10,6 +10,8 @@ using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 using UnityEngine.Scripting;
 
+using LootLocker.Requests;
+
 namespace LootLocker
 {
     /// <summary>
