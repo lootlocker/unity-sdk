@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using LootLocker;
 using LootLocker.Admin;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace LootLockerTests.EditMode
 {
@@ -259,6 +261,11 @@ namespace LootLockerTests.EditMode
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void SetAuthoredValue_RejectsAnUnknownField()
         {
+            // The rejection is logged as an error, which Unity's test framework treats as a failure
+            // unless the log is expected. Expecting it keeps the assertion meaningful: the test is
+            // that the call reports failure, not that it stays quiet about it.
+            LogAssert.Expect(LogType.Error, new Regex("'not_a_field' is not a config field"));
+
             Assert.IsFalse(LootLockerConfigEditorWriter.SetAuthoredValue("not_a_field", "true"));
         }
 
