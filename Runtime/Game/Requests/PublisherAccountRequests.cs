@@ -662,7 +662,7 @@ namespace LootLocker
         /// <summary>
         /// Exchanges a publisher session for a game session in the configured game.
         /// </summary>
-        public static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        public static void PublisherAccountExchangeSession(string publisherToken, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
         {
             if (string.IsNullOrEmpty(publisherToken))
             {
@@ -683,7 +683,6 @@ namespace LootLocker
                 {
                     game_id = gameId,
                     token = publisherToken,
-                    game_version = gameVersion,
                 };
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountExchangeSession;
