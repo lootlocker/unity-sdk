@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using LootLocker.Requests;
 
@@ -6,11 +6,9 @@ namespace LootLocker.Requests
 {
     /// <summary>
     /// The login a publisher-account request is made through.
-    /// <para>
     /// <see cref="Publisher"/> is the publisher's own login and covers every game of the
     /// publisher. <see cref="Franchise"/> is the login of one account scope and requires a
     /// scope id.
-    /// </para>
     /// </summary>
     public enum LootLockerPublisherAccountScopeKind
     {
@@ -81,10 +79,8 @@ namespace LootLocker.Requests
 
     /// <summary>
     /// The login a remote-session lease names.
-    /// <para>
     /// <see cref="None"/> leaves the lease naming no login: any login may complete it and the
     /// redirect stays on /connect.
-    /// </para>
     /// </summary>
     public enum LootLockerRemoteSessionLoginKind
     {
@@ -467,10 +463,8 @@ namespace LootLocker.Requests
 
     /// <summary>
     /// The nested answer to logging in to a publisher account and starting a game session.
-    /// <para>
     /// The top properties give the complete success condition and eventual error data. Nested
     /// inside are the specific responses of the two composite calls.
-    /// </para>
     /// </summary>
     [Serializable]
     public class LootLockerPublisherAccountLoginAndStartSessionResponse : LootLockerResponse
@@ -513,12 +507,10 @@ namespace LootLocker
     {
         /// <summary>
         /// The legacy game id of the configured game, resolved once per API key.
-        /// <para>
         /// The publisher-account doors that read an account name their game by legacy id, and
         /// the SDK has never exposed that concept. It is resolved from the configured API key
         /// through <c>POST /game/info/v1</c> and cached, so no publisher-account method has to
         /// ask the caller for it.
-        /// </para>
         /// </summary>
         private static long _publisherAccountGameId;
         private static string _publisherAccountGameIdApiKey;

@@ -2945,11 +2945,9 @@ namespace LootLocker.Requests
         /// @ingroup RemoteSessions
         /// <summary>
         /// Start a remote session, naming the login the player is meant to use.
-        /// <para>
         /// A lease that names a login is completed on that login, and its redirect_url points at that login's
         /// page. Omit the login and the lease names none: any login may complete it and the redirect stays on
         /// /connect.
-        /// </para>
         /// </summary>
         /// <param name="remoteSessionLeaseInformation">Will be invoked once to provide the lease information that the secondary device can use to authenticate</param>
         /// <param name="remoteSessionLeaseStatusUpdate">Will be invoked intermittently to update the status lease process</param>
@@ -3645,11 +3643,9 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Register a publisher account for the publisher that owns the configured game.
-        /// <para>
         /// The answer is the same whether or not the address was already registered, so this
         /// cannot be used to find out whether an account exists. Only a new account receives a
         /// verification email, and an unverified account cannot log in.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="password">The account password. 8 to 72 bytes</param>
@@ -3682,15 +3678,11 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Log in to a publisher account and receive a publisher session.
-        /// <para>
         /// The publisher session is not a game session. Use
         /// <see cref="PublisherAccountExchangeSession"/> to turn it into one, or
         /// <see cref="PublisherAccountLoginAndStartSession"/> to do both at once.
-        /// </para>
-        /// <para>
         /// An account whose email is not verified is refused with a 401 and the error code
         /// <c>user_not_verified</c>.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="password">The account password</param>
@@ -3722,11 +3714,9 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Log in to a publisher account and start a game session in the configured game.
-        /// <para>
         /// The response is nested. The top properties give the complete success condition and
         /// eventual error data. Nested inside the response you can find the specific responses of
         /// the two composite calls using LoginResponse and SessionResponse respectively.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="password">The account password</param>
@@ -3771,11 +3761,9 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Exchange a publisher session for a game session in the configured game.
-        /// <para>
         /// On success the player is signed in to the SDK: the game session token, the player ULID
         /// and the legacy player id are stored, and the publisher session token is kept on the
         /// player so the session can be exchanged into another game or revoked later.
-        /// </para>
         /// </summary>
         /// <param name="publisherToken">The publisher session token from login</param>
         /// <param name="gameVersion">Optional: The game version to record on the player session. Must be numeric dot-separated</param>
@@ -3835,10 +3823,8 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Mail a verification link to a publisher account.
-        /// <para>
         /// The answer is the same for a known address, an unknown address and an already verified
         /// account, so this cannot be used to find out whether an account exists.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="scope">Optional: The login the account belongs to. Omit for the publisher login</param>
@@ -3885,9 +3871,7 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Mail a password reset link to a publisher account.
-        /// <para>
         /// The answer is the same whether or not the address is registered.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="scope">Optional: The login the account belongs to. Omit for the publisher login</param>
@@ -3917,9 +3901,7 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Spend the token from a password reset link and replace the password.
-        /// <para>
         /// Every session of the account's identity is revoked.
-        /// </para>
         /// </summary>
         /// <param name="token">The single-use token from the emailed link</param>
         /// <param name="password">The new password. 8 to 72 bytes</param>
@@ -3938,10 +3920,8 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Mail a sign-in link, creating the account when the mailbox has none.
-        /// <para>
         /// The answer is the same for a delivered link, a reserved address and an address that
         /// cannot be used, so this cannot be used to find out whether an account exists.
-        /// </para>
         /// </summary>
         /// <param name="email">The account email address</param>
         /// <param name="scope">Optional: The login to sign in through. Omit for the publisher login</param>
@@ -3972,9 +3952,7 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Spend the token from a magic link and receive a publisher session.
-        /// <para>
         /// The token can sign a session in once.
-        /// </para>
         /// </summary>
         /// <param name="token">The single-use token from the emailed link</param>
         /// <param name="onComplete">onComplete Action for handling the response</param>
@@ -4026,10 +4004,8 @@ namespace LootLocker.Requests
         /// @ingroup PublisherAccount
         /// <summary>
         /// Delete the account that owns the publisher session.
-        /// <para>
         /// The token is the credential and the authority: no account id travels, so this can only
         /// ever delete the account the caller is signed in to.
-        /// </para>
         /// </summary>
         /// <param name="publisherToken">The publisher session token from login</param>
         /// <param name="onComplete">onComplete Action for handling the response</param>
@@ -4048,10 +4024,8 @@ namespace LootLocker.Requests
         /// <summary>
         /// Complete a remote-login lease with a signed-in publisher session, so the session
         /// reaches the game that is waiting for it.
-        /// <para>
         /// The body names the lease and the session, never the game: the game is the lease's,
         /// resolved server-side. The answer carries no token, because the game's poll collects it.
-        /// </para>
         /// </summary>
         /// <param name="leaseCode">The lease code the redirect URL carried</param>
         /// <param name="publisherToken">The publisher session token from login</param>
