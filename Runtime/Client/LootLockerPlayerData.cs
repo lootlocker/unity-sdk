@@ -42,6 +42,11 @@ namespace LootLocker
         /// </summary>
         public string WhiteLabelToken { get; set; }
         /// <summary>
+        /// If this player is authorized using a publisher account, then this stores the publisher session token.
+        /// It is the credential for exchanging into another game of the publisher, and for revoking the session.
+        /// </summary>
+        public string PublisherAccountToken { get; set; }
+        /// <summary>
         /// The platform/authentication method used to authorize this player
         /// </summary>
         public LL_AuthPlatformRepresentation CurrentPlatform { get; set; }

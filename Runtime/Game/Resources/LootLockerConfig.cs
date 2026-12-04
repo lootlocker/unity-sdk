@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -9,6 +9,8 @@ using UnityEditor.PackageManager.Requests;
 #endif
 using UnityEngine;
 using UnityEngine.Scripting;
+
+using LootLocker.Requests;
 
 namespace LootLocker
 {
@@ -243,15 +245,22 @@ namespace LootLocker
 
         /// <summary>
         /// Which file config profile to use.
-        /// <para>null - auto-detect. Uses Resources/Config/LootLockerConfig.bytes if present (legacy behaviour).</para>
-        /// <para>"" - none. Use the values stored in this asset only.</para>
-        /// <para>"id" - use Resources/Config/LootLockerConfig-{id}.bytes</para>
+        /// null - auto-detect. Uses Resources/Config/LootLockerConfig.bytes if present (legacy behaviour).
+        /// "" - none. Use the values stored in this asset only.
+        /// "id" - use Resources/Config/LootLockerConfig-{id}.bytes
         /// Assets created before this field existed deserialize as null, so existing projects keep
         /// their current behaviour.
         /// </summary>
         [HideInInspector] public string selectedFileConfigId = null;
 
         public string game_version = "1.0.0.0";
+        /// <summary>
+        /// The login publisher-account requests are made through. Leave as
+        /// <see cref="LootLockerPublisherAccountScopeKind.not_set"/> to name no login: any login may
+        /// complete a lease and the redirect stays on /connect, which is the behaviour every game
+        /// had before publisher accounts existed.
+        /// </summary>
+        public LootLockerPublisherAccountScope publisher_account_scope = new LootLockerPublisherAccountScope();
         [HideInInspector] public string sdk_version = "";
         public LootLockerLogger.LogLevel logLevel = LootLockerLogger.LogLevel.Info;
         // Write JSON in a pretty and indented format when logging

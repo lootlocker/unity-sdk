@@ -50,7 +50,7 @@
 ///   Apple Game Center, Meta/Oculus, Amazon Luna, Discord).
 /// - **White Label Login** — custom email/password accounts for your game.
 ///
-/// See also @ref WhiteLabel and @ref ConnectedAccounts.
+/// See also @ref WhiteLabel, @ref PublisherAccount and @ref ConnectedAccounts.
 ///
 /// See the [LootLocker documentation](https://docs.lootlocker.com/players/authentication).
 
@@ -64,6 +64,23 @@
 /// their existing progress.
 ///
 /// See the [LootLocker documentation](https://docs.lootlocker.com/players/white-label-login).
+
+/// @defgroup PublisherAccount Publisher Accounts
+/// @brief One account per player per publisher, exchanged per game for a player session.
+///
+/// A publisher account spans every game of a publisher. The player signs up or
+/// signs in once, receives a publisher session, and exchanges it for a normal
+/// game session in whichever of the publisher's games they are playing. The
+/// publisher session is kept on the player record, so it can be exchanged into
+/// another game or revoked later.
+///
+/// A publisher can also run named franchise logins beneath its own, each covering a
+/// subset of its games. Pass a @ref LootLockerPublisherAccountScope to the
+/// sign-in methods to use one. A lease that names no login is the behaviour every
+/// game had before publisher accounts existed: any login may complete it and the
+/// redirect stays on /connect.
+///
+/// See also @ref WhiteLabel and @ref RemoteSessions.
 
 /// @defgroup RemoteSessions Remote Sessions
 /// @brief Log in to a different platform than the one you are currently playing on.
