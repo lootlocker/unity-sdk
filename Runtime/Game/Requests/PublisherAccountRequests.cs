@@ -5,113 +5,29 @@ using LootLocker.Requests;
 namespace LootLocker.Requests
 {
     /// <summary>
-    /// The login a publisher-account request is made through.
-    /// <see cref="Publisher"/> is the publisher's own login and covers every game of the
-    /// publisher. <see cref="Franchise"/> is the login of one account scope and requires a
-    /// scope id.
+    /// The login a publisher-account request is made through, and the login a remote-session
+    /// lease names.
+    ///
+    /// A publisher account spans every game of a publisher. The player signs up or signs in
+    /// once, receives a publisher session, and exchanges it for a normal game session in
+    /// whichever of the publisher's games they are playing. A publisher can also run named
+    /// franchise logins beneath its own, each covering a subset of its games.
+    ///
+    /// <see cref="not_set"/> names no login. That is the behaviour every game had before
+    /// publisher accounts existed: a lease that names no login may be completed by any login and
+    /// its redirect stays on /connect.
+    ///
+    /// The member names are the wire values, so the enum serializes as-is and an unset value is
+    /// omitted by the <c>ShouldSerialize</c> helpers rather than sent as a name.
     /// </summary>
     public enum LootLockerPublisherAccountScopeKind
     {
-        /// <summary>Omit the scope entirely. The server treats this as the publisher login.</summary>
+        /// <summary>Name no login. Any login may complete a lease that names none.</summary>
         not_set = 0,
         /// <summary>The publisher's own login. Takes no scope id.</summary>
         publisher = 1,
         /// <summary>One franchise login of the publisher. Requires a scope id.</summary>
         franchise = 2,
-    }
-
-    /// <summary>
-    /// The wire values of <see cref="LootLockerPublisherAccountScopeKind"/>. Kept explicit so
-    /// the enum's member names never leak into a request body.
-    /// </summary>
-    public static class LootLockerPublisherAccountScopeKindExtensions
-    {
-        /// <summary>
-        /// The value the API expects for this scope kind, or null when the scope is not set.
-        /// </summary>
-        public static string ToWireValue(this LootLockerPublisherAccountScopeKind kind)
-        {
-            switch (kind)
-            {
-                case LootLockerPublisherAccountScopeKind.publisher:
-                    return "publisher";
-                case LootLockerPublisherAccountScopeKind.franchise:
-                    return "franchise";
-                default:
-                    return null;
-            }
-        }
-
-        /// <summary>
-        /// The login kind a remote session lease takes for this scope kind.
-        /// </summary>
-        public static LootLockerRemoteSessionLoginKind ToLoginKind(this LootLockerPublisherAccountScopeKind kind)
-        {
-            switch (kind)
-            {
-                case LootLockerPublisherAccountScopeKind.publisher:
-                    return LootLockerRemoteSessionLoginKind.publisher;
-                case LootLockerPublisherAccountScopeKind.franchise:
-                    return LootLockerRemoteSessionLoginKind.franchise;
-                default:
-                    return LootLockerRemoteSessionLoginKind.none;
-            }
-        }
-
-        /// <summary>
-        /// Resolves a scope kind the backend reported. An unrecognised value degrades to
-        /// <see cref="LootLockerPublisherAccountScopeKind.not_set"/> rather than throwing, so a
-        /// login tier added later does not fail the whole response.
-        /// </summary>
-        public static LootLockerPublisherAccountScopeKind FromWireValue(string wireValue)
-        {
-            switch (wireValue)
-            {
-                case "publisher":
-                    return LootLockerPublisherAccountScopeKind.publisher;
-                case "franchise":
-                    return LootLockerPublisherAccountScopeKind.franchise;
-                default:
-                    return LootLockerPublisherAccountScopeKind.not_set;
-            }
-        }
-    }
-
-    /// <summary>
-    /// The login a remote-session lease names.
-    /// <see cref="None"/> leaves the lease naming no login: any login may complete it and the
-    /// redirect stays on /connect.
-    /// </summary>
-    public enum LootLockerRemoteSessionLoginKind
-    {
-        /// <summary>Omit the login entirely. Any login may complete the lease.</summary>
-        none = 0,
-        /// <summary>The publisher login. Takes no scope id.</summary>
-        publisher = 1,
-        /// <summary>One franchise login of the publisher. Requires a scope id.</summary>
-        franchise = 2,
-    }
-
-    /// <summary>
-    /// The wire values of <see cref="LootLockerRemoteSessionLoginKind"/>.
-    /// </summary>
-    public static class LootLockerRemoteSessionLoginKindExtensions
-    {
-        /// <summary>
-        /// The value the API expects for this login kind, or null when the lease names none.
-        /// </summary>
-        public static string ToWireValue(this LootLockerRemoteSessionLoginKind kind)
-        {
-            switch (kind)
-            {
-                case LootLockerRemoteSessionLoginKind.publisher:
-                    return "publisher";
-                case LootLockerRemoteSessionLoginKind.franchise:
-                    return "franchise";
-                default:
-                    return null;
-            }
-        }
     }
 
     /// <summary>
@@ -129,25 +45,6 @@ namespace LootLocker.Requests
         /// <see cref="LootLockerPublisherAccountScopeKind.franchise"/>, rejected otherwise.
         /// </summary>
         public long scope_id { get; set; }
-
-        /// <summary>An unset scope, which names no login: any login may complete the lease.</summary>
-        public static LootLockerPublisherAccountScope NotSet => new LootLockerPublisherAccountScope();
-
-        /// <summary>The publisher's own login. Takes no scope id.</summary>
-        public static LootLockerPublisherAccountScope Publisher => new LootLockerPublisherAccountScope
-        {
-            kind = LootLockerPublisherAccountScopeKind.publisher,
-        };
-
-        /// <summary>A franchise login of the given account scope.</summary>
-        public static LootLockerPublisherAccountScope Franchise(long scopeId)
-        {
-            return new LootLockerPublisherAccountScope
-            {
-                kind = LootLockerPublisherAccountScopeKind.franchise,
-                scope_id = scopeId,
-            };
-        }
     }
 
     //==================================================
@@ -159,14 +56,17 @@ namespace LootLocker.Requests
     /// </summary>
     public abstract class LootLockerPublisherAccountScopedRequest
     {
-        /// <summary>Which login the request is for. Null omits the field.</summary>
-        public string scope_kind { get; set; }
+        /// <summary>
+        /// Which login the request is for. <see cref="LootLockerPublisherAccountScopeKind.not_set"/>
+        /// omits the field, which names the publisher login.
+        /// </summary>
+        public LootLockerPublisherAccountScopeKind scope_kind { get; set; } = LootLockerPublisherAccountScopeKind.not_set;
 
         /// <summary>The account scope id of a franchise login. Omitted when zero.</summary>
         public long scope_id { get; set; }
 
         /// <summary>Whether to send <see cref="scope_kind"/>.</summary>
-        public bool ShouldSerializescope_kind() => !string.IsNullOrEmpty(scope_kind);
+        public bool ShouldSerializescope_kind() => scope_kind != LootLockerPublisherAccountScopeKind.not_set;
 
         /// <summary>Whether to send <see cref="scope_id"/>.</summary>
         public bool ShouldSerializescope_id() => scope_id != 0;
@@ -177,11 +77,11 @@ namespace LootLocker.Requests
     /// </summary>
     public class LootLockerPublisherAccountSignUpRequest : LootLockerPublisherAccountScopedRequest
     {
-        /// <summary>The game API key. The publisher is resolved from the game it names.</summary>
-        public string game_api_key { get; set; }
+        /// <summary>The game API key, taken from the configured game. The publisher is resolved from it.</summary>
+        public string game_api_key => LootLockerConfig.current?.apiKey;
 
-        /// <summary>Whether the key names the development game rather than the live one.</summary>
-        public bool development_mode { get; set; }
+        /// <summary>The prod environment is effectively dead, so this is always the development game.</summary>
+        public bool development_mode => true;
 
         /// <summary>The account email address. Trimmed and lowercased by the server.</summary>
         public string email { get; set; }
@@ -255,11 +155,11 @@ namespace LootLocker.Requests
     /// </summary>
     public class LootLockerPublisherAccountRequestMagicLinkRequest : LootLockerPublisherAccountScopedRequest
     {
-        /// <summary>The game API key. The publisher is resolved from the game it names.</summary>
-        public string game_api_key { get; set; }
+        /// <summary>The game API key, taken from the configured game. The publisher is resolved from it.</summary>
+        public string game_api_key => LootLockerConfig.current?.apiKey;
 
-        /// <summary>Whether the key names the development game rather than the live one.</summary>
-        public bool development_mode { get; set; }
+        /// <summary>The prod environment is effectively dead, so this is always the development game.</summary>
+        public bool development_mode => true;
 
         /// <summary>The account email address.</summary>
         public string email { get; set; }
@@ -286,13 +186,10 @@ namespace LootLocker.Requests
         public string token { get; set; }
 
         /// <summary>
-        /// Optional game version recorded on the player session. Must be numeric
-        /// dot-separated (major.minor, up to four parts). Omitted when null or empty.
+        /// The game version recorded on the player session. Setting a game version is not
+        /// optional in the SDK, so this is the configured one.
         /// </summary>
-        public string game_version { get; set; }
-
-        /// <summary>Whether to send <see cref="game_version"/>.</summary>
-        public bool ShouldSerializegame_version() => !string.IsNullOrEmpty(game_version);
+        public string game_version => LootLockerConfig.current?.game_version;
     }
 
     /// <summary>
@@ -518,23 +415,19 @@ namespace LootLocker
         /// <summary>
         /// Resolves the legacy game id for the configured API key, or invokes
         /// <paramref name="onComplete"/> with a failure when it cannot be resolved.
+        /// Goes through <see cref="LootLockerSDKManager.GetGameInfo"/> so the initialization
+        /// check is the SDK's own rather than a second one here.
         /// </summary>
         internal static void ResolvePublisherAccountGameId(Action<long, LootLockerResponse> onComplete)
         {
             string apiKey = LootLockerConfig.current?.apiKey;
-            if (string.IsNullOrEmpty(apiKey))
-            {
-                onComplete?.Invoke(0, LootLockerResponseFactory.ClientError<LootLockerResponse>("An API key must be configured to use publisher accounts.", null));
-                return;
-            }
-
             if (_publisherAccountGameId != 0 && _publisherAccountGameIdApiKey == apiKey)
             {
                 onComplete?.Invoke(_publisherAccountGameId, null);
                 return;
             }
 
-            GetGameInfo(gameInfoResponse =>
+            LootLockerSDKManager.GetGameInfo(gameInfoResponse =>
             {
                 if (!gameInfoResponse.success || gameInfoResponse.info == null || gameInfoResponse.info.game_id == 0)
                 {
@@ -558,27 +451,6 @@ namespace LootLocker
         }
 
         /// <summary>
-        /// Whether the configured API key names the development game. The same signal the SDK
-        /// uses for the <c>is-development</c> header.
-        /// </summary>
-        private static bool PublisherAccountDevelopmentMode()
-        {
-            string apiKey = LootLockerConfig.current?.apiKey;
-            return !string.IsNullOrEmpty(apiKey) && apiKey.StartsWith("dev_");
-        }
-
-        private static void ApplyScope(LootLockerPublisherAccountScopedRequest request, LootLockerPublisherAccountScope scope)
-        {
-            if (request == null || scope == null)
-            {
-                return;
-            }
-
-            request.scope_kind = scope.kind.ToWireValue();
-            request.scope_id = scope.scope_id;
-        }
-
-        /// <summary>
         /// Registers a publisher account for the publisher that owns the configured game.
         /// </summary>
         public static void PublisherAccountSignUp(string email, string password, LootLockerPublisherAccountScope scope, Action<LootLockerPublisherAccountSignUpResponse> onComplete)
@@ -591,12 +463,11 @@ namespace LootLocker
 
             var request = new LootLockerPublisherAccountSignUpRequest
             {
-                game_api_key = LootLockerConfig.current?.apiKey,
-                development_mode = PublisherAccountDevelopmentMode(),
                 email = email,
                 password = password,
+                scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                scope_id = scope?.scope_id ?? 0,
             };
-            ApplyScope(request, scope);
 
             EndPointClass endPoint = LootLockerEndPoints.publisherAccountSignUp;
             LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
@@ -629,8 +500,9 @@ namespace LootLocker
                     game_id = gameId,
                     email = email,
                     password = password,
+                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = scope?.scope_id ?? 0,
                 };
-                ApplyScope(request, scope);
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountLogin;
                 LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
@@ -663,8 +535,9 @@ namespace LootLocker
                 {
                     game_id = gameId,
                     email = email,
+                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = scope?.scope_id ?? 0,
                 };
-                ApplyScope(request, scope);
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestVerification;
                 LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
@@ -715,8 +588,9 @@ namespace LootLocker
                 {
                     game_id = gameId,
                     email = email,
+                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = scope?.scope_id ?? 0,
                 };
-                ApplyScope(request, scope);
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestPasswordReset;
                 LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
@@ -756,11 +630,10 @@ namespace LootLocker
 
             var request = new LootLockerPublisherAccountRequestMagicLinkRequest
             {
-                game_api_key = LootLockerConfig.current?.apiKey,
-                development_mode = PublisherAccountDevelopmentMode(),
                 email = email,
+                scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                scope_id = scope?.scope_id ?? 0,
             };
-            ApplyScope(request, scope);
 
             EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestMagicLink;
             LootLockerServerRequest.CallAPI(null, endPoint.endPoint, endPoint.httpMethod, LootLockerJson.SerializeObject(request),
