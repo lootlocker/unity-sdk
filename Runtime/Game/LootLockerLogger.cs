@@ -345,12 +345,21 @@ namespace LootLocker
         /// Whether this request carries a credential in its body or its answer.
         ///
         /// The publisher-account doors take an email and a password, and answer with a publisher
-        /// session token. Both are bearer credentials, so they must never reach logs or the log UI.
+        /// session token. The existing auth doors take the same kind of body and answer with a
+        /// session token. All of them are bearer credentials, so they must never reach logs or the
+        /// log UI.
         /// </summary>
         private static bool CarriesCredential(string requestUrl)
         {
-            return !string.IsNullOrEmpty(requestUrl)
-                && requestUrl.IndexOf("publisher-account/", StringComparison.Ordinal) >= 0;
+            if (string.IsNullOrEmpty(requestUrl))
+            {
+                return false;
+            }
+
+            return requestUrl.IndexOf("publisher-account/", StringComparison.Ordinal) >= 0
+                || requestUrl.IndexOf("white-label-login/", StringComparison.Ordinal) >= 0
+                || requestUrl.IndexOf("v2/session", StringComparison.Ordinal) >= 0
+                || requestUrl.IndexOf("session/", StringComparison.Ordinal) >= 0;
         }
 
         private static LootLockerHttpLogEntry SanitizeForLogging(LootLockerHttpLogEntry entry)
