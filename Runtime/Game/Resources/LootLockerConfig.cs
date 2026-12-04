@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -245,9 +245,9 @@ namespace LootLocker
 
         /// <summary>
         /// Which file config profile to use.
-        /// <para>null - auto-detect. Uses Resources/Config/LootLockerConfig.bytes if present (legacy behaviour).</para>
-        /// <para>"" - none. Use the values stored in this asset only.</para>
-        /// <para>"id" - use Resources/Config/LootLockerConfig-{id}.bytes</para>
+        /// null - auto-detect. Uses Resources/Config/LootLockerConfig.bytes if present (legacy behaviour).
+        /// "" - none. Use the values stored in this asset only.
+        /// "id" - use Resources/Config/LootLockerConfig-{id}.bytes
         /// Assets created before this field existed deserialize as null, so existing projects keep
         /// their current behaviour.
         /// </summary>
