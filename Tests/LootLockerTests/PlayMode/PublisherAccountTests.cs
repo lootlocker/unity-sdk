@@ -96,10 +96,9 @@ namespace LootLockerTests.PlayMode
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void PublisherAccount_ScopeKind_SerializesToTheWireValue()
         {
-            // The enum's member names must never reach a request body.
-            Assert.AreEqual("publisher", LootLockerPublisherAccountScopeKind.publisher.ToWireValue());
-            Assert.AreEqual("franchise", LootLockerPublisherAccountScopeKind.franchise.ToWireValue());
-            Assert.IsNull(LootLockerPublisherAccountScopeKind.not_set.ToWireValue());
+            // The enum's member names are the wire values, so the inherent serialization is enough.
+            Assert.AreEqual("\"publisher\"", LootLockerJson.SerializeObject(LootLockerPublisherAccountScopeKind.publisher));
+            Assert.AreEqual("\"franchise\"", LootLockerJson.SerializeObject(LootLockerPublisherAccountScopeKind.franchise));
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
@@ -130,7 +129,7 @@ namespace LootLockerTests.PlayMode
                 game_id = 1234,
                 email = "player@example.com",
                 password = "long-enough-password",
-                scope_kind = LootLockerPublisherAccountScopeKind.franchise.ToWireValue(),
+                scope_kind = LootLockerPublisherAccountScopeKind.franchise,
                 scope_id = 7,
             };
 
@@ -194,7 +193,7 @@ namespace LootLockerTests.PlayMode
         public void PublisherAccount_FranchiseLease_SendsBothFields()
         {
             // Given
-            var request = new LootLockerLeaseRemoteSessionRequest("title", "environment", null, LootLockerRemoteSessionLoginKind.franchise, 7);
+            var request = new LootLockerLeaseRemoteSessionRequest("title", "environment", null, LootLockerPublisherAccountScopeKind.franchise, 7);
 
             // When
             string json = LootLockerJson.SerializeObject(request);
@@ -248,6 +247,43 @@ namespace LootLockerTests.PlayMode
             Assert.AreEqual(LL_AuthPlatforms.PublisherAccount, representation.Platform);
             Assert.AreEqual("publisher_account", representation.PlatformString);
             Assert.AreEqual("Publisher Account", representation.PlatformFriendlyString);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccount_Redaction_RemovesEveryCredentialField()
+        {
+            // Given: a signup body and a session answer, the two shapes that carry a credential.
+            const string requestBody = "{\"game_api_key\":\"dev_abc123\",\"development_mode\":true,\"email\":\"player@example.com\",\"password\":\"long-enough-password\"}";
+            const string responseBody = "{\"token\":\"pub-token\",\"publisher_id\":42,\"scope_kind\":\"publisher\",\"scope_id\":42}";
+
+            // When
+            string redactedRequest = LootLockerObfuscator.RedactCredentialFieldsForLogging(requestBody);
+            string redactedResponse = LootLockerObfuscator.RedactCredentialFieldsForLogging(responseBody);
+
+            // Then: the values are gone, the shape is kept so a log still shows which fields were sent.
+            StringAssert.DoesNotContain("dev_abc123", redactedRequest);
+            StringAssert.DoesNotContain("player@example.com", redactedRequest);
+            StringAssert.DoesNotContain("long-enough-password", redactedRequest);
+            StringAssert.Contains("\"game_api_key\":\"[redacted]\"", redactedRequest);
+            StringAssert.Contains("\"email\":\"[redacted]\"", redactedRequest);
+            StringAssert.Contains("\"password\":\"[redacted]\"", redactedRequest);
+
+            StringAssert.DoesNotContain("pub-token", redactedResponse);
+            StringAssert.Contains("\"token\":\"[redacted]\"", redactedResponse);
+            StringAssert.Contains("\"publisher_id\":42", redactedResponse);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccount_Redaction_LeavesABodyWithoutCredentialsAlone()
+        {
+            // Given: a body that carries no credential field.
+            const string json = "{\"game_id\":1234,\"is_new\":true}";
+
+            // When
+            string redacted = LootLockerObfuscator.RedactCredentialFieldsForLogging(json);
+
+            // Then
+            Assert.AreEqual(json, redacted);
         }
     }
 }
