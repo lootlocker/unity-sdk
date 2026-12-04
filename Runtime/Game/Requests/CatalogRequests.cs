@@ -1328,10 +1328,7 @@ namespace LootLocker.Requests
             pagination.prev_page = catalogPrices.pagination.prev_page;
             pagination.errors = catalogPrices.pagination.errors;
 
-            foreach (var assetDetail in catalogPrices.asset_details)
-            {
-                asset_details.Add(assetDetail.Key, assetDetail.Value);
-            }
+            asset_details = MergeDetails(asset_details, catalogPrices.asset_details);
 
             // Also append asset detail variants if they exist
             if (catalogPrices.optional_asset_detail_variants != null)
@@ -1346,37 +1343,11 @@ namespace LootLocker.Requests
                 }
             }
 
-            foreach (var progressionPointDetail in catalogPrices.progression_points_details)
-            {
-                progression_points_details.Add(progressionPointDetail.Key, progressionPointDetail.Value);
-            }
-
-            foreach (var progressionResetDetail in catalogPrices.progression_resets_details)
-            {
-                progression_resets_details.Add(progressionResetDetail.Key, progressionResetDetail.Value);
-            }
-
-            foreach (var currencyDetail in catalogPrices.currency_details)
-            {
-                currency_details.Add(currencyDetail.Key, currencyDetail.Value);
-            }
-
-            foreach (var groupDetail in catalogPrices.group_details)
-            {
-                group_details.Add(groupDetail.Key, groupDetail.Value);
-            }
-
-            if (catalogPrices.item_template_details != null)
-            {
-                if (item_template_details == null)
-                {
-                    item_template_details = new Dictionary<LootLockerItemDetailsKey, LootLockerItemTemplateDetails>();
-                }
-                foreach (var itemTemplateDetail in catalogPrices.item_template_details)
-                {
-                    item_template_details.Add(itemTemplateDetail.Key, itemTemplateDetail.Value);
-                }
-            }
+            progression_points_details = MergeDetails(progression_points_details, catalogPrices.progression_points_details);
+            progression_resets_details = MergeDetails(progression_resets_details, catalogPrices.progression_resets_details);
+            currency_details = MergeDetails(currency_details, catalogPrices.currency_details);
+            group_details = MergeDetails(group_details, catalogPrices.group_details);
+            item_template_details = MergeDetails(item_template_details, catalogPrices.item_template_details);
 
         }
 
