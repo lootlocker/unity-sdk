@@ -96,7 +96,9 @@ namespace LootLocker.Extension
 
         // Settings flow: fields that only exist in the extension's own settings view
         private Button menuSettingsBtn;
+#if UNITY_2022_1_OR_NEWER
         private EnumField multiUserSessionModeField;
+#endif
         private Toggle prettifyJsonToggle, enablePresenceToggle, enablePresenceAutoConnectToggle,
             enablePresenceAutoDisconnectToggle, enablePresenceInEditorToggle;
         private Button multiUserSessionModeLockBtn, prettifyJsonLockBtn, enablePresenceLockBtn,
