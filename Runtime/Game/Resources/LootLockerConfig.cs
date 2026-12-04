@@ -256,11 +256,11 @@ namespace LootLocker
         public string game_version = "1.0.0.0";
         /// <summary>
         /// The login publisher-account requests are made through. Leave as
-        /// <see cref="LootLockerPublisherAccountScope.NotSet"/> to name no login: any login may
+        /// <see cref="LootLockerPublisherAccountScopeKind.not_set"/> to name no login: any login may
         /// complete a lease and the redirect stays on /connect, which is the behaviour every game
         /// had before publisher accounts existed.
         /// </summary>
-        public LootLockerPublisherAccountScope publisher_account_scope = LootLockerPublisherAccountScope.NotSet;
+        public LootLockerPublisherAccountScope publisher_account_scope = new LootLockerPublisherAccountScope();
         [HideInInspector] public string sdk_version = "";
         public LootLockerLogger.LogLevel logLevel = LootLockerLogger.LogLevel.Info;
         // Write JSON in a pretty and indented format when logging

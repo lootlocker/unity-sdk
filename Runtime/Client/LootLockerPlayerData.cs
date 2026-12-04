@@ -44,22 +44,10 @@ namespace LootLocker
         /// <summary>
         /// If this player is authorized using a publisher account, then this stores the publisher session token.
         /// It is the credential for exchanging into another game of the publisher, and for revoking the session.
+        /// The publisher, scope kind and scope id are not stored: they are configured on the request side, so
+        /// they can never differ from what is in the config.
         /// </summary>
         public string PublisherAccountToken { get; set; }
-        /// <summary>
-        /// If this player is authorized using a publisher account, then this stores the organisation id the session acts for
-        /// </summary>
-        public long PublisherAccountPublisherId { get; set; }
-        /// <summary>
-        /// If this player is authorized using a publisher account, then this stores the login the session was minted through
-        /// (<c>publisher</c> or <c>franchise</c>)
-        /// </summary>
-        public string PublisherAccountScopeKind { get; set; }
-        /// <summary>
-        /// If this player is authorized using a publisher account, then this stores the organisation id for a publisher session
-        /// or the account scope id for a franchise session
-        /// </summary>
-        public long PublisherAccountScopeId { get; set; }
         /// <summary>
         /// The platform/authentication method used to authorize this player
         /// </summary>

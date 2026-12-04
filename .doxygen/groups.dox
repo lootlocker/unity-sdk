@@ -76,7 +76,9 @@
 ///
 /// A publisher can also run named franchise logins beneath its own, each covering a
 /// subset of its games. Pass a @ref LootLockerPublisherAccountScope to the
-/// sign-in methods to use one.
+/// sign-in methods to use one. A lease that names no login is the behaviour every
+/// game had before publisher accounts existed: any login may complete it and the
+/// redirect stays on /connect.
 ///
 /// See also @ref WhiteLabel and @ref RemoteSessions.
 

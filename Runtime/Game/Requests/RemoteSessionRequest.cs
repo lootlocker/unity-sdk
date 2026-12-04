@@ -62,20 +62,20 @@ namespace LootLocker.Requests
         public string[] providers { get; set; }
         /// <summary>
         /// The login the player is meant to use. It decides which login may complete the lease and
-        /// which page the redirect URL points at. <see cref="LootLockerRemoteSessionLoginKind.none"/>
+        /// which page the redirect URL points at. <see cref="LootLockerPublisherAccountScopeKind.not_set"/>
         /// leaves the lease naming no login: any login may complete it and the redirect stays on
         /// /connect.
         /// </summary>
-        public LootLockerRemoteSessionLoginKind login_kind { get; set; }
+        public LootLockerPublisherAccountScopeKind login_kind { get; set; } = LootLockerPublisherAccountScopeKind.not_set;
         /// <summary>
         /// The franchise the login belongs to. Required with
-        /// <see cref="LootLockerRemoteSessionLoginKind.franchise"/> and refused with
-        /// <see cref="LootLockerRemoteSessionLoginKind.publisher"/>. Omitted when zero.
+        /// <see cref="LootLockerPublisherAccountScopeKind.franchise"/> and refused with
+        /// <see cref="LootLockerPublisherAccountScopeKind.publisher"/>. Omitted when zero.
         /// </summary>
         public long login_scope_id { get; set; }
 
         /// <summary>Whether to send <see cref="login_kind"/>.</summary>
-        public bool ShouldSerializelogin_kind() => login_kind != LootLockerRemoteSessionLoginKind.none;
+        public bool ShouldSerializelogin_kind() => login_kind != LootLockerPublisherAccountScopeKind.not_set;
 
         /// <summary>Whether to send <see cref="login_scope_id"/>.</summary>
         public bool ShouldSerializelogin_scope_id() => login_scope_id != 0;
@@ -101,7 +101,7 @@ namespace LootLocker.Requests
         /// <param name="providers">Optional: identity providers to preselect on the page</param>
         /// <param name="loginKind">The login the player is meant to use</param>
         /// <param name="loginScopeId">The franchise scope id. Required with Franchise, omitted with Publisher</param>
-        public LootLockerLeaseRemoteSessionRequest(string titleId, string environmentId, string[] providers, LootLockerRemoteSessionLoginKind loginKind, long loginScopeId)
+        public LootLockerLeaseRemoteSessionRequest(string titleId, string environmentId, string[] providers, LootLockerPublisherAccountScopeKind loginKind, long loginScopeId)
             : this(titleId, environmentId, providers)
         {
             login_kind = loginKind;
@@ -336,7 +336,7 @@ namespace LootLocker
             {
                 return StartRemoteSessionWithContinualPolling(leaseIntent, remoteSessionLeaseInformation,
                     remoteSessionLeaseStatusUpdateCallback, remoteSessionCompleted, pollingIntervalSeconds,
-                    timeOutAfterMinutes, forPlayerWithUlid, provider, LootLockerRemoteSessionLoginKind.none, 0);
+                    timeOutAfterMinutes, forPlayerWithUlid, provider, LootLockerPublisherAccountScopeKind.not_set, 0);
             }
 
             /// <summary>
@@ -351,7 +351,7 @@ namespace LootLocker
                 float timeOutAfterMinutes,
                 string forPlayerWithUlid,
                 LootLockerAccountProvider provider,
-                LootLockerRemoteSessionLoginKind loginKind,
+                LootLockerPublisherAccountScopeKind loginKind,
                 long loginScopeId)
             {
                 var instance = GetInstance();
@@ -536,7 +536,7 @@ namespace LootLocker
                 float timeOutAfterMinutes = 5.0f,
                 string forPlayerWithUlid = null,
                 LootLockerAccountProvider provider = LootLockerAccountProvider.guest,
-                LootLockerRemoteSessionLoginKind loginKind = LootLockerRemoteSessionLoginKind.none,
+                LootLockerPublisherAccountScopeKind loginKind = LootLockerPublisherAccountScopeKind.not_set,
                 long loginScopeId = 0)
             {
                 if (_remoteSessionsProcesses.Count > 0)
@@ -622,7 +622,7 @@ namespace LootLocker
                 string forPlayerWithUlid,
                 Action<LootLockerLeaseRemoteSessionResponse> onComplete,
                 string providerUrlParam = null,
-                LootLockerRemoteSessionLoginKind loginKind = LootLockerRemoteSessionLoginKind.none,
+                LootLockerPublisherAccountScopeKind loginKind = LootLockerPublisherAccountScopeKind.not_set,
                 long loginScopeId = 0)
             {
                 string[] providers = string.IsNullOrEmpty(providerUrlParam) ? null : new[] { providerUrlParam };

@@ -2938,8 +2938,8 @@ namespace LootLocker.Requests
             LootLockerPublisherAccountScope scope = LootLockerConfig.current.publisher_account_scope;
             return StartRemoteSession(remoteSessionLeaseInformation, remoteSessionLeaseStatusUpdate, onComplete,
                 pollingIntervalSeconds, timeOutAfterMinutes, provider,
-                scope != null ? scope.kind.ToLoginKind() : LootLockerRemoteSessionLoginKind.none,
-                scope != null ? scope.scope_id : 0);
+                scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                scope?.scope_id ?? 0);
         }
 
         /// @ingroup RemoteSessions
@@ -2964,7 +2964,7 @@ namespace LootLocker.Requests
             float pollingIntervalSeconds,
             float timeOutAfterMinutes,
             LootLockerAccountProvider provider,
-            LootLockerRemoteSessionLoginKind loginKind,
+            LootLockerPublisherAccountScopeKind loginKind,
             long loginScopeId)
         {
             if (!CheckInitialized(true))
@@ -3025,8 +3025,8 @@ namespace LootLocker.Requests
                 timeOutAfterMinutes,
                 forPlayerWithUlid,
                 provider,
-                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.kind.ToLoginKind() : LootLockerRemoteSessionLoginKind.none,
-                LootLockerConfig.current.publisher_account_scope != null ? LootLockerConfig.current.publisher_account_scope.scope_id : 0
+                LootLockerConfig.current.publisher_account_scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                LootLockerConfig.current.publisher_account_scope?.scope_id ?? 0
             );
         }
 
@@ -3794,9 +3794,6 @@ namespace LootLocker.Requests
                         ULID = response.player_ulid,
                         LegacyID = (int)response.player_id,
                         PublisherAccountToken = publisherToken,
-                        PublisherAccountPublisherId = loginResponse?.publisher_id ?? 0,
-                        PublisherAccountScopeKind = loginResponse?.scope_kind.ToWireValue(),
-                        PublisherAccountScopeId = loginResponse?.scope_id ?? 0,
                         CurrentPlatform = LootLockerAuthPlatform.GetPlatformRepresentation(LL_AuthPlatforms.PublisherAccount),
                         LastSignIn = DateTime.UtcNow,
                         CreatedAt = DateTime.UtcNow,
