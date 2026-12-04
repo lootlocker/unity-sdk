@@ -125,11 +125,13 @@ namespace LootLocker.Extension
         {
             var config = LootLockerConfig.current;
 
+#if UNITY_2022_1_OR_NEWER
             if (multiUserSessionModeField != null)
             {
                 multiUserSessionModeField.Init(config.multiUserSessionMode);
                 multiUserSessionModeField.SetValueWithoutNotify(config.multiUserSessionMode);
             }
+#endif
 
             if (prettifyJsonToggle != null) prettifyJsonToggle.SetValueWithoutNotify(config.prettifyJson);
             if (enablePresenceToggle != null) enablePresenceToggle.SetValueWithoutNotify(config.enablePresence);
@@ -179,7 +181,9 @@ namespace LootLocker.Extension
             ApplyLockState(LootLockerConfigFields.LogInBuilds, logInBuildsToggle, logInBuildsLockBtn);
             ApplyLockState(LootLockerConfigFields.AllowTokenRefresh, allowTokenRefreshToggle, allowTokenRefreshLockBtn);
 
+#if UNITY_2022_1_OR_NEWER
             ApplyLockState(LootLockerConfigFields.MultiUserSessionMode, multiUserSessionModeField, multiUserSessionModeLockBtn);
+#endif
             ApplyLockState(LootLockerConfigFields.PrettifyJson, prettifyJsonToggle, prettifyJsonLockBtn);
             ApplyLockState(LootLockerConfigFields.EnablePresence, enablePresenceToggle, enablePresenceLockBtn);
             ApplyLockState(LootLockerConfigFields.EnablePresenceAutoConnect, enablePresenceAutoConnectToggle, enablePresenceAutoConnectLockBtn);
