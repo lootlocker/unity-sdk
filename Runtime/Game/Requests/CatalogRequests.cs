@@ -936,6 +936,7 @@ namespace LootLocker.Requests
             var concatenatedArray = new LootLockerCatalogEntry[entries.Length + catalogPrices.entries.Length];
             entries.CopyTo(concatenatedArray, 0);
             catalogPrices.entries.CopyTo(concatenatedArray, entries.Length);
+            entries = concatenatedArray;
             pagination.total = catalogPrices.pagination.total;
             pagination.next_cursor = catalogPrices.pagination.next_cursor;
 
@@ -1325,6 +1326,7 @@ namespace LootLocker.Requests
             var concatenatedArray = new LootLockerCatalogEntry[entries.Length + catalogPrices.entries.Length];
             entries.CopyTo(concatenatedArray, 0);
             catalogPrices.entries.CopyTo(concatenatedArray, entries.Length);
+            entries = concatenatedArray;
             pagination.total = catalogPrices.pagination.total;
             pagination.offset = catalogPrices.pagination.offset;
             pagination.per_page = catalogPrices.pagination.per_page;
