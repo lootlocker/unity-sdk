@@ -3738,7 +3738,7 @@ namespace LootLocker.Requests
                     return;
                 }
 
-                PublisherAccountExchangeSession(loginResponse.token, LootLockerConfig.current?.game_version, loginResponse, sessionResponse =>
+                PublisherAccountExchangeSession(loginResponse.token, loginResponse, sessionResponse =>
                 {
                     onComplete?.Invoke(LootLockerPublisherAccountLoginAndStartSessionResponse.MakePublisherAccountLoginAndStartSessionResponse(loginResponse, sessionResponse));
                 });
@@ -3766,17 +3766,16 @@ namespace LootLocker.Requests
         /// player so the session can be exchanged into another game or revoked later.
         /// </summary>
         /// <param name="publisherToken">The publisher session token from login</param>
-        /// <param name="gameVersion">Optional: The game version to record on the player session. Must be numeric dot-separated</param>
         /// <param name="onComplete">onComplete Action for handling the response</param>
-        public static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        public static void PublisherAccountExchangeSession(string publisherToken, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
         {
-            PublisherAccountExchangeSession(publisherToken, gameVersion, null, onComplete);
+            PublisherAccountExchangeSession(publisherToken, null, onComplete);
         }
 
         /// <summary>
         /// Exchange a publisher session for a game session, carrying the login metadata onto the player record.
         /// </summary>
-        private static void PublisherAccountExchangeSession(string publisherToken, string gameVersion, LootLockerPublisherAccountSessionResponse loginResponse, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
+        private static void PublisherAccountExchangeSession(string publisherToken, LootLockerPublisherAccountSessionResponse loginResponse, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
         {
             if (!CheckInitialized(true))
             {
@@ -3784,7 +3783,7 @@ namespace LootLocker.Requests
                 return;
             }
 
-            LootLockerAPIManager.PublisherAccountExchangeSession(publisherToken, gameVersion, response =>
+            LootLockerAPIManager.PublisherAccountExchangeSession(publisherToken, response =>
             {
                 if (response.success)
                 {
@@ -3803,18 +3802,6 @@ namespace LootLocker.Requests
 
                 onComplete?.Invoke(response);
             });
-        }
-
-        /// @ingroup PublisherAccount
-        /// <summary>
-        /// Exchange a publisher session for a game session in the configured game, recording the
-        /// configured game version on the player session.
-        /// </summary>
-        /// <param name="publisherToken">The publisher session token from login</param>
-        /// <param name="onComplete">onComplete Action for handling the response</param>
-        public static void PublisherAccountExchangeSession(string publisherToken, Action<LootLockerPublisherAccountExchangeSessionResponse> onComplete)
-        {
-            PublisherAccountExchangeSession(publisherToken, LootLockerConfig.current?.game_version, onComplete);
         }
 
         /// @ingroup PublisherAccount
