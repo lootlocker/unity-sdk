@@ -186,10 +186,13 @@ namespace LootLocker.Requests
         public string token { get; set; }
 
         /// <summary>
-        /// The game version recorded on the player session. Setting a game version is not
-        /// optional in the SDK, so this is the configured one.
+        /// The game version recorded on the player session. Optional: the server refuses a version it
+        /// cannot parse, so an unset version is omitted rather than sent empty.
         /// </summary>
-        public string game_version => LootLockerConfig.current?.game_version;
+        public string game_version { get; set; }
+
+        /// <summary>Whether to send <see cref="game_version"/>.</summary>
+        public bool ShouldSerializegame_version() => !string.IsNullOrEmpty(game_version);
     }
 
     /// <summary>
@@ -683,6 +686,7 @@ namespace LootLocker
                 {
                     game_id = gameId,
                     token = publisherToken,
+                    game_version = LootLockerConfig.current?.game_version,
                 };
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountExchangeSession;
