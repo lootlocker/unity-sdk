@@ -159,7 +159,9 @@ namespace LootLocker.Extension
 
             // Settings flow: menu entry and the fields that only exist here
             menuSettingsBtn = root.Q<Button>("MenuSettingsBtn");
+#if UNITY_2022_1_OR_NEWER
             multiUserSessionModeField = root.Q<EnumField>("MultiUserSessionModeField");
+#endif
             prettifyJsonToggle = root.Q<Toggle>("PrettifyJsonToggle");
             enablePresenceToggle = root.Q<Toggle>("EnablePresenceToggle");
             enablePresenceAutoConnectToggle = root.Q<Toggle>("EnablePresenceAutoConnectToggle");
@@ -255,8 +257,10 @@ namespace LootLocker.Extension
                 ToggleOverride(LootLockerConfigFields.AllowTokenRefresh, LootLockerConfig.current.allowTokenRefresh ? "true" : "false");
 
             // Settings flow: fields that only exist in the extension's own settings view
+#if UNITY_2022_1_OR_NEWER
             if (multiUserSessionModeField != null) multiUserSessionModeField.RegisterValueChangedCallback(evt =>
                 SaveGovernedField(LootLockerConfigFields.MultiUserSessionMode, LootLockerJson.SerializeObject(evt.newValue.ToString())));
+#endif
             if (prettifyJsonToggle != null) prettifyJsonToggle.RegisterValueChangedCallback(evt => SavePrettifyJson(evt.newValue));
             if (enablePresenceToggle != null) enablePresenceToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresence, evt.newValue));
             if (enablePresenceAutoConnectToggle != null) enablePresenceAutoConnectToggle.RegisterValueChangedCallback(evt => SavePresenceField(LootLockerConfigFields.EnablePresenceAutoConnect, evt.newValue));
