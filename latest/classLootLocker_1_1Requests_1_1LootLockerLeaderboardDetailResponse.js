@@ -1,6 +1,6 @@
 var classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse =
 [
-    [ "created_at", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a75997a1282f87b2a898c11fe89098db9", null ],
+    [ "created_at", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a44e90f8a8c2e4b1a414f078f44d2781e", null ],
     [ "direction_method", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a2c5740e56d33351ecedc697d90414310", null ],
     [ "has_metadata", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a98337b4cb0339e44a7e81e40518da1e5", null ],
     [ "key", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a783754d21a9128037e8319c90d889603", null ],
@@ -11,5 +11,5 @@ var classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse =
     [ "type", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a12642729229e1ca641fd5c9076f918bc", null ],
     [ "ulid", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a1df884736e3d1beceee61edc396c469a", null ],
     [ "upcoming_resets", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#ab9721ab3de1bb5c8406283625895a70d", null ],
-    [ "updated_at", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#ae864d3ef630a4072d60b723221f5c327", null ]
+    [ "updated_at", "classLootLocker_1_1Requests_1_1LootLockerLeaderboardDetailResponse.html#a396927d230552ea28f14b3def98fdc21", null ]
 ];

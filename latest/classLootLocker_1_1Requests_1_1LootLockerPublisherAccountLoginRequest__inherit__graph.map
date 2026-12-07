@@ -1,0 +1,5 @@
+<map id="LootLocker.Requests.LootLockerPublisherAccountLoginRequest" name="LootLocker.Requests.LootLockerPublisherAccountLoginRequest">
+<area shape="rect" id="Node000001" title="Signs in to a publisher account and issues a publisher session." alt="" coords="5,115,269,160"/>
+<area shape="rect" id="Node000002" href="$classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScopedRequest.html" title="The fields every publisher&#45;account sign&#45;in body carries to name its login." alt="" coords="26,5,248,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="139,81,139,116,135,113,135,85"/>
+</map>

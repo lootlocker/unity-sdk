@@ -62,7 +62,8 @@ var searchData=
   ['lookupplayernamesbysteamids_59',['LookupPlayerNamesBySteamIds',['../group__Player.html#gaa71eaee6aae82d1f8a82d98eb7943717',1,'LootLocker.Requests.LootLockerSDKManager.LookupPlayerNamesBySteamIds(ulong[] steamIds, Action&lt; PlayerNameLookupResponse &gt; onComplete, string forPlayerWithUlid=null)'],['../group__Player.html#gaed57f4ac64eab00a3b6c9748dd48e430',1,'LootLocker.Requests.LootLockerSDKManager.LookupPlayerNamesBySteamIds(string[] steamIds, Action&lt; PlayerNameLookupResponse &gt; onComplete, string forPlayerWithUlid=null)']]],
   ['lookupplayernamesbyxboxids_60',['LookupPlayerNamesByXboxIds',['../group__Player.html#ga26476c4608ad2af36be31fd4de378a71',1,'LootLocker::Requests::LootLockerSDKManager']]],
   ['lootlockereventhandler_3c_20t_20_3e_61',['LootLockerEventHandler&lt; T &gt;',['../namespaceLootLocker.html#a64e4af2aaee14c2ecc2285d30591ea49',1,'LootLocker']]],
-  ['lootlockerpresencecallback_62',['LootLockerPresenceCallback',['../namespaceLootLocker.html#a21e897e83c6ff935e2c77003a986d21b',1,'LootLocker']]],
-  ['lootlockerpurchasecatalogitems_63',['LootLockerPurchaseCatalogItems',['../group__Purchasing.html#gaab642b3b4009c757785e3fecb8b434de',1,'LootLocker::Requests::LootLockerSDKManager']]],
-  ['lootlockerpurchasesinglecatalogitem_64',['LootLockerPurchaseSingleCatalogItem',['../group__Purchasing.html#gad6ec254532f37a0d259177d2135d52fb',1,'LootLocker::Requests::LootLockerSDKManager']]]
+  ['lootlockerleaseremotesessionrequest_62',['LootLockerLeaseRemoteSessionRequest',['../classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionRequest.html#a8679edb0eff18f509882b656247467b9',1,'LootLocker::Requests::LootLockerLeaseRemoteSessionRequest']]],
+  ['lootlockerpresencecallback_63',['LootLockerPresenceCallback',['../namespaceLootLocker.html#a21e897e83c6ff935e2c77003a986d21b',1,'LootLocker']]],
+  ['lootlockerpurchasecatalogitems_64',['LootLockerPurchaseCatalogItems',['../group__Purchasing.html#gaab642b3b4009c757785e3fecb8b434de',1,'LootLocker::Requests::LootLockerSDKManager']]],
+  ['lootlockerpurchasesinglecatalogitem_65',['LootLockerPurchaseSingleCatalogItem',['../group__Purchasing.html#gad6ec254532f37a0d259177d2135d52fb',1,'LootLocker::Requests::LootLockerSDKManager']]]
 ];

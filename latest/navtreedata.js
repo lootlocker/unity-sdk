@@ -141,6 +141,11 @@ var NAVTREE =
       [ "ServerError", "namespaceLootLocker_1_1Requests.html#ac7bc3cd80fb2e042f6c0632450e73830a7d65c64901711bc2cd2a33ff2641fbe9", null ]
     ] ],
     [ "LootLockerFeedbackTypes", "namespaceLootLocker_1_1Requests.html#a8b184dee33a8b3de40f344b702ad86d8", null ],
+    [ "LootLockerPublisherAccountScopeKind", "namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42", [
+      [ "not_set", "namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0de8ddf24fd4424e2a0d29a21de4880e", null ],
+      [ "publisher", "namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a52aded165360352a0f5857571d96d68f", null ],
+      [ "franchise", "namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0ec7bd10ef5d2c99e7121241f8f12d1f", null ]
+    ] ],
     [ "LifecycleManagerState", "namespaceLootLocker.html#a63da08fa74f1f1e5dc9dead4be729e81", [
       [ "Uninitialized", "namespaceLootLocker.html#a63da08fa74f1f1e5dc9dead4be729e81af704f57ea420275ad51bf55b7dec2c96", null ],
       [ "Ready", "namespaceLootLocker.html#a63da08fa74f1f1e5dc9dead4be729e81ae7d31fc0602fb2ede144d18cdffd816b", null ],
@@ -167,12 +172,13 @@ var NAVTREEINDEX =
 "classLootLocker_1_1Requests_1_1LootLockerBroadcastGame.html",
 "classLootLocker_1_1Requests_1_1LootLockerCurrency.html#acbbd534edb91994edf4cd11eb426bfb1",
 "classLootLocker_1_1Requests_1_1LootLockerGetWalletResponse.html",
-"classLootLocker_1_1Requests_1_1LootLockerLeaderboardRewardGroup.html#a7033491016b1d45511501856e6335809",
-"classLootLocker_1_1Requests_1_1LootLockerNotificationContent.html#a472d38e913de70769070b030d345350f",
-"classLootLocker_1_1Requests_1_1LootLockerProgressionResponse.html#a12dbd1eb86abeb1141935413de78edfe",
-"classLootLocker_1_1Requests_1_1PlayerWith1stPartyPlatformIDs.html#a7ca2328529c24b135c379c8ec5af6e22",
-"group__Hero.html#ga6dca52cb768bc62cdf318ef6b58c8395",
-"group__UserGeneratedContent.html#ga8a0646d74f27a08da671b6741b0a5702"
+"classLootLocker_1_1Requests_1_1LootLockerLeaderboardRewardAssetDetails.html#aa65b8377bd883a5dadec00579be207b8",
+"classLootLocker_1_1Requests_1_1LootLockerListPlayerInventoryItemsResponse.html#ad4d8dec19fe8418c5e39dbb86247d9d1",
+"classLootLocker_1_1Requests_1_1LootLockerPlayerFile.html",
+"classLootLocker_1_1Requests_1_1LootLockerRental.html#adb28a2145999c5b6a34294449cf6f669",
+"group__AssetInstance.html#gae846b355b68a444199ce213b756eacef",
+"group__Notifications.html",
+"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1RewardsGrant.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

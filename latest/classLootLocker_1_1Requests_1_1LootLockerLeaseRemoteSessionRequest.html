@@ -7,6 +7,8 @@
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>LootLocker Unity SDK: LootLocker.Requests.LootLockerLeaseRemoteSessionRequest Class Reference</title>
+<link rel="canonical" href="https://ref.lootlocker.com/unity/latest/classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionRequest.html"/>
+<meta name="description" content="Request to initiate a remote session lease process."/>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript">var page_layout=1;</script>
 <script type="text/javascript" src="jquery.js"></script>
@@ -59,7 +61,7 @@
       </a>
       <span id="ll-topnav-divider" aria-hidden="true"></span>
       <a href="index.html" id="ll-topnav-product">Unity SDK</a>
-      <span id="ll-topnav-version">v8.4.0</span>
+      <span id="ll-topnav-version">v8.5.0</span>
       <a href="https://github.com/lootlocker/unity-sdk" target="_blank"
          rel="noopener noreferrer" id="ll-topnav-github" aria-label="GitHub repository">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -137,7 +139,7 @@ function llToggleDark() {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="lootlocker-logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.4.0</span>
+   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.0</span>
    </div>
    <div id="projectbrief">Game backend SDK for Unity</div>
   </td>
@@ -209,13 +211,24 @@ $(function() {
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">LootLocker.Requests.LootLockerLeaseRemoteSessionRequest Class Reference</div></div>
+  <div class="headertitle"><h1 class="title">LootLocker.Requests.LootLockerLeaseRemoteSessionRequest Class Reference</h1></div>
 </div><!--header-->
 <div class="contents">
 
 <p>Request to initiate a remote session lease process.  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:aefc347b43fdaebac68522841170b72fd" id="r_aefc347b43fdaebac68522841170b72fd"><td class="memItemLeft" align="right" valign="top"><a id="aefc347b43fdaebac68522841170b72fd" name="aefc347b43fdaebac68522841170b72fd"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>ShouldSerializelogin_kind</b> ()</td></tr>
+<tr class="memdesc:aefc347b43fdaebac68522841170b72fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to send <a class="el" href="#a97dd3b0e2a9db567db1a71bc12c1c967" title="The login the player is meant to use.">login_kind</a>. <br /></td></tr>
+<tr class="memitem:a62dcc1846bd0bbcb4b4e40948f043cbd" id="r_a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="memItemLeft" align="right" valign="top"><a id="a62dcc1846bd0bbcb4b4e40948f043cbd" name="a62dcc1846bd0bbcb4b4e40948f043cbd"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>ShouldSerializelogin_scope_id</b> ()</td></tr>
+<tr class="memdesc:a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to send <a class="el" href="#a14573009e6c49c064ffcecc41134114f" title="The franchise the login belongs to.">login_scope_id</a>. <br /></td></tr>
+<tr class="memitem:a8679edb0eff18f509882b656247467b9" id="r_a8679edb0eff18f509882b656247467b9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8679edb0eff18f509882b656247467b9">LootLockerLeaseRemoteSessionRequest</a> (string titleId, string environmentId, string[] <a class="el" href="#ad26ddfaef0d318d2a9cd8adc42f84ffc">providers</a>, <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a> loginKind, long loginScopeId)</td></tr>
+<tr class="memdesc:a8679edb0eff18f509882b656247467b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">A lease that names the login the player is meant to use.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
 <tr class="memitem:aa3bd55c17f50185912046161ddbb651d" id="r_aa3bd55c17f50185912046161ddbb651d"><td class="memItemLeft" align="right" valign="top"><a id="aa3bd55c17f50185912046161ddbb651d" name="aa3bd55c17f50185912046161ddbb651d"></a>
@@ -230,10 +243,122 @@ string&#160;</td><td class="memItemRight" valign="bottom"><b>game_version</b><co
 <tr class="memitem:ad26ddfaef0d318d2a9cd8adc42f84ffc" id="r_ad26ddfaef0d318d2a9cd8adc42f84ffc"><td class="memItemLeft" align="right" valign="top"><a id="ad26ddfaef0d318d2a9cd8adc42f84ffc" name="ad26ddfaef0d318d2a9cd8adc42f84ffc"></a>
 string[]&#160;</td><td class="memItemRight" valign="bottom"><b>providers</b><code> [get, set]</code></td></tr>
 <tr class="memdesc:ad26ddfaef0d318d2a9cd8adc42f84ffc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional list of identity providers to restrict the remote session to (e.g., "steam", "apple"). <br /></td></tr>
+<tr class="memitem:a97dd3b0e2a9db567db1a71bc12c1c967" id="r_a97dd3b0e2a9db567db1a71bc12c1c967"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a97dd3b0e2a9db567db1a71bc12c1c967">login_kind</a> = <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0de8ddf24fd4424e2a0d29a21de4880e">LootLockerPublisherAccountScopeKind.not_set</a><code> [get, set]</code></td></tr>
+<tr class="memdesc:a97dd3b0e2a9db567db1a71bc12c1c967"><td class="mdescLeft">&#160;</td><td class="mdescRight">The login the player is meant to use.  <br /></td></tr>
+<tr class="memitem:a14573009e6c49c064ffcecc41134114f" id="r_a14573009e6c49c064ffcecc41134114f"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a14573009e6c49c064ffcecc41134114f">login_scope_id</a><code> [get, set]</code></td></tr>
+<tr class="memdesc:a14573009e6c49c064ffcecc41134114f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The franchise the login belongs to.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Request to initiate a remote session lease process. </p>
-</div></div><!-- contents -->
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a8679edb0eff18f509882b656247467b9" name="a8679edb0eff18f509882b656247467b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8679edb0eff18f509882b656247467b9">&#9670;&#160;</a></span>LootLockerLeaseRemoteSessionRequest()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">LootLocker.Requests.LootLockerLeaseRemoteSessionRequest.LootLockerLeaseRemoteSessionRequest </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>titleId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>environmentId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string[]</td>          <td class="paramname"><span class="paramname"><em>providers</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a></td>          <td class="paramname"><span class="paramname"><em>loginKind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>loginScopeId</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A lease that names the login the player is meant to use. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">titleId</td><td>The Title ID of the game</td></tr>
+    <tr><td class="paramname">environmentId</td><td>The Environment ID of the game and environment</td></tr>
+    <tr><td class="paramname">providers</td><td>Optional: identity providers to preselect on the page</td></tr>
+    <tr><td class="paramname">loginKind</td><td>The login the player is meant to use</td></tr>
+    <tr><td class="paramname">loginScopeId</td><td>The franchise scope id. Required with Franchise, omitted with Publisher</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a name="doc-property-members" id="doc-property-members"></a><h2 id="header-doc-property-members" class="groupheader">Property Documentation</h2>
+<a id="a97dd3b0e2a9db567db1a71bc12c1c967" name="a97dd3b0e2a9db567db1a71bc12c1c967"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97dd3b0e2a9db567db1a71bc12c1c967">&#9670;&#160;</a></span>login_kind</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a> LootLocker.Requests.LootLockerLeaseRemoteSessionRequest.login_kind = <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0de8ddf24fd4424e2a0d29a21de4880e">LootLockerPublisherAccountScopeKind.not_set</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span><span class="mlabel set">set</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The login the player is meant to use. </p>
+<p>It decides which login may complete the lease and which page the redirect URL points at. <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0de8ddf24fd4424e2a0d29a21de4880e" title="Name no login. Any login may complete a lease that names none.">LootLockerPublisherAccountScopeKind.not_set</a> leaves the lease naming no login: any login may complete it and the redirect stays on /connect. </p>
+
+</div>
+</div>
+<a id="a14573009e6c49c064ffcecc41134114f" name="a14573009e6c49c064ffcecc41134114f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a14573009e6c49c064ffcecc41134114f">&#9670;&#160;</a></span>login_scope_id</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">long LootLocker.Requests.LootLockerLeaseRemoteSessionRequest.login_scope_id</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel get">get</span><span class="mlabel set">set</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The franchise the login belongs to. </p>
+<p>Required with <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a0ec7bd10ef5d2c99e7121241f8f12d1f" title="One franchise login of the publisher. Requires a scope id.">LootLockerPublisherAccountScopeKind.franchise</a> and refused with <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42a52aded165360352a0f5857571d96d68f" title="The publisher&#39;s own login. Takes no scope id.">LootLockerPublisherAccountScopeKind.publisher</a>. Omitted when zero. </p>
+
+</div>
+</div>
+</div><!-- contents -->
 </div><!-- doc-content -->
 <div id="page-nav" class="page-nav-panel">
 <div id="page-nav-resize-handle"></div>

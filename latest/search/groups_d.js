@@ -7,5 +7,6 @@ var searchData=
   ['player_20storage_4',['Player Storage',['../group__PlayerStorage.html',1,'']]],
   ['presence_5',['Presence',['../group__Presence.html',1,'']]],
   ['progressions_6',['Progressions',['../group__AssetInstanceProgressions.html',1,'Asset Instance Progressions'],['../group__CharacterProgressions.html',1,'Character Progressions'],['../group__PlayerProgressions.html',1,'Player Progressions'],['../group__Progressions.html',1,'Progressions']]],
-  ['purchasing_7',['Purchasing',['../group__Purchasing.html',1,'']]]
+  ['publisher_20accounts_7',['Publisher Accounts',['../group__PublisherAccount.html',1,'']]],
+  ['purchasing_8',['Purchasing',['../group__Purchasing.html',1,'']]]
 ];

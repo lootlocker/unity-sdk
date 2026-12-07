@@ -5,6 +5,7 @@ var topics =
     [ "Multi-User Management", "group__MultiUserManagement.html", "group__MultiUserManagement" ],
     [ "Authentication", "group__Authentication.html", "group__Authentication" ],
     [ "White Label Login", "group__WhiteLabel.html", "group__WhiteLabel" ],
+    [ "Publisher Accounts", "group__PublisherAccount.html", "group__PublisherAccount" ],
     [ "Remote Sessions", "group__RemoteSessions.html", "group__RemoteSessions" ],
     [ "Connected Accounts", "group__ConnectedAccounts.html", "group__ConnectedAccounts" ],
     [ "Identity", "group__Identity.html", "group__Identity" ],
