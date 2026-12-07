@@ -1,0 +1,1197 @@
+<!-- HTML header for doxygen 1.15.0-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="generator" content="Doxygen 1.15.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>LootLocker Unity SDK: Publisher Accounts</title>
+<link rel="canonical" href="https://ref.lootlocker.com/unity/latest/group__PublisherAccount.html"/>
+<meta name="description" content="One account per player per publisher, exchanged per game for a player session."/>
+<link href="tabs.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript">var page_layout=1;</script>
+<script type="text/javascript" src="jquery.js"></script>
+<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
+<link href="navtree.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="navtreedata.js"></script>
+<script type="text/javascript" src="navtree.js"></script>
+<script type="text/javascript" src="cookie.js"></script>
+<link href="search/search.css" rel="stylesheet" type="text/css"/>
+<script type="text/javascript" src="search/searchdata.js"></script>
+<script type="text/javascript" src="search/search.js"></script>
+<script type="text/javascript">
+  $(function() { init_search(); });
+</script>
+<link href="doxygen.css" rel="stylesheet" type="text/css" />
+<link href="doxygen-awesome.css" rel="stylesheet" type="text/css"/>
+<link href="doxygen-awesome-sidebar-only.css" rel="stylesheet" type="text/css"/>
+<link href="custom-layout-fixes.css" rel="stylesheet" type="text/css"/>
+<link href="lootlocker-theme.css" rel="stylesheet" type="text/css"/>
+<!-- Apply saved color scheme before first paint to prevent flash -->
+<script type="text/javascript">
+(function () {
+  try {
+    var saved = localStorage.getItem('ll-colorscheme');
+    var html = document.documentElement;
+    if (saved === 'dark') {
+      html.classList.remove('light-mode');
+      html.classList.add('dark-mode');
+    } else if (saved === 'light') {
+      html.classList.remove('dark-mode');
+      html.classList.add('light-mode');
+    }
+    // No saved pref: OS preference handled by CSS media query
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+<!-- ================================================================
+     LootLocker top navigation bar
+     ================================================================ -->
+<nav id="ll-topnav" role="navigation" aria-label="LootLocker navigation">
+  <div id="ll-topnav-inner">
+    <!-- Left: logo + product name + section tabs -->
+    <div id="ll-topnav-left">
+      <a href="index.html" id="ll-topnav-logo-link"
+         aria-label="LootLocker Unity SDK — home">
+        <img src="lootlocker-logo.png" alt="LootLocker" id="ll-topnav-logo-img"/>
+      </a>
+      <span id="ll-topnav-divider" aria-hidden="true"></span>
+      <a href="index.html" id="ll-topnav-product">Unity SDK</a>
+      <span id="ll-topnav-version">v8.5.0</span>
+      <a href="https://github.com/lootlocker/unity-sdk" target="_blank"
+         rel="noopener noreferrer" id="ll-topnav-github" aria-label="GitHub repository">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="currentColor" aria-hidden="true">
+          <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+        </svg>
+      </a>
+      <div id="ll-topnav-links">
+        <a href="https://ref.lootlocker.com/game" target="_blank"
+           rel="noopener noreferrer" class="ll-topnav-tab">Game API &#8599;</a>
+        <a href="https://console.lootlocker.com" target="_blank"
+           rel="noopener noreferrer" class="ll-topnav-tab">Console &#8599;</a>
+        <a href="https://docs.lootlocker.com/" target="_blank"
+           rel="noopener noreferrer" class="ll-topnav-tab">Docs &#8599;</a>
+      </div>
+    </div>
+    <!-- Right: sign-up CTA + dark mode toggle -->
+    <div id="ll-topnav-right">
+      <a href="https://lootlocker.com/sign-up" target="_blank"
+         rel="noopener noreferrer" class="ll-topnav-signup">Sign Up</a>
+      <button id="ll-dark-toggle" type="button"
+              aria-label="Toggle dark mode" title="Toggle dark/light mode"
+              onclick="llToggleDark()">
+        <!-- Sun icon — shown in dark mode -->
+        <svg id="ll-icon-sun" xmlns="http://www.w3.org/2000/svg"
+             width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+        <!-- Moon icon — shown in light mode -->
+        <svg id="ll-icon-moon" xmlns="http://www.w3.org/2000/svg"
+             width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<script type="text/javascript">
+function llToggleDark() {
+  var html = document.documentElement;
+  var isDark = html.classList.contains('dark-mode') ||
+               (!html.classList.contains('light-mode') &&
+                window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  if (isDark) {
+    html.classList.remove('dark-mode');
+    html.classList.add('light-mode');
+    try { localStorage.setItem('ll-colorscheme', 'light'); } catch (e) {}
+  } else {
+    html.classList.remove('light-mode');
+    html.classList.add('dark-mode');
+    try { localStorage.setItem('ll-colorscheme', 'dark'); } catch (e) {}
+  }
+}
+</script>
+<script type="text/javascript" src="version-picker.js" defer="defer"></script>
+<div id="side-nav" class="ui-resizable side-nav-resizable"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="top"><!-- do not remove this div, it is closed by doxygen! -->
+<div id="titlearea">
+<table cellspacing="0" cellpadding="0">
+ <tbody>
+ <tr id="projectrow">
+  <td id="projectlogo"><img alt="Logo" src="lootlocker-logo.png"/></td>
+  <td id="projectalign">
+   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.0</span>
+   </div>
+   <div id="projectbrief">Game backend SDK for Unity</div>
+  </td>
+ </tr>
+   <tr><td colspan="2">        <div id="MSearchBox" class="MSearchBoxInactive">
+        <span class="left">
+          <span id="MSearchSelect" class="search-icon" onmouseover="return searchBox.OnSearchSelectShow()" onmouseout="return searchBox.OnSearchSelectHide()"><span class="search-icon-dropdown"></span></span>
+          <input type="text" id="MSearchField" value="" placeholder="Search" accesskey="S"
+               onfocus="searchBox.OnSearchFieldFocus(true)" 
+               onblur="searchBox.OnSearchFieldFocus(false)" 
+               onkeyup="searchBox.OnSearchFieldChange(event)"/>
+          </span><span class="right">
+            <a id="MSearchClose" href="javascript:searchBox.CloseResultsWindow()"><div id="MSearchCloseImg" class="close-icon"></div></a>
+          </span>
+        </div>
+</td></tr>
+ </tbody>
+</table>
+</div>
+<!-- end header part -->
+<!-- Generated by Doxygen 1.15.0 -->
+<script type="text/javascript">
+var searchBox = new SearchBox("searchBox", "search/",'.html');
+</script>
+<script type="text/javascript">
+$(function() { codefold.init(); });
+</script>
+</div><!-- top -->
+  <div id="nav-tree">
+    <div id="nav-tree-contents">
+      <div id="nav-sync" class="sync"></div>
+    </div>
+  </div>
+  <div id="splitbar" style="-moz-user-select:none;" 
+       class="ui-resizable-handle">
+  </div>
+</div>
+<script type="text/javascript">
+$(function(){initNavTree('group__PublisherAccount.html','',''); });
+</script>
+<script type="text/javascript" src="menudata.js"></script>
+<script type="text/javascript" src="menu.js"></script>
+<script type="text/javascript">
+$(function() {
+  initMenu('',false,false,'search.php','Search',true);
+});
+</script>
+<div id="main-nav"></div>
+<div id="container"><div id="doc-content">
+<!-- window showing the filter options -->
+<div id="MSearchSelectWindow"
+     onmouseover="return searchBox.OnSearchSelectShow()"
+     onmouseout="return searchBox.OnSearchSelectHide()"
+     onkeydown="return searchBox.OnSearchSelectKey(event)">
+</div>
+
+<!-- iframe showing the search results (closed by default) -->
+<div id="MSearchResultsWindow">
+<div id="MSearchResults">
+<div class="SRPage">
+<div id="SRIndex">
+<div id="SRResults"></div>
+<div class="SRStatus" id="Loading">Loading...</div>
+<div class="SRStatus" id="Searching">Searching...</div>
+<div class="SRStatus" id="NoMatches">No Matches</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="header">
+  <div class="headertitle"><h1 class="title">Publisher Accounts </h1></div>
+</div><!--header-->
+<div class="contents">
+<a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
+<p>One account per player per publisher, exchanged per game for a player session. </p>
+<p>A publisher account spans every game of a publisher. The player signs up or signs in once, receives a publisher session, and exchanges it for a normal game session in whichever of the publisher's games they are playing. The publisher session is kept on the player record, so it can be exchanged into another game or revoked later.</p>
+<p>A publisher can also run named franchise logins beneath its own, each covering a subset of its games. Pass a LootLockerPublisherAccountScope to the sign-in methods to use one. A lease that names no login is the behaviour every game had before publisher accounts existed: any login may complete it and the redirect stays on /connect.</p>
+<p>See also <a class="el" href="group__WhiteLabel.html">White Label Login</a> and <a class="el" href="group__RemoteSessions.html">Remote Sessions</a>. </p>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
+<a id="ga8b789b53414ff1055295ad89f7d1d721" name="ga8b789b53414ff1055295ad89f7d1d721"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8b789b53414ff1055295ad89f7d1d721">&#9670;&#160;</a></span>PublisherAccountCompleteLease() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountCompleteLease </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>leaseCode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountCompleteLeaseResponse.html">LootLockerPublisherAccountCompleteLeaseResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Complete a remote-login lease with a signed-in publisher session. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">leaseCode</td><td>The lease code the redirect URL carried</td></tr>
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga1c39181c34f237e4ea323dbbf7471a69" name="ga1c39181c34f237e4ea323dbbf7471a69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga1c39181c34f237e4ea323dbbf7471a69">&#9670;&#160;</a></span>PublisherAccountCompleteLease() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountCompleteLease </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>leaseCode</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>nonce</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountCompleteLeaseResponse.html">LootLockerPublisherAccountCompleteLeaseResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Complete a remote-login lease with a signed-in publisher session, so the session reaches the game that is waiting for it. </p>
+<p>The body names the lease and the session, never the game: the game is the lease's, resolved server-side. The answer carries no token, because the game's poll collects it.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">leaseCode</td><td>The lease code the redirect URL carried</td></tr>
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">nonce</td><td>Optional: The lease's nonce, as a cross-check</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gad7a6dc262b8e4471a2cff8ff1171c9f2" name="gad7a6dc262b8e4471a2cff8ff1171c9f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad7a6dc262b8e4471a2cff8ff1171c9f2">&#9670;&#160;</a></span>PublisherAccountConfirmMagicLink()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmMagicLink </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>token</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Spend the token from a magic link and receive a publisher session. </p>
+<p>The token can sign a session in once.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">token</td><td>The single-use token from the emailed link</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga979a7270ee1cf5607e28d65ef131d28c" name="ga979a7270ee1cf5607e28d65ef131d28c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga979a7270ee1cf5607e28d65ef131d28c">&#9670;&#160;</a></span>PublisherAccountConfirmPasswordReset()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmPasswordReset </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>token</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Spend the token from a password reset link and replace the password. </p>
+<p>Every session of the account's identity is revoked.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">token</td><td>The single-use token from the emailed link</td></tr>
+    <tr><td class="paramname">password</td><td>The new password. 8 to 72 bytes</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaa51ba258533d6514cf8d0d3bac557bc5" name="gaa51ba258533d6514cf8d0d3bac557bc5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa51ba258533d6514cf8d0d3bac557bc5">&#9670;&#160;</a></span>PublisherAccountConfirmVerification()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmVerification </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>token</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Spend the token from a verification link. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">token</td><td>The single-use token from the emailed link</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga185212d435dd244dfc4f0e08159e100b" name="ga185212d435dd244dfc4f0e08159e100b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga185212d435dd244dfc4f0e08159e100b">&#9670;&#160;</a></span>PublisherAccountDeleteAccount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountDeleteAccount </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Delete the account that owns the publisher session. </p>
+<p>The token is the credential and the authority: no account id travels, so this can only ever delete the account the caller is signed in to.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga690aaf2c5f1361579d62449766df22f3" name="ga690aaf2c5f1361579d62449766df22f3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga690aaf2c5f1361579d62449766df22f3">&#9670;&#160;</a></span>PublisherAccountExchangeSession()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountExchangeSession </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountExchangeSessionResponse.html">LootLockerPublisherAccountExchangeSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Exchange a publisher session for a game session in the configured game. </p>
+<p>On success the player is signed in to the SDK: the game session token, the player ULID and the legacy player id are stored, and the publisher session token is kept on the player so the session can be exchanged into another game or revoked later.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga4fed6cd799bc491f0f439c9626b4406c" name="ga4fed6cd799bc491f0f439c9626b4406c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga4fed6cd799bc491f0f439c9626b4406c">&#9670;&#160;</a></span>PublisherAccountListSessions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountListSessions </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountListSessionsResponse.html">LootLockerPublisherAccountListSessionsResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>List the caller's live publisher sessions, each with the game sessions it minted. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga0705c5cf7b43b11e82ce7d4b2ca13a94" name="ga0705c5cf7b43b11e82ce7d4b2ca13a94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0705c5cf7b43b11e82ce7d4b2ca13a94">&#9670;&#160;</a></span>PublisherAccountLogin() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountLogin </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Log in to a publisher account through the publisher login and receive a publisher session. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga05857bb4c6846b2183c5966bc9d22e6a" name="ga05857bb4c6846b2183c5966bc9d22e6a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga05857bb4c6846b2183c5966bc9d22e6a">&#9670;&#160;</a></span>PublisherAccountLogin() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountLogin </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Log in to a publisher account and receive a publisher session. </p>
+<p>The publisher session is not a game session. Use <a class="el" href="#ga690aaf2c5f1361579d62449766df22f3" title="Exchange a publisher session for a game session in the configured game.">PublisherAccountExchangeSession</a> to turn it into one, or <a class="el" href="#ga2e5480b7d324ef056c1d3cf7424cb19f" title="Log in to a publisher account and start a game session in the configured game.">PublisherAccountLoginAndStartSession</a> to do both at once. An account whose email is not verified is refused with a 401 and the error code <code>user_not_verified</code>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login to sign in through. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga6bb8e614a6d1710ce7617b55d715a5d7" name="ga6bb8e614a6d1710ce7617b55d715a5d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga6bb8e614a6d1710ce7617b55d715a5d7">&#9670;&#160;</a></span>PublisherAccountLoginAndStartSession() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountLoginAndStartSession </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountLoginAndStartSessionResponse.html">LootLockerPublisherAccountLoginAndStartSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Log in to a publisher account through the publisher login and start a game session in the configured game. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga2e5480b7d324ef056c1d3cf7424cb19f" name="ga2e5480b7d324ef056c1d3cf7424cb19f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2e5480b7d324ef056c1d3cf7424cb19f">&#9670;&#160;</a></span>PublisherAccountLoginAndStartSession() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountLoginAndStartSession </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountLoginAndStartSessionResponse.html">LootLockerPublisherAccountLoginAndStartSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Log in to a publisher account and start a game session in the configured game. </p>
+<p>The response is nested. The top properties give the complete success condition and eventual error data. Nested inside the response you can find the specific responses of the two composite calls using LoginResponse and SessionResponse respectively.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login to sign in through. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga77b2c74696a14413b95f3fb03044ba24" name="ga77b2c74696a14413b95f3fb03044ba24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga77b2c74696a14413b95f3fb03044ba24">&#9670;&#160;</a></span>PublisherAccountRequestMagicLink() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestMagicLink </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a sign-in link through the publisher login, creating the account when the mailbox has none. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga838601d22a778206561e70b13efe400a" name="ga838601d22a778206561e70b13efe400a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga838601d22a778206561e70b13efe400a">&#9670;&#160;</a></span>PublisherAccountRequestMagicLink() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestMagicLink </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a sign-in link, creating the account when the mailbox has none. </p>
+<p>The answer is the same for a delivered link, a reserved address and an address that cannot be used, so this cannot be used to find out whether an account exists.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login to sign in through. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5c9c2296184bc6f8adb3f522a365e58e" name="ga5c9c2296184bc6f8adb3f522a365e58e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5c9c2296184bc6f8adb3f522a365e58e">&#9670;&#160;</a></span>PublisherAccountRequestPasswordReset() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestPasswordReset </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a password reset link to a publisher account through the publisher login. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga70dad968fc4e8c1585cfbd2390bdd1c3" name="ga70dad968fc4e8c1585cfbd2390bdd1c3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga70dad968fc4e8c1585cfbd2390bdd1c3">&#9670;&#160;</a></span>PublisherAccountRequestPasswordReset() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestPasswordReset </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a password reset link to a publisher account. </p>
+<p>The answer is the same whether or not the address is registered.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login the account belongs to. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gaa8d7bbecf83cd56e0fdee6e666e02515" name="gaa8d7bbecf83cd56e0fdee6e666e02515"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa8d7bbecf83cd56e0fdee6e666e02515">&#9670;&#160;</a></span>PublisherAccountRequestVerification() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestVerification </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a verification link to a publisher account through the publisher login. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga478a7b275a45a6922cba1ab7c24b0ba5" name="ga478a7b275a45a6922cba1ab7c24b0ba5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga478a7b275a45a6922cba1ab7c24b0ba5">&#9670;&#160;</a></span>PublisherAccountRequestVerification() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestVerification </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Mail a verification link to a publisher account. </p>
+<p>The answer is the same for a known address, an unknown address and an already verified account, so this cannot be used to find out whether an account exists.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login the account belongs to. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gae02bb0a07184adc901bd94c82de1b55b" name="gae02bb0a07184adc901bd94c82de1b55b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae02bb0a07184adc901bd94c82de1b55b">&#9670;&#160;</a></span>PublisherAccountRevokeSession()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountRevokeSession </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>publisherToken</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Revoke a publisher session and every game session it minted. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">publisherToken</td><td>The publisher session token from login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga5b2286e719289d8921e69fe35c364a8d" name="ga5b2286e719289d8921e69fe35c364a8d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5b2286e719289d8921e69fe35c364a8d">&#9670;&#160;</a></span>PublisherAccountSignUp() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountSignUp </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSignUpResponse.html">LootLockerPublisherAccountSignUpResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Register a publisher account for the publisher that owns the configured game, through the publisher login. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password. 8 to 72 bytes</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga80ce02167995125faf03c937bba16970" name="ga80ce02167995125faf03c937bba16970"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga80ce02167995125faf03c937bba16970">&#9670;&#160;</a></span>PublisherAccountSignUp() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void LootLocker.Requests.LootLockerSDKManager.PublisherAccountSignUp </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>email</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>password</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a></td>          <td class="paramname"><span class="paramname"><em>scope</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSignUpResponse.html">LootLockerPublisherAccountSignUpResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Register a publisher account for the publisher that owns the configured game. </p>
+<p>The answer is the same whether or not the address was already registered, so this cannot be used to find out whether an account exists. Only a new account receives a verification email, and an unverified account cannot log in.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">email</td><td>The account email address</td></tr>
+    <tr><td class="paramname">password</td><td>The account password. 8 to 72 bytes</td></tr>
+    <tr><td class="paramname">scope</td><td>Optional: The login to sign up through. Omit for the publisher login</td></tr>
+    <tr><td class="paramname">onComplete</td><td>onComplete Action for handling the response</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:ga80ce02167995125faf03c937bba16970" id="r_ga80ce02167995125faf03c937bba16970"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga80ce02167995125faf03c937bba16970">LootLocker.Requests.LootLockerSDKManager.PublisherAccountSignUp</a> (string email, string password, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSignUpResponse.html">LootLockerPublisherAccountSignUpResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga80ce02167995125faf03c937bba16970"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a publisher account for the publisher that owns the configured game.  <br /></td></tr>
+<tr class="memitem:ga5b2286e719289d8921e69fe35c364a8d" id="r_ga5b2286e719289d8921e69fe35c364a8d"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5b2286e719289d8921e69fe35c364a8d">LootLocker.Requests.LootLockerSDKManager.PublisherAccountSignUp</a> (string email, string password, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSignUpResponse.html">LootLockerPublisherAccountSignUpResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga5b2286e719289d8921e69fe35c364a8d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a publisher account for the publisher that owns the configured game, through the publisher login.  <br /></td></tr>
+<tr class="memitem:ga05857bb4c6846b2183c5966bc9d22e6a" id="r_ga05857bb4c6846b2183c5966bc9d22e6a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga05857bb4c6846b2183c5966bc9d22e6a">LootLocker.Requests.LootLockerSDKManager.PublisherAccountLogin</a> (string email, string password, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga05857bb4c6846b2183c5966bc9d22e6a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log in to a publisher account and receive a publisher session.  <br /></td></tr>
+<tr class="memitem:ga0705c5cf7b43b11e82ce7d4b2ca13a94" id="r_ga0705c5cf7b43b11e82ce7d4b2ca13a94"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0705c5cf7b43b11e82ce7d4b2ca13a94">LootLocker.Requests.LootLockerSDKManager.PublisherAccountLogin</a> (string email, string password, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga0705c5cf7b43b11e82ce7d4b2ca13a94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log in to a publisher account through the publisher login and receive a publisher session.  <br /></td></tr>
+<tr class="memitem:ga2e5480b7d324ef056c1d3cf7424cb19f" id="r_ga2e5480b7d324ef056c1d3cf7424cb19f"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2e5480b7d324ef056c1d3cf7424cb19f">LootLocker.Requests.LootLockerSDKManager.PublisherAccountLoginAndStartSession</a> (string email, string password, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountLoginAndStartSessionResponse.html">LootLockerPublisherAccountLoginAndStartSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga2e5480b7d324ef056c1d3cf7424cb19f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log in to a publisher account and start a game session in the configured game.  <br /></td></tr>
+<tr class="memitem:ga6bb8e614a6d1710ce7617b55d715a5d7" id="r_ga6bb8e614a6d1710ce7617b55d715a5d7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6bb8e614a6d1710ce7617b55d715a5d7">LootLocker.Requests.LootLockerSDKManager.PublisherAccountLoginAndStartSession</a> (string email, string password, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountLoginAndStartSessionResponse.html">LootLockerPublisherAccountLoginAndStartSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga6bb8e614a6d1710ce7617b55d715a5d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Log in to a publisher account through the publisher login and start a game session in the configured game.  <br /></td></tr>
+<tr class="memitem:ga690aaf2c5f1361579d62449766df22f3" id="r_ga690aaf2c5f1361579d62449766df22f3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga690aaf2c5f1361579d62449766df22f3">LootLocker.Requests.LootLockerSDKManager.PublisherAccountExchangeSession</a> (string publisherToken, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountExchangeSessionResponse.html">LootLockerPublisherAccountExchangeSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga690aaf2c5f1361579d62449766df22f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Exchange a publisher session for a game session in the configured game.  <br /></td></tr>
+<tr class="memitem:ga478a7b275a45a6922cba1ab7c24b0ba5" id="r_ga478a7b275a45a6922cba1ab7c24b0ba5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga478a7b275a45a6922cba1ab7c24b0ba5">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestVerification</a> (string email, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga478a7b275a45a6922cba1ab7c24b0ba5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a verification link to a publisher account.  <br /></td></tr>
+<tr class="memitem:gaa8d7bbecf83cd56e0fdee6e666e02515" id="r_gaa8d7bbecf83cd56e0fdee6e666e02515"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa8d7bbecf83cd56e0fdee6e666e02515">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestVerification</a> (string email, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:gaa8d7bbecf83cd56e0fdee6e666e02515"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a verification link to a publisher account through the publisher login.  <br /></td></tr>
+<tr class="memitem:gaa51ba258533d6514cf8d0d3bac557bc5" id="r_gaa51ba258533d6514cf8d0d3bac557bc5"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa51ba258533d6514cf8d0d3bac557bc5">LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmVerification</a> (string token, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:gaa51ba258533d6514cf8d0d3bac557bc5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spend the token from a verification link.  <br /></td></tr>
+<tr class="memitem:ga70dad968fc4e8c1585cfbd2390bdd1c3" id="r_ga70dad968fc4e8c1585cfbd2390bdd1c3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga70dad968fc4e8c1585cfbd2390bdd1c3">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestPasswordReset</a> (string email, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga70dad968fc4e8c1585cfbd2390bdd1c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a password reset link to a publisher account.  <br /></td></tr>
+<tr class="memitem:ga5c9c2296184bc6f8adb3f522a365e58e" id="r_ga5c9c2296184bc6f8adb3f522a365e58e"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5c9c2296184bc6f8adb3f522a365e58e">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestPasswordReset</a> (string email, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga5c9c2296184bc6f8adb3f522a365e58e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a password reset link to a publisher account through the publisher login.  <br /></td></tr>
+<tr class="memitem:ga979a7270ee1cf5607e28d65ef131d28c" id="r_ga979a7270ee1cf5607e28d65ef131d28c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga979a7270ee1cf5607e28d65ef131d28c">LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmPasswordReset</a> (string token, string password, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga979a7270ee1cf5607e28d65ef131d28c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spend the token from a password reset link and replace the password.  <br /></td></tr>
+<tr class="memitem:ga838601d22a778206561e70b13efe400a" id="r_ga838601d22a778206561e70b13efe400a"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga838601d22a778206561e70b13efe400a">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestMagicLink</a> (string email, <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> scope, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga838601d22a778206561e70b13efe400a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a sign-in link, creating the account when the mailbox has none.  <br /></td></tr>
+<tr class="memitem:ga77b2c74696a14413b95f3fb03044ba24" id="r_ga77b2c74696a14413b95f3fb03044ba24"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga77b2c74696a14413b95f3fb03044ba24">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRequestMagicLink</a> (string email, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga77b2c74696a14413b95f3fb03044ba24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Mail a sign-in link through the publisher login, creating the account when the mailbox has none.  <br /></td></tr>
+<tr class="memitem:gad7a6dc262b8e4471a2cff8ff1171c9f2" id="r_gad7a6dc262b8e4471a2cff8ff1171c9f2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad7a6dc262b8e4471a2cff8ff1171c9f2">LootLocker.Requests.LootLockerSDKManager.PublisherAccountConfirmMagicLink</a> (string token, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountSessionResponse.html">LootLockerPublisherAccountSessionResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:gad7a6dc262b8e4471a2cff8ff1171c9f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Spend the token from a magic link and receive a publisher session.  <br /></td></tr>
+<tr class="memitem:gae02bb0a07184adc901bd94c82de1b55b" id="r_gae02bb0a07184adc901bd94c82de1b55b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae02bb0a07184adc901bd94c82de1b55b">LootLocker.Requests.LootLockerSDKManager.PublisherAccountRevokeSession</a> (string publisherToken, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:gae02bb0a07184adc901bd94c82de1b55b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Revoke a publisher session and every game session it minted.  <br /></td></tr>
+<tr class="memitem:ga4fed6cd799bc491f0f439c9626b4406c" id="r_ga4fed6cd799bc491f0f439c9626b4406c"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4fed6cd799bc491f0f439c9626b4406c">LootLocker.Requests.LootLockerSDKManager.PublisherAccountListSessions</a> (string publisherToken, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountListSessionsResponse.html">LootLockerPublisherAccountListSessionsResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga4fed6cd799bc491f0f439c9626b4406c"><td class="mdescLeft">&#160;</td><td class="mdescRight">List the caller's live publisher sessions, each with the game sessions it minted.  <br /></td></tr>
+<tr class="memitem:ga185212d435dd244dfc4f0e08159e100b" id="r_ga185212d435dd244dfc4f0e08159e100b"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga185212d435dd244dfc4f0e08159e100b">LootLocker.Requests.LootLockerSDKManager.PublisherAccountDeleteAccount</a> (string publisherToken, Action&lt; <a class="el" href="classLootLocker_1_1LootLockerResponse.html">LootLockerResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga185212d435dd244dfc4f0e08159e100b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Delete the account that owns the publisher session.  <br /></td></tr>
+<tr class="memitem:ga1c39181c34f237e4ea323dbbf7471a69" id="r_ga1c39181c34f237e4ea323dbbf7471a69"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga1c39181c34f237e4ea323dbbf7471a69">LootLocker.Requests.LootLockerSDKManager.PublisherAccountCompleteLease</a> (string leaseCode, string publisherToken, string nonce, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountCompleteLeaseResponse.html">LootLockerPublisherAccountCompleteLeaseResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga1c39181c34f237e4ea323dbbf7471a69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Complete a remote-login lease with a signed-in publisher session, so the session reaches the game that is waiting for it.  <br /></td></tr>
+<tr class="memitem:ga8b789b53414ff1055295ad89f7d1d721" id="r_ga8b789b53414ff1055295ad89f7d1d721"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8b789b53414ff1055295ad89f7d1d721">LootLocker.Requests.LootLockerSDKManager.PublisherAccountCompleteLease</a> (string leaseCode, string publisherToken, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountCompleteLeaseResponse.html">LootLockerPublisherAccountCompleteLeaseResponse</a> &gt; onComplete)</td></tr>
+<tr class="memdesc:ga8b789b53414ff1055295ad89f7d1d721"><td class="mdescLeft">&#160;</td><td class="mdescRight">Complete a remote-login lease with a signed-in publisher session.  <br /></td></tr>
+</table>
+</div><!-- contents -->
+</div><!-- doc-content -->
+<div id="page-nav" class="page-nav-panel">
+<div id="page-nav-resize-handle"></div>
+<div id="page-nav-tree">
+<div id="page-nav-contents">
+</div><!-- page-nav-contents -->
+</div><!-- page-nav-tree -->
+</div><!-- page-nav -->
+</div><!-- container -->
+<!-- HTML footer for doxygen 1.15.0-->
+<!-- start footer part -->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    <li class="footer">
+      Generated by <a href="https://www.doxygen.org/index.html">Doxygen</a> 1.15.0
+      &nbsp;&mdash;&nbsp;
+      <a href="https://lootlocker.com" target="_blank" rel="noopener noreferrer">LootLocker</a>
+    </li>
+  </ul>
+</div>
+<script src="nav-customization.js" type="text/javascript"></script>
+</body>
+</html>

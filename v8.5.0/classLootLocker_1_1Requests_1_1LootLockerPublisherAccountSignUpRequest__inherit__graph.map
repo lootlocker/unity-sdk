@@ -1,0 +1,5 @@
+<map id="LootLocker.Requests.LootLockerPublisherAccountSignUpRequest" name="LootLocker.Requests.LootLockerPublisherAccountSignUpRequest">
+<area shape="rect" id="Node000001" title="Registers a publisher account for the publisher that owns the configured game." alt="" coords="6,115,227,177"/>
+<area shape="rect" id="Node000002" href="$classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScopedRequest.html" title="The fields every publisher&#45;account sign&#45;in body carries to name its login." alt="" coords="5,5,228,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="118,80,119,115,114,114,115,85"/>
+</map>
