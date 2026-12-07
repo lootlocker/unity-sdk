@@ -256,19 +256,10 @@ namespace LootLocker
 
             void ILootLockerService.Reset()
             {
-                
-                // Cancel all ongoing processes
-                if (_remoteSessionsProcesses != null)
-                {
-                    foreach (var process in _remoteSessionsProcesses.Values)
-                    {
-                        if (process != null)
-                        {
-                            process.ShouldCancel = true;
-                        }
-                    }
-                    _remoteSessionsProcesses.Clear();
-                }
+                // Drop all ongoing processes without notifying them. Reset runs on teardown and
+                // quit, where delivering completions would outlive the caller that asked for them.
+                _remoteSessionsProcesses?.Clear();
+                _pollingCoroutines?.Clear();
 
                 IsInitialized = false;
                 _instance = null;
@@ -396,7 +387,6 @@ namespace LootLocker
                 public float PollingIntervalSeconds = 1.0f;
                 public DateTime LastUpdatedAt;
                 public int Retries = 0;
-                public bool ShouldCancel;
                 public LootLockerRemoteSessionLeaseIntent Intent;
                 public string forPlayerWithUlid;
                 public string ProviderUrlParam; // empty string means no provider
@@ -406,17 +396,107 @@ namespace LootLocker
 
             private readonly Dictionary<Guid, LootLockerRemoteSessionProcess> _remoteSessionsProcesses =
                 new Dictionary<Guid, LootLockerRemoteSessionProcess>();
-                
+
+            private readonly Dictionary<Guid, Coroutine> _pollingCoroutines =
+                new Dictionary<Guid, Coroutine>();
+
+            /// <summary>
+            /// Removes a process from the registry and stops its polling coroutine.
+            /// </summary>
             private static void RemoveRemoteSessionProcess(Guid processGuid)
             {
                 var i = GetInstance();
                 if (i == null) return;
                 i._remoteSessionsProcesses.Remove(processGuid);
-                
+                i.StopCoroutineForProcess(processGuid);
+
                 // Auto-cleanup: if no more processes are running, unregister the service
                 if (i._remoteSessionsProcesses.Count <= 0)
                 {
                     CleanupServiceWhenDone();
+                }
+            }
+
+            /// <summary>
+            /// Stops the polling coroutine of a process that has already been removed from the registry.
+            /// </summary>
+            private void StopCoroutineForProcess(Guid processGuid)
+            {
+                if (_pollingCoroutines.TryGetValue(processGuid, out var coroutine) && coroutine != null)
+                {
+                    StopCoroutine(coroutine);
+                }
+                _pollingCoroutines.Remove(processGuid);
+            }
+
+            /// <summary>
+            /// Removes a process and delivers its terminal completion synchronously, so a stale
+            /// completion can never be delivered while a later session is running. The process is
+            /// removed before the callback runs, so a callback that starts a new session cannot
+            /// re-enter this process.
+            /// </summary>
+            /// <param name="stopPolling">False when called from inside the process' own polling coroutine.</param>
+            private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerStartRemoteSessionResponse response, bool stopPolling = true)
+            {
+                var i = GetInstance();
+                if (i == null) return;
+                if (!i._remoteSessionsProcesses.TryGetValue(processGuid, out var process))
+                {
+                    return;
+                }
+
+                if (stopPolling)
+                {
+                    RemoveRemoteSessionProcess(processGuid);
+                }
+                else
+                {
+                    i._remoteSessionsProcesses.Remove(processGuid);
+                    i._pollingCoroutines.Remove(processGuid);
+                    if (i._remoteSessionsProcesses.Count <= 0)
+                    {
+                        CleanupServiceWhenDone();
+                    }
+                }
+
+                process.ProcessCompletedCallbackAction?.Invoke(response);
+            }
+
+            private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerRemoteSessionLeaseStatus leaseStatus, bool stopPolling = true)
+            {
+                CompleteRemoteSessionProcess(processGuid, new LootLockerStartRemoteSessionResponse
+                {
+                    success = false,
+                    lease_status = leaseStatus
+                }, stopPolling);
+            }
+
+            /// <summary>
+            /// Drops every ongoing process, notifying each callback before returning. The service is
+            /// deliberately left registered: the caller is about to register a replacement process.
+            /// </summary>
+            private void CancelAllRemoteSessionProcesses()
+            {
+                if (_remoteSessionsProcesses.Count <= 0)
+                {
+                    return;
+                }
+
+                var processes = new List<LootLockerRemoteSessionProcess>(_remoteSessionsProcesses.Values);
+                var processGuids = new List<Guid>(_remoteSessionsProcesses.Keys);
+                _remoteSessionsProcesses.Clear();
+                foreach (var processGuid in processGuids)
+                {
+                    StopCoroutineForProcess(processGuid);
+                }
+
+                foreach (var process in processes)
+                {
+                    process.ProcessCompletedCallbackAction?.Invoke(new LootLockerStartRemoteSessionResponse
+                    {
+                        success = false,
+                        lease_status = LootLockerRemoteSessionLeaseStatus.Cancelled
+                    });
                 }
             }
 
@@ -449,24 +529,7 @@ namespace LootLocker
                     // Check if we should continue the polling
                     if (process.LeasingProcessTimeoutTime <= DateTime.UtcNow)
                     {
-                        LootLockerStartRemoteSessionResponse timedOutResponse = new LootLockerStartRemoteSessionResponse
-                        {
-                            lease_status = LootLockerRemoteSessionLeaseStatus.Timed_out
-                        };
-                        process.ProcessCompletedCallbackAction?.Invoke(timedOutResponse);
-                        RemoveRemoteSessionProcess(processGuid);
-                        yield break;
-                    }
-
-                    if (process.ShouldCancel)
-                    {
-                        LootLockerStartRemoteSessionResponse canceledResponse = new LootLockerStartRemoteSessionResponse
-                        {
-                            success = false,
-                            lease_status = LootLockerRemoteSessionLeaseStatus.Cancelled
-                        };
-                        process.ProcessCompletedCallbackAction?.Invoke(canceledResponse);
-                        RemoveRemoteSessionProcess(processGuid);
+                        CompleteRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Timed_out, stopPolling: false);
                         yield break;
                     }
 
@@ -479,15 +542,9 @@ namespace LootLocker
                     // Evaluate response and act on it
                     if (!_remoteSessionsProcesses.TryGetValue(processGuid, out var processAfterStatusCheck))
                     {
+                        // The process was cancelled or superseded while the HTTP poll was in-flight.
+                        // Its completion has already been delivered, so there is nothing left to do.
                         yield break;
-                    }
-
-                    // If the process was cancelled while the HTTP poll was in-flight, skip
-                    // the status-update callback and let the next while-iteration handle it
-                    // via the ShouldCancel check at the top of the loop.
-                    if (processAfterStatusCheck.ShouldCancel)
-                    {
-                        continue;
                     }
 
                     if (!startSessionResponse.success)
@@ -501,16 +558,14 @@ namespace LootLocker
                         }
 
                         startSessionResponse.lease_status = LootLockerRemoteSessionLeaseStatus.Failed;
-                        processAfterStatusCheck.ProcessCompletedCallbackAction?.Invoke(startSessionResponse);
-                        RemoveRemoteSessionProcess(processGuid);
+                        CompleteRemoteSessionProcess(processGuid, startSessionResponse, stopPolling: false);
                         yield break;
                     }
 
                     // Authorized = We're done
                     if (startSessionResponse.lease_status == LootLockerRemoteSessionLeaseStatus.Authorized)
                     {
-                        processAfterStatusCheck.ProcessCompletedCallbackAction?.Invoke(startSessionResponse);
-                        RemoveRemoteSessionProcess(processGuid);
+                        CompleteRemoteSessionProcess(processGuid, startSessionResponse, stopPolling: false);
                         yield break;
                     }
 
@@ -539,13 +594,10 @@ namespace LootLocker
                 LootLockerPublisherAccountScopeKind loginKind = LootLockerPublisherAccountScopeKind.not_set,
                 long loginScopeId = 0)
             {
-                if (_remoteSessionsProcesses.Count > 0)
-                {
-                    foreach (var ongoingProcess in _remoteSessionsProcesses)
-                    {
-                        ongoingProcess.Value.ShouldCancel = true;
-                    }
-                }
+                // A new session supersedes any ongoing one. The old processes are dropped and
+                // notified before the new process is registered, so their completions can never
+                // be mistaken for a result of the session started here.
+                CancelAllRemoteSessionProcesses();
 
                 Guid processGuid = Guid.NewGuid();
                 string capturedProviderUrlParam = GetProviderUrlParam(provider);
@@ -601,7 +653,7 @@ namespace LootLocker
                         process.LeaseNonce = leaseRemoteSessionResponse.nonce;
                         process.LastUpdatedStatus = leaseRemoteSessionResponse.status;
                         process.LastUpdatedAt = DateTime.UtcNow;
-                        StartCoroutine(ContinualPollingAction(processGuid));
+                        _pollingCoroutines[processGuid] = StartCoroutine(ContinualPollingAction(processGuid));
                     }, capturedProviderUrlParam, loginKind, loginScopeId);
                 });
                 return processGuid;
@@ -609,10 +661,7 @@ namespace LootLocker
 
             private void _CancelRemoteSessionProcess(Guid processGuid)
             {
-                if (_remoteSessionsProcesses.TryGetValue(processGuid, out var process))
-                {
-                    process.ShouldCancel = true;
-                }
+                CompleteRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Cancelled);
             }
 
             private void LeaseRemoteSession(
