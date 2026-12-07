@@ -438,7 +438,9 @@ namespace LootLocker
             /// <param name="stopPolling">False when called from inside the process' own polling coroutine.</param>
             private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerStartRemoteSessionResponse response, bool stopPolling = true)
             {
-                var i = GetInstance();
+                // Use the cached instance rather than GetInstance(): a completion for a process
+                // that no longer exists must not resurrect the service.
+                var i = _instance;
                 if (i == null) return;
                 if (!i._remoteSessionsProcesses.TryGetValue(processGuid, out var process))
                 {
