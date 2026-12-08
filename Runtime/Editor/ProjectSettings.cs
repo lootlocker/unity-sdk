@@ -153,9 +153,8 @@ namespace LootLocker.Admin
             // The scope is not overridable locally: it decides which login page a remote session
             // QR code points at, so a per-machine override would make a build behave differently
             // from what is committed - the same trap the API and domain keys are protected from.
-            DrawOverridableField("publisher_account_scope", "Publisher Account Scope", LootLockerConfigFields.PublisherAccountScope,
-                () => gameSettings.publisher_account_scope = ReadPublisherAccountScope(),
-                allowOverride: false);
+            // The two primitives are drawn as one row so the pair reads as a single setting.
+            DrawPublisherAccountScope();
             EditorGUILayout.HelpBox(
                 "Which login remote sessions are meant to use. Leave the kind as Not Set to name no login: any login may complete the session and the redirect stays on /connect, which is the behaviour every game had before publisher accounts existed.",
                 MessageType.Info, false);
@@ -319,25 +318,58 @@ namespace LootLocker.Admin
         }
 
         /// <summary>
-        /// Reads the publisher account scope back out of the serialized property.
+        /// Draws the publisher account scope as one row over its two serialized primitives.
         ///
-        /// The scope is a nested class, so it has no single serialized value to read: the kind and
-        /// the scope id are separate child properties. Reading them here keeps the mapping in one
-        /// place rather than duplicating it at the call site.
+        /// Not drawn through <see cref="DrawOverridableField"/> because the asset stores the pair as
+        /// two fields rather than one property, and because the scope is deliberately not locally
+        /// overridable - there is no padlock to offer.
+        /// </summary>
+        private void DrawPublisherAccountScope()
+        {
+            bool locked = LootLockerConfigEditorWriter.IsGoverned(LootLockerConfigFields.PublisherAccountScope);
+
+            using (new EditorGUI.DisabledScope(locked))
+            {
+                EditorGUI.BeginChangeCheck();
+
+                EditorGUILayout.PropertyField(m_CustomSettings.FindProperty("publisher_account_scope_kind"),
+                    new GUIContent("Publisher Account Scope"));
+
+                // The id is only meaningful for a franchise login, and the backend refuses a scope
+                // on any other login, so it is only editable when the kind is franchise.
+                var kindProperty = m_CustomSettings.FindProperty("publisher_account_scope_kind");
+                bool isFranchise = kindProperty != null
+                    && kindProperty.enumValueIndex == (int)LootLockerPublisherAccountScopeKind.franchise;
+
+                using (new EditorGUI.DisabledScope(!isFranchise))
+                {
+                    EditorGUILayout.PropertyField(m_CustomSettings.FindProperty("publisher_account_scope_id"),
+                        new GUIContent("Franchise Scope Id"));
+                }
+
+                if (EditorGUI.EndChangeCheck())
+                {
+                    gameSettings.publisher_account_scope = ReadPublisherAccountScope();
+                    LootLockerConfigEditorWriter.ClearValidation();
+                    LootLockerConfigFileLayering.CommitAuthoredValue(LootLockerConfigFields.PublisherAccountScope);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads the publisher account scope back out of the serialized properties.
+        ///
+        /// The asset stores the pair as two primitives, because Unity cannot serialize the scope
+        /// type itself. Reading them here keeps the mapping in one place rather than duplicating it
+        /// at the call site.
         ///
         /// The result is normalised, so switching the kind to publisher clears the id rather than
         /// leaving a franchise id behind for the lease serializer to send.
         /// </summary>
         private LootLockerPublisherAccountScope ReadPublisherAccountScope()
         {
-            SerializedProperty scope = m_CustomSettings.FindProperty("publisher_account_scope");
-            if (scope == null)
-            {
-                return new LootLockerPublisherAccountScope();
-            }
-
-            SerializedProperty kind = scope.FindPropertyRelative("kind");
-            SerializedProperty scopeId = scope.FindPropertyRelative("scope_id");
+            SerializedProperty kind = m_CustomSettings.FindProperty("publisher_account_scope_kind");
+            SerializedProperty scopeId = m_CustomSettings.FindProperty("publisher_account_scope_id");
 
             return new LootLockerPublisherAccountScope
             {

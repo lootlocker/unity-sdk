@@ -48,6 +48,44 @@ namespace LootLocker.Extension
         }
 
         /// <summary>
+        /// The scope kinds the picker offers, in order. The index in this list is what the
+        /// DropdownField stores, so the mapping to the enum is by index rather than by name.
+        /// </summary>
+        private static readonly LootLockerPublisherAccountScopeKind[] PublisherAccountScopeKinds =
+        {
+            LootLockerPublisherAccountScopeKind.not_set,
+            LootLockerPublisherAccountScopeKind.publisher,
+            LootLockerPublisherAccountScopeKind.franchise,
+        };
+
+        /// <summary>
+        /// The labels for <see cref="PublisherAccountScopeKinds"/>, in the same order.
+        /// </summary>
+        private static readonly string[] PublisherAccountScopeKindLabels =
+        {
+            "Not Set",
+            "Publisher",
+            "Franchise",
+        };
+
+        /// <summary>
+        /// The kind currently selected in the picker.
+        ///
+        /// DropdownField stores the label rather than an index, so the label is mapped back to the
+        /// enum here. An unrecognised label falls back to not_set rather than guessing.
+        /// </summary>
+        private LootLockerPublisherAccountScopeKind SelectedPublisherAccountScopeKind()
+        {
+            if (publisherAccountScopeKindField == null)
+            {
+                return LootLockerPublisherAccountScopeKind.not_set;
+            }
+
+            int index = System.Array.IndexOf(PublisherAccountScopeKindLabels, publisherAccountScopeKindField.value);
+            return index >= 0 ? PublisherAccountScopeKinds[index] : LootLockerPublisherAccountScopeKind.not_set;
+        }
+
+        /// <summary>
         /// Saves the publisher account scope from the two controls that make it up.
         ///
         /// The scope is one config value but two inputs, so it is written as a single JSON object
@@ -73,11 +111,7 @@ namespace LootLocker.Extension
         /// </summary>
         private string PublisherAccountScopeJson()
         {
-            LootLockerPublisherAccountScopeKind kind = LootLockerPublisherAccountScopeKind.not_set;
-            if (publisherAccountScopeKindField != null && publisherAccountScopeKindField.value is LootLockerPublisherAccountScopeKind selected)
-            {
-                kind = selected;
-            }
+            LootLockerPublisherAccountScopeKind kind = SelectedPublisherAccountScopeKind();
 
             var scope = new Dictionary<string, object> { { "kind", kind.ToString() } };
             if (kind == LootLockerPublisherAccountScopeKind.franchise)
@@ -215,8 +249,10 @@ namespace LootLocker.Extension
 
             if (publisherAccountScopeKindField != null)
             {
-                publisherAccountScopeKindField.Init(scope.kind);
-                publisherAccountScopeKindField.SetValueWithoutNotify(scope.kind);
+                publisherAccountScopeKindField.choices = new List<string>(PublisherAccountScopeKindLabels);
+                int index = System.Array.IndexOf(PublisherAccountScopeKinds, scope.kind);
+                publisherAccountScopeKindField.SetValueWithoutNotify(
+                    PublisherAccountScopeKindLabels[index >= 0 ? index : 0]);
             }
 
             if (publisherAccountScopeIdField != null)
@@ -238,11 +274,7 @@ namespace LootLocker.Extension
         {
             bool governed = LootLockerConfigEditorWriter.IsGoverned(LootLockerConfigFields.PublisherAccountScope);
 
-            LootLockerPublisherAccountScopeKind kind = LootLockerPublisherAccountScopeKind.not_set;
-            if (publisherAccountScopeKindField != null && publisherAccountScopeKindField.value is LootLockerPublisherAccountScopeKind selected)
-            {
-                kind = selected;
-            }
+            LootLockerPublisherAccountScopeKind kind = SelectedPublisherAccountScopeKind();
 
             if (publisherAccountScopeKindField != null)
             {

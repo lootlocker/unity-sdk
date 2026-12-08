@@ -147,7 +147,7 @@ namespace LootLocker.Extension
             logLevelTooltip.style.color = new StyleColor(Color.yellow);
             settingsFlow.Add(logLevelTooltip);
 #endif
-            publisherAccountScopeKindField = root.Q<EnumField>("PublisherAccountScopeKindField");
+            publisherAccountScopeKindField = root.Q<DropdownField>("PublisherAccountScopeKindField");
             publisherAccountScopeIdField = root.Q<TextField>("PublisherAccountScopeIdField");
             logErrorsAsWarningsToggle = root.Q<Toggle>("LogErrorsAsWarningsToggle");
             logInBuildsToggle = root.Q<Toggle>("LogInBuildsToggle");

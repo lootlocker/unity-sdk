@@ -90,8 +90,9 @@ namespace LootLocker.Extension
         private EnumField logLevelField;
 #endif
         // The scope controls are deliberately outside the log-level guard: the extension is
-        // supported on 2021.3, and EnumField and TextField both exist there.
-        private EnumField publisherAccountScopeKindField;
+        // supported on 2021.3, and DropdownField and TextField both exist there. EnumField does
+        // not, which is why the kind is a DropdownField.
+        private DropdownField publisherAccountScopeKindField;
         private TextField publisherAccountScopeIdField;
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
 
