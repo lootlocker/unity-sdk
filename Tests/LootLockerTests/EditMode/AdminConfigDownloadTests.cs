@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using LootLocker;
 using LootLocker.Admin;
+using LootLocker.Requests;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -193,6 +194,57 @@ namespace LootLockerTests.EditMode
             Dictionary<string, object> parsed = LootLockerJson.DeserializeObject<Dictionary<string, object>>(json);
 
             Assert.IsFalse(parsed.ContainsKey("domain_key"));
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void BuildRequestJson_OmitsPublisherAccountScopeWhenNotSet()
+        {
+            // An unset scope must render as nothing at all, so the generated file is identical to
+            // one produced before publisher accounts existed.
+            LootLockerConfig config = LootLockerConfig.current;
+            config.publisher_account_scope = new LootLockerPublisherAccountScope();
+
+            string json = LootLockerAdminConfigDownload.BuildRequestJson("key", null, "8.4.0", config);
+            Dictionary<string, object> parsed = LootLockerJson.DeserializeObject<Dictionary<string, object>>(json);
+
+            Assert.IsFalse(parsed.ContainsKey("publisher_account_scope"));
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void BuildRequestJson_WritesPublisherScopeWithoutAScopeId()
+        {
+            // The backend refuses a scope id on the publisher login, so it must not be sent.
+            LootLockerConfig config = LootLockerConfig.current;
+            config.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.publisher,
+                scope_id = 7,
+            };
+
+            string json = LootLockerAdminConfigDownload.BuildRequestJson("key", null, "8.4.0", config);
+            Dictionary<string, object> parsed = LootLockerJson.DeserializeObject<Dictionary<string, object>>(json);
+
+            var scope = (Dictionary<string, object>)parsed["publisher_account_scope"];
+            Assert.AreEqual("publisher", scope["kind"]);
+            Assert.IsFalse(scope.ContainsKey("scope_id"));
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void BuildRequestJson_WritesFranchiseScopeWithItsId()
+        {
+            LootLockerConfig config = LootLockerConfig.current;
+            config.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            string json = LootLockerAdminConfigDownload.BuildRequestJson("key", null, "8.4.0", config);
+            Dictionary<string, object> parsed = LootLockerJson.DeserializeObject<Dictionary<string, object>>(json);
+
+            var scope = (Dictionary<string, object>)parsed["publisher_account_scope"];
+            Assert.AreEqual("franchise", scope["kind"]);
+            Assert.AreEqual(42L, System.Convert.ToInt64(scope["scope_id"]));
         }
 
         #endregion

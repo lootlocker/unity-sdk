@@ -7,6 +7,7 @@ using UnityEditor;
 #if UNITY_EDITOR && UNITY_2021_3_OR_NEWER && !LOOTLOCKER_DISABLE_EDITOR_EXTENSION
 using LootLocker.Admin;
 using LootLocker.Extension.Responses;
+using LootLocker.Requests;
 
 namespace LootLocker.Extension
 {
@@ -44,6 +45,46 @@ namespace LootLocker.Extension
         private void SaveLogLevel(LootLockerLogger.LogLevel newLogLevel)
         {
             SaveGovernedField(LootLockerConfigFields.LogLevel, LootLockerJson.SerializeObject(newLogLevel.ToString()));
+        }
+
+        /// <summary>
+        /// Saves the publisher account scope from the two controls that make it up.
+        ///
+        /// The scope is one config value but two inputs, so it is written as a single JSON object
+        /// rather than field by field: writing the kind and the id separately would leave the file
+        /// briefly holding a pair that disagrees.
+        /// </summary>
+        private void SavePublisherAccountScope()
+        {
+            SaveGovernedField(LootLockerConfigFields.PublisherAccountScope, PublisherAccountScopeJson());
+        }
+
+        /// <summary>
+        /// The scope currently shown in the settings view, as the JSON the config file carries.
+        ///
+        /// The scope id is only written for a franchise login. The backend refuses a scope on the
+        /// publisher login, and a stale id left over from a previous franchise choice would
+        /// otherwise be carried into the file.
+        /// </summary>
+        private string PublisherAccountScopeJson()
+        {
+            LootLockerPublisherAccountScopeKind kind = LootLockerPublisherAccountScopeKind.not_set;
+#if UNITY_2022_1_OR_NEWER
+            if (publisherAccountScopeKindField != null && publisherAccountScopeKindField.value is LootLockerPublisherAccountScopeKind selected)
+            {
+                kind = selected;
+            }
+#endif
+
+            long scopeId = publisherAccountScopeIdField != null ? publisherAccountScopeIdField.value : 0;
+
+            var scope = new Dictionary<string, object> { { "kind", kind.ToString() } };
+            if (kind == LootLockerPublisherAccountScopeKind.franchise)
+            {
+                scope["scope_id"] = scopeId;
+            }
+
+            return LootLockerJson.SerializeObject(scope);
         }
 
         private void SaveLogErrorsAsWarnings(bool newValue)
@@ -90,6 +131,8 @@ namespace LootLocker.Extension
             
             if (gameVersionField != null) 
                 gameVersionField.SetValueWithoutNotify(config.game_version);
+
+            LoadPublisherAccountScope(config);
             
 #if UNITY_2022_1_OR_NEWER
             if (logLevelField != null) 
@@ -145,6 +188,37 @@ namespace LootLocker.Extension
             }
         }
 
+        /// <summary>
+        /// Loads the publisher account scope into its two controls.
+        ///
+        /// The scope id field is only enabled for a franchise login, because the backend refuses a
+        /// scope on the publisher login and ignores one when no login is named.
+        /// </summary>
+        private void LoadPublisherAccountScope(LootLockerConfig config)
+        {
+            LootLockerPublisherAccountScope scope = config.publisher_account_scope ?? new LootLockerPublisherAccountScope();
+
+#if UNITY_2022_1_OR_NEWER
+            if (publisherAccountScopeKindField != null)
+            {
+                publisherAccountScopeKindField.Init(scope.kind);
+                publisherAccountScopeKindField.SetValueWithoutNotify(scope.kind);
+            }
+#endif
+
+            if (publisherAccountScopeIdField != null)
+            {
+                // IntegerField is int-backed, so a scope id beyond int range is clamped rather than
+                // silently truncated. Scope ids are small in practice; the clamp keeps the control
+                // honest instead of wrapping to a negative number.
+                publisherAccountScopeIdField.SetValueWithoutNotify(
+                    scope.scope_id > int.MaxValue ? int.MaxValue
+                    : scope.scope_id < int.MinValue ? int.MinValue
+                    : (int)scope.scope_id);
+                publisherAccountScopeIdField.SetEnabled(scope.kind == LootLockerPublisherAccountScopeKind.franchise);
+            }
+        }
+
         private void SavePrettifyJson(bool newValue)
         {
             SaveGovernedField(LootLockerConfigFields.PrettifyJson, newValue ? "true" : "false");
@@ -176,7 +250,19 @@ namespace LootLocker.Extension
         {
 #if UNITY_2022_1_OR_NEWER
             ApplyLockState(LootLockerConfigFields.LogLevel, logLevelField, logLevelLockBtn);
+            ApplyLockState(LootLockerConfigFields.PublisherAccountScope, publisherAccountScopeKindField, publisherAccountScopeLockBtn);
 #endif
+            // The scope id is part of the same governed value, so it locks with the kind. It is also
+            // disabled whenever the kind is not franchise, because the backend refuses a scope on
+            // any other login.
+            if (publisherAccountScopeIdField != null)
+            {
+                bool scopeGoverned = LootLockerConfigEditorWriter.IsGoverned(LootLockerConfigFields.PublisherAccountScope);
+                bool isFranchise = LootLockerConfig.current != null
+                    && LootLockerConfig.current.publisher_account_scope != null
+                    && LootLockerConfig.current.publisher_account_scope.kind == LootLockerPublisherAccountScopeKind.franchise;
+                publisherAccountScopeIdField.SetEnabled(!scopeGoverned && isFranchise);
+            }
             ApplyLockState(LootLockerConfigFields.LogErrorsAsWarnings, logErrorsAsWarningsToggle, logErrorsAsWarningsLockBtn);
             ApplyLockState(LootLockerConfigFields.LogInBuilds, logInBuildsToggle, logInBuildsLockBtn);
             ApplyLockState(LootLockerConfigFields.AllowTokenRefresh, allowTokenRefreshToggle, allowTokenRefreshLockBtn);

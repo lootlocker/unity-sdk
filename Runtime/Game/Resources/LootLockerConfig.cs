@@ -69,6 +69,7 @@ namespace LootLocker
         public const string ApiKey = "api_key";
         public const string DomainKey = "domain_key";
         public const string GameVersion = "game_version";
+        public const string PublisherAccountScope = "publisher_account_scope";
         public const string EnablePresence = "enable_presence";
         public const string EnablePresenceAutoConnect = "enable_presence_autoconnect";
         public const string EnablePresenceAutoDisconnectOnFocusChange = "enable_presence_autodisconnect_on_focus_change";
@@ -718,6 +719,44 @@ namespace LootLocker
                         this.multiUserSessionMode = multiUserSessionMode;
                     }
                 }
+                else if (args[i] == "-publisheraccountscope")
+                {
+                    // "none" is the explicit way to name no login, which is also the default. It is
+                    // accepted so a build script can clear a scope the asset already holds.
+                    if (i + 1 < args.Length)
+                    {
+                        string scopeValue = args[i + 1];
+                        if (string.Equals(scopeValue, "none", StringComparison.OrdinalIgnoreCase))
+                        {
+                            publisher_account_scope = new LootLockerPublisherAccountScope();
+                        }
+                        else if (System.Enum.TryParse<LootLockerPublisherAccountScopeKind>(scopeValue, true, out LootLockerPublisherAccountScopeKind scopeKind)
+                            && scopeKind != LootLockerPublisherAccountScopeKind.not_set)
+                        {
+                            publisher_account_scope = new LootLockerPublisherAccountScope
+                            {
+                                kind = scopeKind,
+                                scope_id = publisher_account_scope != null ? publisher_account_scope.scope_id : 0,
+                            };
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"Invalid publisher account scope: '{scopeValue}'. Use publisher, franchise or none.");
+                        }
+                    }
+                }
+                else if (args[i] == "-publisheraccountscopeid")
+                {
+                    if (i + 1 < args.Length && long.TryParse(args[i + 1], out long scopeId))
+                    {
+                        if (publisher_account_scope == null)
+                        {
+                            publisher_account_scope = new LootLockerPublisherAccountScope();
+                        }
+
+                        publisher_account_scope.scope_id = scopeId;
+                    }
+                }
                 else if (args[i] == "-enableeditoradminextension")
                 {
                     if (i + 1 < args.Length && bool.TryParse(args[i + 1], out bool enableEditorAdminExtension))
@@ -1034,6 +1073,7 @@ namespace LootLocker
 
             _current.apiKey = newConfig.apiKey;
             _current.game_version = newConfig.game_version;
+            _current.publisher_account_scope = newConfig.publisher_account_scope?.Clone();
             _current.domainKey = newConfig.domainKey;
             _current.logLevel = newConfig.logLevel;
             _current.logInBuilds = newConfig.logInBuilds;

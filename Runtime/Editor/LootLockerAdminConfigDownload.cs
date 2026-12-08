@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
+using LootLocker.Requests;
 
 namespace LootLocker.Admin
 {
@@ -79,6 +80,27 @@ namespace LootLocker.Admin
             if (config.multiUserSessionMode != LootLockerMultiUserSessionMode.NotSet)
             {
                 request["multi_user_session_mode"] = (int)config.multiUserSessionMode;
+            }
+
+            // An unset scope must render as nothing at all, not as a not_set value: the backend
+            // writes what it is given, and a file carrying not_set would be indistinguishable from
+            // one that names no login only by accident.
+            if (config.publisher_account_scope != null
+                && config.publisher_account_scope.kind != LootLockerPublisherAccountScopeKind.not_set)
+            {
+                var scope = new Dictionary<string, object>
+                {
+                    { "kind", config.publisher_account_scope.kind.ToString() },
+                };
+
+                // The scope id is only meaningful for a franchise login, and the backend refuses a
+                // scope on the publisher login, so it is omitted rather than sent as zero.
+                if (config.publisher_account_scope.kind == LootLockerPublisherAccountScopeKind.franchise)
+                {
+                    scope["scope_id"] = config.publisher_account_scope.scope_id;
+                }
+
+                request["publisher_account_scope"] = scope;
             }
 
             return LootLockerJson.SerializeObject(request);
