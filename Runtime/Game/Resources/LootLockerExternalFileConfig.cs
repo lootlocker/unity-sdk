@@ -1,5 +1,6 @@
 using System;
 using UnityEngine.Scripting;
+using LootLocker.Requests;
 
 namespace LootLocker
 {
@@ -13,6 +14,12 @@ public class ExternalFileConfig
     public string api_key { get; set; }
     public string domain_key { get; set; }
     public string game_version { get; set; }
+    /// <summary>
+    /// The login publisher-account requests are made through. Null when the file does not name
+    /// one, which is the pre-publisher-account behaviour: any login may complete a lease and the
+    /// redirect stays on /connect.
+    /// </summary>
+    public LootLockerPublisherAccountScope publisher_account_scope { get; set; }
     public bool enable_presence { get; set; }
     public bool enable_presence_autoconnect { get; set; }
     public bool enable_presence_autodisconnect_on_focus_change { get; set; }

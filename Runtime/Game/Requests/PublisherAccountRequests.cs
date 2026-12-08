@@ -45,6 +45,18 @@ namespace LootLocker.Requests
         /// <see cref="LootLockerPublisherAccountScopeKind.franchise"/>, rejected otherwise.
         /// </summary>
         public long scope_id { get; set; }
+
+        /// <summary>
+        /// A copy of this scope.
+        ///
+        /// The type is a mutable class, so the config layering has to clone rather than assign:
+        /// the authored snapshot and the live config would otherwise share one instance, and an
+        /// edit to either would silently change the other.
+        /// </summary>
+        public LootLockerPublisherAccountScope Clone()
+        {
+            return new LootLockerPublisherAccountScope { kind = kind, scope_id = scope_id };
+        }
     }
 
     //==================================================
