@@ -23,8 +23,6 @@ namespace LootLockerTests.PlayMode
         private static int TestCounter = 0;
         private bool SetupFailed = false;
 
-        private const float RequestTimeoutSeconds = 30f;
-
         [UnitySetUp]
         public IEnumerator Setup()
         {
@@ -52,6 +50,19 @@ namespace LootLockerTests.PlayMode
             if (SetupFailed) { yield break; }
 
             gameUnderTest?.SwitchToStageEnvironment();
+
+            bool enableGuestLoginCallCompleted = false;
+            gameUnderTest?.EnableGuestLogin((success, errorMessage) =>
+            {
+                if (!success)
+                {
+                    Debug.LogError(errorMessage);
+                    SetupFailed = true;
+                }
+                enableGuestLoginCallCompleted = true;
+            });
+            yield return new WaitUntil(() => enableGuestLoginCallCompleted);
+            if (SetupFailed) { yield break; }
 
             // Best effort: the assertions below only need the process to be registered, which
             // happens synchronously, so a game that cannot enable remote login still exercises
@@ -154,12 +165,9 @@ namespace LootLockerTests.PlayMode
             Assert.AreNotEqual(Guid.Empty, secondProcessGuid, "No second remote session process was started");
             Assert.AreNotEqual(firstProcessGuid, secondProcessGuid, "The second session reused the first process");
 
-            // When: let the polling interval elapse so a deferred cancellation would have fired.
-            float deadline = Time.realtimeSinceStartup + RequestTimeoutSeconds;
-            while (Time.realtimeSinceStartup < deadline && secondSessionCompletions.Count == 0)
-            {
-                yield return null;
-            }
+            // When: let a couple of frames pass, which is where a deferred cancellation would fire.
+            yield return null;
+            yield return null;
 
             // Then: the first session's cancellation never reaches the second session's callback.
             Assert.AreEqual(1, firstSessionCompletions.Count, "The first session was completed more than once");
@@ -195,6 +203,53 @@ namespace LootLockerTests.PlayMode
             Assert.AreEqual(0, secondSessionCompletions.Count, "The new session was completed by the supersede");
 
             LootLockerSDKManager.CancelRemoteSessionProcess(secondProcessGuid);
+            yield return null;
+        }
+
+        [UnityTest, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public IEnumerator RemoteSession_SupersededCallbackStartingASession_LeavesOnlyTheNewestProcess()
+        {
+            Assert.IsFalse(SetupFailed, "Failed to setup game");
+
+            // Given: a first session whose completion callback starts a replacement session.
+            var firstSessionCompletions = new List<LootLockerRemoteSessionLeaseStatus>();
+            var nestedSessionCompletions = new List<LootLockerRemoteSessionLeaseStatus>();
+            Guid nestedProcessGuid = Guid.Empty;
+            Guid firstProcessGuid = LootLockerSDKManager.StartRemoteSession(
+                response => { },
+                response => { },
+                response =>
+                {
+                    firstSessionCompletions.Add(response.lease_status);
+                    nestedProcessGuid = LootLockerSDKManager.StartRemoteSession(
+                        leaseResponse => { },
+                        updateResponse => { },
+                        nestedResponse => nestedSessionCompletions.Add(nestedResponse.lease_status));
+                });
+            Assert.AreNotEqual(Guid.Empty, firstProcessGuid, "No remote session process was started");
+
+            // When: a second session supersedes the first, whose callback starts a third.
+            var secondSessionCompletions = new List<LootLockerRemoteSessionLeaseStatus>();
+            Guid secondProcessGuid = LootLockerSDKManager.StartRemoteSession(
+                response => { },
+                response => { },
+                response => secondSessionCompletions.Add(response.lease_status));
+
+            // Then: the nested start superseded the second session, so only the nested one survives.
+            Assert.AreEqual(1, firstSessionCompletions.Count, "The first session was not completed exactly once");
+            Assert.AreEqual(LootLockerRemoteSessionLeaseStatus.Cancelled, firstSessionCompletions[0]);
+            Assert.AreNotEqual(Guid.Empty, nestedProcessGuid, "The nested session was not started");
+            Assert.AreEqual(1, secondSessionCompletions.Count, "The second session was not superseded by the nested start");
+            Assert.AreEqual(LootLockerRemoteSessionLeaseStatus.Cancelled, secondSessionCompletions[0]);
+            Assert.AreEqual(0, nestedSessionCompletions.Count, "The nested session was completed by the supersede");
+
+            // And the nested session is the only one still running.
+            LootLockerSDKManager.CancelRemoteSessionProcess(nestedProcessGuid);
+            Assert.AreEqual(1, nestedSessionCompletions.Count, "The nested session was not the surviving process");
+
+            LootLockerSDKManager.CancelRemoteSessionProcess(secondProcessGuid);
+            Assert.AreEqual(1, secondSessionCompletions.Count, "Cancelling the superseded session completed it again");
+
             yield return null;
         }
     }

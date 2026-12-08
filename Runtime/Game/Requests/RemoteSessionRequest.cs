@@ -474,21 +474,32 @@ namespace LootLocker
             }
 
             /// <summary>
-            /// Drops every ongoing process, notifying each callback before returning. The service is
-            /// deliberately left registered: the caller is about to register a replacement process.
+            /// Drops every ongoing process except the one named, notifying each callback before
+            /// returning. The service is deliberately left registered: the caller has just
+            /// registered a replacement process.
             /// </summary>
-            private void CancelAllRemoteSessionProcesses()
+            private void CancelAllRemoteSessionProcessesExcept(Guid processGuidToKeep)
             {
-                if (_remoteSessionsProcesses.Count <= 0)
+                var processes = new List<LootLockerRemoteSessionProcess>();
+                var processGuids = new List<Guid>();
+                foreach (var ongoingProcess in _remoteSessionsProcesses)
+                {
+                    if (ongoingProcess.Key == processGuidToKeep)
+                    {
+                        continue;
+                    }
+                    processGuids.Add(ongoingProcess.Key);
+                    processes.Add(ongoingProcess.Value);
+                }
+
+                if (processes.Count <= 0)
                 {
                     return;
                 }
 
-                var processes = new List<LootLockerRemoteSessionProcess>(_remoteSessionsProcesses.Values);
-                var processGuids = new List<Guid>(_remoteSessionsProcesses.Keys);
-                _remoteSessionsProcesses.Clear();
                 foreach (var processGuid in processGuids)
                 {
+                    _remoteSessionsProcesses.Remove(processGuid);
                     StopCoroutineForProcess(processGuid);
                 }
 
@@ -596,11 +607,9 @@ namespace LootLocker
                 LootLockerPublisherAccountScopeKind loginKind = LootLockerPublisherAccountScopeKind.not_set,
                 long loginScopeId = 0)
             {
-                // A new session supersedes any ongoing one. The old processes are dropped and
-                // notified before the new process is registered, so their completions can never
-                // be mistaken for a result of the session started here.
-                CancelAllRemoteSessionProcesses();
-
+                // A new session supersedes any ongoing one. The new process is registered first so
+                // that a superseded callback which synchronously starts another session cannot
+                // leave two processes running: the nested start supersedes this one in turn.
                 Guid processGuid = Guid.NewGuid();
                 string capturedProviderUrlParam = GetProviderUrlParam(provider);
                 LootLockerRemoteSessionProcess lootLockerRemoteSessionProcess = new LootLockerRemoteSessionProcess()
@@ -615,6 +624,16 @@ namespace LootLocker
                     ProviderUrlParam = capturedProviderUrlParam
                 };
                 _remoteSessionsProcesses.Add(processGuid, lootLockerRemoteSessionProcess);
+
+                // The old processes are dropped and notified before this one starts polling, so
+                // their completions can never be mistaken for a result of the session started here.
+                CancelAllRemoteSessionProcessesExcept(processGuid);
+
+                if (!_remoteSessionsProcesses.ContainsKey(processGuid))
+                {
+                    // A superseded callback started a session of its own, which superseded this one.
+                    return processGuid;
+                }
 
                 LootLockerAPIManager.GetGameInfo(gameInfoResponse =>
                 {
@@ -650,6 +669,14 @@ namespace LootLocker
                             return;
                         }
                         remoteSessionLeaseInformation?.Invoke(leaseRemoteSessionResponse);
+
+                        // The lease callback is user code and may have cancelled this process or
+                        // started a replacement that superseded it. Only start polling if this
+                        // process is still the registered one.
+                        if (!_remoteSessionsProcesses.TryGetValue(processGuid, out process))
+                        {
+                            return;
+                        }
 
                         process.LeaseCode = leaseRemoteSessionResponse.code;
                         process.LeaseNonce = leaseRemoteSessionResponse.nonce;
