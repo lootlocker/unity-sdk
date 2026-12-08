@@ -81,5 +81,44 @@ namespace LootLockerTests.EditMode
             Assert.AreEqual(42, original.scope_id);
             Assert.AreEqual(LootLockerPublisherAccountScopeKind.franchise, copy.kind);
         }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherScopeWithAStaleId_SendsKindOnly()
+        {
+            // Given: a scope that was a franchise and is now the publisher login, with the old id
+            // still on it. The backend refuses a scope on the publisher login, so the serializer
+            // has to drop it rather than trust the caller to have cleared it.
+            var request = new LootLockerLeaseRemoteSessionRequest(
+                "title", "environment", null, LootLockerPublisherAccountScopeKind.publisher, 42);
+
+            // When
+            string json = Serialize(request);
+
+            // Then
+            StringAssert.Contains("\"login_kind\":\"publisher\"", json);
+            StringAssert.DoesNotContain("login_scope_id", json);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void Normalized_ClearsTheIdForNonFranchiseKinds()
+        {
+            // Given
+            var publisher = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.publisher,
+                scope_id = 42,
+            };
+            var franchise = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            // When / Then
+            Assert.AreEqual(0, publisher.Normalized().scope_id,
+                "A publisher login must not carry a franchise id");
+            Assert.AreEqual(42, franchise.Normalized().scope_id,
+                "A franchise login keeps its id");
+        }
     }
 }

@@ -77,8 +77,16 @@ namespace LootLocker.Requests
         /// <summary>Whether to send <see cref="login_kind"/>.</summary>
         public bool ShouldSerializelogin_kind() => login_kind != LootLockerPublisherAccountScopeKind.not_set;
 
-        /// <summary>Whether to send <see cref="login_scope_id"/>.</summary>
-        public bool ShouldSerializelogin_scope_id() => login_scope_id != 0;
+        /// <summary>
+        /// Whether to send <see cref="login_scope_id"/>.
+        ///
+        /// The id is only meaningful for a franchise login, and the backend refuses a scope on any
+        /// other login. Gating on the kind as well as the value means a stale id left over from a
+        /// previous franchise choice can never be sent alongside a publisher login, whatever the
+        /// caller did to the config.
+        /// </summary>
+        public bool ShouldSerializelogin_scope_id() =>
+            login_scope_id != 0 && login_kind == LootLockerPublisherAccountScopeKind.franchise;
 
         public LootLockerLeaseRemoteSessionRequest(string titleId, string environmentId)
             : this(titleId, environmentId, null)

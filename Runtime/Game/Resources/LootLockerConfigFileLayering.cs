@@ -58,6 +58,12 @@ namespace LootLocker
             var allowed = new HashSet<string>(fields, StringComparer.OrdinalIgnoreCase);
             allowed.Remove(LootLockerConfigFields.ApiKey);
             allowed.Remove(LootLockerConfigFields.DomainKey);
+            // The scope decides which login page a remote session QR code points at, so a
+            // per-machine override would make a build behave differently from what is committed -
+            // the same trap the keys are protected from. The settings UI hides the override
+            // toggle for it, but the override file is hand-editable, so the restriction has to be
+            // enforced where the file is applied.
+            allowed.Remove(LootLockerConfigFields.PublisherAccountScope);
             return allowed;
         }
 #endif
