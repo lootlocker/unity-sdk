@@ -88,7 +88,10 @@ namespace LootLocker.Extension
         private Label gameVersionWarning;
 #if UNITY_2022_1_OR_NEWER
         private EnumField logLevelField;
+        private EnumField publisherAccountScopeKindField;
 #endif
+        private IntegerField publisherAccountScopeIdField;
+        private Button publisherAccountScopeLockBtn;
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
 
         // File config UI

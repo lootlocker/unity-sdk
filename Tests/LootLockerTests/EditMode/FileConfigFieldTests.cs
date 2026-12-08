@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LootLocker;
+using LootLocker.Requests;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -44,6 +45,7 @@ namespace LootLockerTests.EditMode
             _original.obfuscateLogs = live.obfuscateLogs;
             _original.multiUserSessionMode = live.multiUserSessionMode;
             _original.enableEditorAdminExtension = live.enableEditorAdminExtension;
+            _original.publisher_account_scope = live.publisher_account_scope?.Clone();
         }
 
         [TearDown]
@@ -132,6 +134,93 @@ namespace LootLockerTests.EditMode
                 "Game version must stay editable in Project Settings");
             Assert.AreEqual(before, LootLockerConfig.current.game_version,
                 "Applying a file config must not change the game version");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_IsAppliedFromFileConfig()
+        {
+            // Given: a config that names a franchise login
+            const string text = @"{
+  ""api_key"": ""key"",
+  ""publisher_account_scope"": { ""kind"": ""franchise"", ""scope_id"": 42 }
+}";
+
+            // When
+            bool parsed = LootLockerConfigFileParsing.TryParseSparseFileConfig(text, out ExternalFileConfig config, out _, out string error);
+
+            // Then
+            Assert.IsTrue(parsed, error);
+            Assert.IsNotNull(config.publisher_account_scope);
+            Assert.AreEqual(LootLockerPublisherAccountScopeKind.franchise, config.publisher_account_scope.kind);
+            Assert.AreEqual(42, config.publisher_account_scope.scope_id);
+
+            HashSet<string> applied = LootLockerConfigFileLayering.ApplyFileConfig(config, null);
+            Assert.IsTrue(applied.Contains(LootLockerConfigFields.PublisherAccountScope));
+
+            Assert.AreEqual(LootLockerPublisherAccountScopeKind.franchise, LootLockerConfig.current.publisher_account_scope.kind);
+            Assert.AreEqual(42, LootLockerConfig.current.publisher_account_scope.scope_id);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_OmittedFromFileConfig_LeavesTheAssetValueAlone()
+        {
+            // Given: the asset already names a publisher login
+            LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.publisher,
+            };
+
+            // When: a config file that says nothing about the scope is applied
+            const string text = @"{ ""api_key"": ""key"" }";
+            bool parsed = LootLockerConfigFileParsing.TryParseSparseFileConfig(text, out ExternalFileConfig config, out _, out string error);
+            Assert.IsTrue(parsed, error);
+
+            HashSet<string> applied = LootLockerConfigFileLayering.ApplyFileConfig(config, null);
+
+            // Then: the field is not applied and the asset value survives
+            Assert.IsFalse(applied.Contains(LootLockerConfigFields.PublisherAccountScope));
+            Assert.AreEqual(LootLockerPublisherAccountScopeKind.publisher, LootLockerConfig.current.publisher_account_scope.kind);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_ExplicitNotSet_ClearsTheScope()
+        {
+            // Given: the asset names a franchise login
+            LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 7,
+            };
+
+            // When: a config file explicitly says not_set
+            const string text = @"{ ""api_key"": ""key"", ""publisher_account_scope"": { ""kind"": ""not_set"" } }";
+            bool parsed = LootLockerConfigFileParsing.TryParseSparseFileConfig(text, out ExternalFileConfig config, out _, out string error);
+            Assert.IsTrue(parsed, error);
+
+            HashSet<string> applied = LootLockerConfigFileLayering.ApplyFileConfig(config, null);
+
+            // Then: the scope is cleared, because the file asked for it
+            Assert.IsTrue(applied.Contains(LootLockerConfigFields.PublisherAccountScope));
+            Assert.AreEqual(LootLockerPublisherAccountScopeKind.not_set, LootLockerConfig.current.publisher_account_scope.kind);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_IsNotAliasedBetweenConfigs()
+        {
+            // Given: a config that names a franchise login
+            const string text = @"{ ""api_key"": ""key"", ""publisher_account_scope"": { ""kind"": ""franchise"", ""scope_id"": 42 } }";
+            bool parsed = LootLockerConfigFileParsing.TryParseSparseFileConfig(text, out ExternalFileConfig config, out _, out string error);
+            Assert.IsTrue(parsed, error);
+
+            LootLockerConfigFileLayering.ApplyFileConfig(config, null);
+            LootLockerPublisherAccountScope applied = LootLockerConfig.current.publisher_account_scope;
+
+            // When: the parsed file config is mutated afterwards
+            config.publisher_account_scope.scope_id = 99;
+
+            // Then: the live config is unaffected, because the layering cloned rather than aliased
+            Assert.AreEqual(42, applied.scope_id,
+                "The live config must not share an instance with the parsed file config");
         }
     }
 }

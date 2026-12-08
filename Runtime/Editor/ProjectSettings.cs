@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
+using LootLocker.Requests;
 
 namespace LootLocker.Admin
 {
@@ -148,6 +149,17 @@ namespace LootLocker.Admin
                     "Game version needs to follow a numeric Semantic Versioning pattern: X.Y.Z.B with the sections denoting MAJOR.MINOR.PATCH.BUILD and the last two being optional. Read more at https://docs.lootlocker.com/the-basics/core-concepts/glossary#game-version",
                     MessageType.Warning, false);
             }
+
+            // The scope is not overridable locally: it decides which login page a remote session
+            // QR code points at, so a per-machine override would make a build behave differently
+            // from what is committed - the same trap the API and domain keys are protected from.
+            DrawOverridableField("publisher_account_scope", "Publisher Account Scope", LootLockerConfigFields.PublisherAccountScope,
+                () => gameSettings.publisher_account_scope = ReadPublisherAccountScope(),
+                allowOverride: false);
+            EditorGUILayout.HelpBox(
+                "Which login remote sessions are meant to use. Leave the kind as Not Set to name no login: any login may complete the session and the redirect stays on /connect, which is the behaviour every game had before publisher accounts existed.",
+                MessageType.Info, false);
+            EditorGUILayout.Space();
 
             DrawOverridableField("allowTokenRefresh", "Allow Token Refresh", LootLockerConfigFields.AllowTokenRefresh,
                 () => gameSettings.allowTokenRefresh = m_CustomSettings.FindProperty("allowTokenRefresh").boolValue);
@@ -304,6 +316,33 @@ namespace LootLocker.Admin
             }
 
             return new GUIContent(icon.image, tooltip);
+        }
+
+        /// <summary>
+        /// Reads the publisher account scope back out of the serialized property.
+        ///
+        /// The scope is a nested class, so it has no single serialized value to read: the kind and
+        /// the scope id are separate child properties. Reading them here keeps the mapping in one
+        /// place rather than duplicating it at the call site.
+        /// </summary>
+        private LootLockerPublisherAccountScope ReadPublisherAccountScope()
+        {
+            SerializedProperty scope = m_CustomSettings.FindProperty("publisher_account_scope");
+            if (scope == null)
+            {
+                return new LootLockerPublisherAccountScope();
+            }
+
+            SerializedProperty kind = scope.FindPropertyRelative("kind");
+            SerializedProperty scopeId = scope.FindPropertyRelative("scope_id");
+
+            return new LootLockerPublisherAccountScope
+            {
+                kind = kind != null
+                    ? (LootLockerPublisherAccountScopeKind)kind.enumValueIndex
+                    : LootLockerPublisherAccountScopeKind.not_set,
+                scope_id = scopeId != null ? scopeId.longValue : 0,
+            };
         }
 
         /// <summary>

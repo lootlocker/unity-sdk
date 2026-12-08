@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using LootLocker.Requests;
 
 namespace LootLocker
 {
@@ -145,6 +146,16 @@ namespace LootLocker
                 LootLockerConfig.RawConfigForLayering.multiUserSessionMode = fileConfig.multi_user_session_mode;
                 applied.Add(LootLockerConfigFields.MultiUserSessionMode);
             }
+            // Applied whenever the file names the field at all, including an explicit not_set: a
+            // file that says not_set is asking to clear the scope, while a file that omits the
+            // field entirely must leave whatever the asset holds alone. The sparse-override case
+            // is already handled by Applies(), which is false when the override file omits it.
+            if (Applies(LootLockerConfigFields.PublisherAccountScope)
+                && fileConfig.publisher_account_scope != null)
+            {
+                LootLockerConfig.RawConfigForLayering.publisher_account_scope = fileConfig.publisher_account_scope.Clone();
+                applied.Add(LootLockerConfigFields.PublisherAccountScope);
+            }
             if (Applies(LootLockerConfigFields.EnableEditorAdminExtension))
             {
                 LootLockerConfig.RawConfigForLayering.enableEditorAdminExtension = fileConfig.enable_editor_admin_extension;
@@ -223,6 +234,7 @@ namespace LootLocker
                 case LootLockerConfigFields.ApiKey: to.apiKey = from.apiKey; break;
                 case LootLockerConfigFields.DomainKey: to.domainKey = from.domainKey; break;
                 case LootLockerConfigFields.GameVersion: to.game_version = from.game_version; break;
+                case LootLockerConfigFields.PublisherAccountScope: to.publisher_account_scope = from.publisher_account_scope?.Clone(); break;
                 case LootLockerConfigFields.LogLevel: to.logLevel = from.logLevel; break;
                 case LootLockerConfigFields.LogErrorsAsWarnings: to.logErrorsAsWarnings = from.logErrorsAsWarnings; break;
                 case LootLockerConfigFields.LogInBuilds: to.logInBuilds = from.logInBuilds; break;
@@ -248,6 +260,7 @@ namespace LootLocker
                 case LootLockerConfigFields.ApiKey:
                 case LootLockerConfigFields.DomainKey:
                 case LootLockerConfigFields.GameVersion:
+                case LootLockerConfigFields.PublisherAccountScope:
                 case LootLockerConfigFields.LogLevel:
                 case LootLockerConfigFields.LogErrorsAsWarnings:
                 case LootLockerConfigFields.LogInBuilds:
@@ -365,6 +378,14 @@ namespace LootLocker
             {
                 to.multiUserSessionMode = from.multiUserSessionMode;
             }
+
+            // Same reasoning as the session mode: an Init call that named no scope did not ask for
+            // one, so copying not_set back would reset a scope the config file legitimately set.
+            if (from.publisher_account_scope != null
+                && from.publisher_account_scope.kind != LootLockerPublisherAccountScopeKind.not_set)
+            {
+                to.publisher_account_scope = from.publisher_account_scope.Clone();
+            }
         }
 
         /// <summary>
@@ -421,6 +442,7 @@ namespace LootLocker
             to.apiKey = from.apiKey;
             to.domainKey = from.domainKey;
             to.game_version = from.game_version;
+            to.publisher_account_scope = from.publisher_account_scope?.Clone();
             to.logLevel = from.logLevel;
             to.logErrorsAsWarnings = from.logErrorsAsWarnings;
             to.logInBuilds = from.logInBuilds;
