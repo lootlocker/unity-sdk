@@ -733,10 +733,13 @@ namespace LootLocker
                         else if (System.Enum.TryParse<LootLockerPublisherAccountScopeKind>(scopeValue, true, out LootLockerPublisherAccountScopeKind scopeKind)
                             && scopeKind != LootLockerPublisherAccountScopeKind.not_set)
                         {
+                            // The id is deliberately not carried over: switching to publisher must
+                            // not leave a franchise id behind, because the backend refuses a scope
+                            // on the publisher login. -publisheraccountscopeid sets it afterwards.
                             publisher_account_scope = new LootLockerPublisherAccountScope
                             {
                                 kind = scopeKind,
-                                scope_id = publisher_account_scope != null ? publisher_account_scope.scope_id : 0,
+                                scope_id = 0,
                             };
                         }
                         else

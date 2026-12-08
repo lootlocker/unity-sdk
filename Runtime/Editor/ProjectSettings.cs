@@ -324,6 +324,9 @@ namespace LootLocker.Admin
         /// The scope is a nested class, so it has no single serialized value to read: the kind and
         /// the scope id are separate child properties. Reading them here keeps the mapping in one
         /// place rather than duplicating it at the call site.
+        ///
+        /// The result is normalised, so switching the kind to publisher clears the id rather than
+        /// leaving a franchise id behind for the lease serializer to send.
         /// </summary>
         private LootLockerPublisherAccountScope ReadPublisherAccountScope()
         {
@@ -342,7 +345,7 @@ namespace LootLocker.Admin
                     ? (LootLockerPublisherAccountScopeKind)kind.enumValueIndex
                     : LootLockerPublisherAccountScopeKind.not_set,
                 scope_id = scopeId != null ? scopeId.longValue : 0,
-            };
+            }.Normalized();
         }
 
         /// <summary>

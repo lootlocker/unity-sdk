@@ -40,7 +40,8 @@ namespace LootLocker.Admin
         internal static bool CanOverride(string fieldName)
         {
             return fieldName != LootLockerConfigFields.ApiKey
-                && fieldName != LootLockerConfigFields.DomainKey;
+                && fieldName != LootLockerConfigFields.DomainKey
+                && fieldName != LootLockerConfigFields.PublisherAccountScope;
         }
 
         /// <summary>

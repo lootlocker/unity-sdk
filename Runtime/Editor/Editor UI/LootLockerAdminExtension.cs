@@ -88,10 +88,11 @@ namespace LootLocker.Extension
         private Label gameVersionWarning;
 #if UNITY_2022_1_OR_NEWER
         private EnumField logLevelField;
-        private EnumField publisherAccountScopeKindField;
 #endif
-        private IntegerField publisherAccountScopeIdField;
-        private Button publisherAccountScopeLockBtn;
+        // The scope controls are deliberately outside the log-level guard: the extension is
+        // supported on 2021.3, and EnumField and TextField both exist there.
+        private EnumField publisherAccountScopeKindField;
+        private TextField publisherAccountScopeIdField;
         private Toggle logErrorsAsWarningsToggle, logInBuildsToggle, allowTokenRefreshToggle;
 
         // File config UI
