@@ -67,7 +67,7 @@
                 <ui:Label name="GameVersionWarning" text="" style="color: rgb(255,80,80); margin-bottom: 8px; display: none;" />
                 <ui:Label text="Publisher Account Scope" style="margin-bottom: 4px;" />
                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
-                    <ui:EnumField name="PublisherAccountScopeKindField" style="min-width: 200px;" />
+                    <ui:DropdownField name="PublisherAccountScopeKindField" style="min-width: 200px;" />
                 </ui:VisualElement>
                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 4px;">
                     <ui:Label text="Franchise scope id" style="margin-right: 8px;" />
