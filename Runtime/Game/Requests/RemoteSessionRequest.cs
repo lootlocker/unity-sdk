@@ -435,8 +435,11 @@ namespace LootLocker
             /// removed before the callback runs, so a callback that starts a new session cannot
             /// re-enter this process.
             /// </summary>
-            /// <param name="stopPolling">False when called from inside the process' own polling coroutine.</param>
-            private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerStartRemoteSessionResponse response, bool stopPolling = true)
+            /// <remarks>
+            /// This does not stop the process' polling coroutine. Callers outside the coroutine
+            /// stop it first; callers inside it end it with <c>yield break</c>.
+            /// </remarks>
+            private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerStartRemoteSessionResponse response)
             {
                 // Use the cached instance rather than GetInstance(): a completion for a process
                 // that no longer exists must not resurrect the service.
@@ -447,30 +450,27 @@ namespace LootLocker
                     return;
                 }
 
-                if (stopPolling)
+                i._remoteSessionsProcesses.Remove(processGuid);
+                i._pollingCoroutines.Remove(processGuid);
+                if (i._remoteSessionsProcesses.Count <= 0)
                 {
-                    RemoveRemoteSessionProcess(processGuid);
-                }
-                else
-                {
-                    i._remoteSessionsProcesses.Remove(processGuid);
-                    i._pollingCoroutines.Remove(processGuid);
-                    if (i._remoteSessionsProcesses.Count <= 0)
-                    {
-                        CleanupServiceWhenDone();
-                    }
+                    CleanupServiceWhenDone();
                 }
 
                 process.ProcessCompletedCallbackAction?.Invoke(response);
             }
 
-            private static void CompleteRemoteSessionProcess(Guid processGuid, LootLockerRemoteSessionLeaseStatus leaseStatus, bool stopPolling = true)
+            /// <summary>
+            /// Completes a process with a locally constructed failure: <c>Cancelled</c> or
+            /// <c>Timed_out</c>. Both are failures, so <c>success</c> is false.
+            /// </summary>
+            private static void FailRemoteSessionProcess(Guid processGuid, LootLockerRemoteSessionLeaseStatus leaseStatus)
             {
                 CompleteRemoteSessionProcess(processGuid, new LootLockerStartRemoteSessionResponse
                 {
                     success = false,
                     lease_status = leaseStatus
-                }, stopPolling);
+                });
             }
 
             /// <summary>
@@ -542,7 +542,7 @@ namespace LootLocker
                     // Check if we should continue the polling
                     if (process.LeasingProcessTimeoutTime <= DateTime.UtcNow)
                     {
-                        CompleteRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Timed_out, stopPolling: false);
+                        FailRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Timed_out);
                         yield break;
                     }
 
@@ -571,14 +571,14 @@ namespace LootLocker
                         }
 
                         startSessionResponse.lease_status = LootLockerRemoteSessionLeaseStatus.Failed;
-                        CompleteRemoteSessionProcess(processGuid, startSessionResponse, stopPolling: false);
+                        CompleteRemoteSessionProcess(processGuid, startSessionResponse);
                         yield break;
                     }
 
                     // Authorized = We're done
                     if (startSessionResponse.lease_status == LootLockerRemoteSessionLeaseStatus.Authorized)
                     {
-                        CompleteRemoteSessionProcess(processGuid, startSessionResponse, stopPolling: false);
+                        CompleteRemoteSessionProcess(processGuid, startSessionResponse);
                         yield break;
                     }
 
@@ -690,7 +690,10 @@ namespace LootLocker
 
             private void _CancelRemoteSessionProcess(Guid processGuid)
             {
-                CompleteRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Cancelled);
+                // Stop the coroutine before completing: the completion callback is user code and
+                // may start a new session, which would otherwise leave this coroutine running.
+                StopCoroutineForProcess(processGuid);
+                FailRemoteSessionProcess(processGuid, LootLockerRemoteSessionLeaseStatus.Cancelled);
             }
 
             private void LeaseRemoteSession(
