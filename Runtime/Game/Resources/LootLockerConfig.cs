@@ -256,12 +256,39 @@ namespace LootLocker
 
         public string game_version = "1.0.0.0";
         /// <summary>
-        /// The login publisher-account requests are made through. Leave as
+        /// The login publisher-account requests are made through, stored as two primitives.
+        ///
+        /// Unity only serializes fields, and only primitives and Unity types among them, so the
+        /// pair cannot be stored as a <see cref="LootLockerPublisherAccountScope"/> instance. The
+        /// two values are the storage; <see cref="publisher_account_scope"/> is the view the rest
+        /// of the SDK uses.
+        /// </summary>
+        [SerializeField, HideInInspector] private LootLockerPublisherAccountScopeKind publisher_account_scope_kind = LootLockerPublisherAccountScopeKind.not_set;
+        [SerializeField, HideInInspector] private long publisher_account_scope_id = 0;
+
+        /// <summary>
+        /// The login publisher-account requests are made through. Leave the kind as
         /// <see cref="LootLockerPublisherAccountScopeKind.not_set"/> to name no login: any login may
         /// complete a lease and the redirect stays on /connect, which is the behaviour every game
         /// had before publisher accounts existed.
+        ///
+        /// Computed rather than stored, because Unity cannot serialize the pair as one value. The
+        /// setter writes through to the two serialized fields, so assigning here persists.
         /// </summary>
-        public LootLockerPublisherAccountScope publisher_account_scope = new LootLockerPublisherAccountScope();
+        public LootLockerPublisherAccountScope publisher_account_scope
+        {
+            get => new LootLockerPublisherAccountScope
+            {
+                kind = publisher_account_scope_kind,
+                scope_id = publisher_account_scope_id,
+            };
+            set
+            {
+                LootLockerPublisherAccountScope scope = value ?? new LootLockerPublisherAccountScope();
+                publisher_account_scope_kind = scope.kind;
+                publisher_account_scope_id = scope.scope_id;
+            }
+        }
         [HideInInspector] public string sdk_version = "";
         public LootLockerLogger.LogLevel logLevel = LootLockerLogger.LogLevel.Info;
         // Write JSON in a pretty and indented format when logging
@@ -752,12 +779,11 @@ namespace LootLocker
                 {
                     if (i + 1 < args.Length && long.TryParse(args[i + 1], out long scopeId))
                     {
-                        if (publisher_account_scope == null)
-                        {
-                            publisher_account_scope = new LootLockerPublisherAccountScope();
-                        }
-
-                        publisher_account_scope.scope_id = scopeId;
+                        // Read, mutate, write back: the property returns a fresh instance, so
+                        // mutating it in place would be discarded.
+                        LootLockerPublisherAccountScope scope = publisher_account_scope;
+                        scope.scope_id = scopeId;
+                        publisher_account_scope = scope;
                     }
                 }
                 else if (args[i] == "-enableeditoradminextension")

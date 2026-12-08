@@ -34,21 +34,23 @@ namespace LootLocker.Requests
     /// The optional pair that names the login a publisher-account request is made through.
     /// Omit it for the publisher login.
     ///
-    /// Public fields rather than auto-properties: Unity's serializer only sees fields, and this
-    /// type is stored on the config asset, so properties would silently fail to persist. The rest
-    /// of the SDK's DTOs are fields for the same reason.
+    /// Properties rather than fields: this type is deserialized from the config file by
+    /// ZeroDepJson, which enumerates members through TypeDescriptor and therefore only sees
+    /// properties. The config asset stores the same pair as two primitives instead, because Unity
+    /// only serializes fields - one type cannot satisfy both, so the asset keeps the primitives
+    /// and exposes this type as a computed property.
     /// </summary>
     [Serializable]
     public class LootLockerPublisherAccountScope
     {
         /// <summary>Which login the request is for.</summary>
-        public LootLockerPublisherAccountScopeKind kind = LootLockerPublisherAccountScopeKind.not_set;
+        public LootLockerPublisherAccountScopeKind kind { get; set; } = LootLockerPublisherAccountScopeKind.not_set;
 
         /// <summary>
         /// The account scope id of a franchise login. Required when <see cref="kind"/> is
         /// <see cref="LootLockerPublisherAccountScopeKind.franchise"/>, rejected otherwise.
         /// </summary>
-        public long scope_id;
+        public long scope_id { get; set; }
 
         /// <summary>
         /// A copy of this scope.

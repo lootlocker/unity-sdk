@@ -213,14 +213,49 @@ namespace LootLockerTests.EditMode
             Assert.IsTrue(parsed, error);
 
             LootLockerConfigFileLayering.ApplyFileConfig(config, null);
-            LootLockerPublisherAccountScope applied = LootLockerConfig.current.publisher_account_scope;
 
             // When: the parsed file config is mutated afterwards
             config.publisher_account_scope.scope_id = 99;
 
             // Then: the live config is unaffected, because the layering cloned rather than aliased
-            Assert.AreEqual(42, applied.scope_id,
+            Assert.AreEqual(42, LootLockerConfig.current.publisher_account_scope.scope_id,
                 "The live config must not share an instance with the parsed file config");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_AssignmentPersistsToTheSerializedFields()
+        {
+            // The asset stores the pair as two primitives because Unity cannot serialize the scope
+            // type, and exposes it as a computed property. A setter that did not write through
+            // would silently lose the value on save, so this pins the round trip.
+            LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            LootLockerPublisherAccountScope read = LootLockerConfig.current.publisher_account_scope;
+
+            Assert.AreEqual(LootLockerPublisherAccountScopeKind.franchise, read.kind);
+            Assert.AreEqual(42, read.scope_id);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_MutatingTheGetterResultDoesNotPersist()
+        {
+            // The getter returns a fresh instance, so a caller that mutates it in place is not
+            // writing to the config. This is the trap the command-line handler had to work around,
+            // and pinning it stops a future caller from assuming otherwise.
+            LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            LootLockerConfig.current.publisher_account_scope.scope_id = 99;
+
+            Assert.AreEqual(42, LootLockerConfig.current.publisher_account_scope.scope_id,
+                "Mutating the getter result must not change the stored value");
         }
     }
 }
