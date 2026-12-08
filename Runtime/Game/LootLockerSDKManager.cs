@@ -2948,15 +2948,42 @@ namespace LootLocker.Requests
         /// A lease that names a login is completed on that login, and its redirect_url points at that login's
         /// page. Omit the login and the lease names none: any login may complete it and the redirect stays on
         /// /connect.
+        ///
+        /// This is the runtime override of the login the config names. The config's
+        /// <see cref="LootLockerConfig.publisher_account_scope"/> is the default; call this when the game
+        /// decides per session, for instance when a player picks which branded login to sign in through. A
+        /// game can belong to more than one franchise scope, so the config default is a convenience rather
+        /// than a constraint.
         /// </summary>
+        /// <param name="loginKind">The login the player is meant to use, <c>publisher</c> or <c>franchise</c>. It decides which login may complete the lease and which page the redirect_url points at. Pass <c>not_set</c> to name no login: any login may complete it and the redirect stays on /connect.</param>
+        /// <param name="loginScopeId">The franchise scope id. Required with <c>loginKind = franchise</c>, ignored otherwise.</param>
         /// <param name="remoteSessionLeaseInformation">Will be invoked once to provide the lease information that the secondary device can use to authenticate</param>
         /// <param name="remoteSessionLeaseStatusUpdate">Will be invoked intermittently to update the status lease process</param>
         /// <param name="onComplete">Invoked when the remote session process has run to completion containing either a valid session or information on why the process failed</param>
         /// <param name="pollingIntervalSeconds">Optional: How often to poll the status of the remote session process</param>
         /// <param name="timeOutAfterMinutes">Optional: How long to allow the process to take in its entirety</param>
         /// <param name="provider">Optional: Preloads the connection flow with which provider to use for sign-in, so the user does not have to select it manually. When set to any value other than guest, the provider is embedded in the redirect_url returned with the lease information.</param>
-        /// <param name="loginKind">The login the player is meant to use, <c>publisher</c> or <c>franchise</c>. It decides which login may complete the lease and which page the redirect_url points at. Omit it and the lease names no login: any login may complete it and the redirect stays on /connect.</param>
-        /// <param name="loginScopeId">The franchise scope id. Required with <c>loginKind = franchise</c>, refused with <c>loginKind = publisher</c>.</param>
+        public static Guid StartRemoteSessionWithLogin(
+            LootLockerPublisherAccountScopeKind loginKind,
+            long loginScopeId,
+            Action<LootLockerLeaseRemoteSessionResponse> remoteSessionLeaseInformation,
+            Action<LootLockerRemoteSessionStatusPollingResponse> remoteSessionLeaseStatusUpdate,
+            Action<LootLockerStartRemoteSessionResponse> onComplete,
+            float pollingIntervalSeconds = 1.0f,
+            float timeOutAfterMinutes = 5.0f,
+            LootLockerAccountProvider provider = LootLockerAccountProvider.guest)
+        {
+            // A scope id belongs to a franchise login only. Carrying a stale one onto the publisher login
+            // would be refused by the backend.
+            if (loginKind != LootLockerPublisherAccountScopeKind.franchise)
+            {
+                loginScopeId = 0;
+            }
+
+            return StartRemoteSession(remoteSessionLeaseInformation, remoteSessionLeaseStatusUpdate, onComplete,
+                pollingIntervalSeconds, timeOutAfterMinutes, provider, loginKind, loginScopeId);
+        }
+
         private static Guid StartRemoteSession(
             Action<LootLockerLeaseRemoteSessionResponse> remoteSessionLeaseInformation,
             Action<LootLockerRemoteSessionStatusPollingResponse> remoteSessionLeaseStatusUpdate,
