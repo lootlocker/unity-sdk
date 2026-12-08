@@ -141,15 +141,14 @@ namespace LootLocker.Extension
             gameVersionWarning = root.Q<Label>("GameVersionWarning");
 #if UNITY_2022_1_OR_NEWER
             logLevelField = root.Q<EnumField>("LogLevelField");
-            publisherAccountScopeKindField = root.Q<EnumField>("PublisherAccountScopeKindField");
 #else
             Label logLevelTooltip = new Label("Log Level editing requires Unity 2022.1 or newer.");
             logLevelTooltip.tooltip = "Log Level editing requires Unity 2022.1 or newer.";
             logLevelTooltip.style.color = new StyleColor(Color.yellow);
             settingsFlow.Add(logLevelTooltip);
 #endif
-            publisherAccountScopeIdField = root.Q<IntegerField>("PublisherAccountScopeIdField");
-            publisherAccountScopeLockBtn = root.Q<Button>("PublisherAccountScopeLockBtn");
+            publisherAccountScopeKindField = root.Q<EnumField>("PublisherAccountScopeKindField");
+            publisherAccountScopeIdField = root.Q<TextField>("PublisherAccountScopeIdField");
             logErrorsAsWarningsToggle = root.Q<Toggle>("LogErrorsAsWarningsToggle");
             logInBuildsToggle = root.Q<Toggle>("LogInBuildsToggle");
             allowTokenRefreshToggle = root.Q<Toggle>("AllowTokenRefreshToggle");
@@ -242,8 +241,8 @@ namespace LootLocker.Extension
             if (gameVersionField != null) gameVersionField.RegisterValueChangedCallback(evt => SaveGameVersion(evt.newValue));
 #if UNITY_2022_1_OR_NEWER
             if (logLevelField != null) logLevelField.RegisterValueChangedCallback(evt => SaveLogLevel((LootLockerLogger.LogLevel)evt.newValue));
-            if (publisherAccountScopeKindField != null) publisherAccountScopeKindField.RegisterValueChangedCallback(evt => SavePublisherAccountScope());
 #endif
+            if (publisherAccountScopeKindField != null) publisherAccountScopeKindField.RegisterValueChangedCallback(evt => SavePublisherAccountScope());
             if (publisherAccountScopeIdField != null) publisherAccountScopeIdField.RegisterValueChangedCallback(evt => SavePublisherAccountScope());
             if (logErrorsAsWarningsToggle != null) logErrorsAsWarningsToggle.RegisterValueChangedCallback(evt => SaveLogErrorsAsWarnings(evt.newValue));
             if (logInBuildsToggle != null) logInBuildsToggle.RegisterValueChangedCallback(evt => SaveLogInBuilds(evt.newValue));
@@ -260,8 +259,6 @@ namespace LootLocker.Extension
                 ToggleOverride(LootLockerConfigFields.LogInBuilds, LootLockerConfig.current.logInBuilds ? "true" : "false");
             if (allowTokenRefreshLockBtn != null) allowTokenRefreshLockBtn.clickable.clicked += () =>
                 ToggleOverride(LootLockerConfigFields.AllowTokenRefresh, LootLockerConfig.current.allowTokenRefresh ? "true" : "false");
-            if (publisherAccountScopeLockBtn != null) publisherAccountScopeLockBtn.clickable.clicked += () =>
-                ToggleOverride(LootLockerConfigFields.PublisherAccountScope, PublisherAccountScopeJson());
 
             // Settings flow: fields that only exist in the extension's own settings view
 #if UNITY_2022_1_OR_NEWER

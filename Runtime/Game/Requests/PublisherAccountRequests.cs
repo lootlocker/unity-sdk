@@ -33,18 +33,22 @@ namespace LootLocker.Requests
     /// <summary>
     /// The optional pair that names the login a publisher-account request is made through.
     /// Omit it for the publisher login.
+    ///
+    /// Public fields rather than auto-properties: Unity's serializer only sees fields, and this
+    /// type is stored on the config asset, so properties would silently fail to persist. The rest
+    /// of the SDK's DTOs are fields for the same reason.
     /// </summary>
     [Serializable]
     public class LootLockerPublisherAccountScope
     {
         /// <summary>Which login the request is for.</summary>
-        public LootLockerPublisherAccountScopeKind kind { get; set; } = LootLockerPublisherAccountScopeKind.not_set;
+        public LootLockerPublisherAccountScopeKind kind = LootLockerPublisherAccountScopeKind.not_set;
 
         /// <summary>
         /// The account scope id of a franchise login. Required when <see cref="kind"/> is
         /// <see cref="LootLockerPublisherAccountScopeKind.franchise"/>, rejected otherwise.
         /// </summary>
-        public long scope_id { get; set; }
+        public long scope_id;
 
         /// <summary>
         /// A copy of this scope.
@@ -56,6 +60,23 @@ namespace LootLocker.Requests
         public LootLockerPublisherAccountScope Clone()
         {
             return new LootLockerPublisherAccountScope { kind = kind, scope_id = scope_id };
+        }
+
+        /// <summary>
+        /// The scope with its id cleared unless the kind is a franchise login.
+        ///
+        /// The lease serializer omits <c>login_scope_id</c> only when it is zero, so a stale id
+        /// left over from a previous franchise choice would be sent alongside a publisher login -
+        /// which the backend refuses. Normalising here keeps that invariant in one place rather
+        /// than at every assignment.
+        /// </summary>
+        public LootLockerPublisherAccountScope Normalized()
+        {
+            return new LootLockerPublisherAccountScope
+            {
+                kind = kind,
+                scope_id = kind == LootLockerPublisherAccountScopeKind.franchise ? scope_id : 0,
+            };
         }
     }
 

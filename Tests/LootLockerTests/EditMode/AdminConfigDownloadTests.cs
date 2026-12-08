@@ -261,6 +261,31 @@ namespace LootLockerTests.EditMode
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void CanOverride_IsFalseForThePublisherAccountScope()
+        {
+            // The scope decides which login page a remote session QR code points at, so a
+            // per-machine override would make a build behave differently from what is committed.
+            Assert.IsFalse(LootLockerConfigEditorWriter.CanOverride(LootLockerConfigFields.PublisherAccountScope));
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void OverridableFieldsOnly_StripsThePublisherAccountScope()
+        {
+            // The override file is hand-editable, so the restriction has to be enforced where the
+            // file is applied rather than only in the UI.
+            var fields = new HashSet<string>(System.StringComparer.OrdinalIgnoreCase)
+            {
+                LootLockerConfigFields.PublisherAccountScope,
+                LootLockerConfigFields.LogLevel,
+            };
+
+            HashSet<string> allowed = LootLockerConfigFileLayering.OverridableFieldsOnly(fields);
+
+            Assert.IsFalse(allowed.Contains(LootLockerConfigFields.PublisherAccountScope));
+            Assert.IsTrue(allowed.Contains(LootLockerConfigFields.LogLevel));
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void CanOverride_IsTrueForOrdinarySettings()
         {
             Assert.IsTrue(LootLockerConfigEditorWriter.CanOverride(LootLockerConfigFields.LogLevel));

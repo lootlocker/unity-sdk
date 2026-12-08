@@ -68,11 +68,10 @@
                 <ui:Label text="Publisher Account Scope" style="margin-bottom: 4px;" />
                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 8px;">
                     <ui:EnumField name="PublisherAccountScopeKindField" style="min-width: 200px;" />
-                    <ui:Button text="Override" name="PublisherAccountScopeLockBtn" style="font-size: 11px; padding: 2px 6px; margin-left: 8px; display: none;" />
                 </ui:VisualElement>
                 <ui:VisualElement style="flex-direction: row; align-items: center; margin-bottom: 4px;">
                     <ui:Label text="Franchise scope id" style="margin-right: 8px;" />
-                    <ui:IntegerField name="PublisherAccountScopeIdField" style="min-width: 120px;" />
+                    <ui:TextField name="PublisherAccountScopeIdField" style="min-width: 120px;" />
                 </ui:VisualElement>
                 <ui:Label name="PublisherAccountScopeHint" text="Leave the kind as Not Set to name no login: any login may complete a remote session and the redirect stays on /connect." style="white-space: normal; margin-bottom: 12px; color: rgb(160,160,160);" />
                 <ui:Label text="Log Level" style="margin-bottom: 4px;" />
