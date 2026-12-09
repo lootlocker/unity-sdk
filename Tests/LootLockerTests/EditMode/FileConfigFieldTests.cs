@@ -259,6 +259,24 @@ namespace LootLockerTests.EditMode
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_AssignmentDoesNotAliasTheCallersInstance()
+        {
+            // The setter caches a copy, so mutating the variable that was assigned must not change
+            // the config. The layering code clones for the same reason.
+            var assigned = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            LootLockerConfig.current.publisher_account_scope = assigned;
+            assigned.scope_id = 99;
+
+            Assert.AreEqual(42, LootLockerConfig.current.publisher_account_scope.scope_id,
+                "The config must not share an instance with the caller's variable");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public void PublisherAccountScope_InPlaceMutationSurvivesSerialization()
         {
             // The primitives are the storage, so an in-place mutation has to be written back to
