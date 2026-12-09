@@ -286,6 +286,10 @@ namespace LootLocker
         /// value. The getter returns a cached live instance so in-place mutation keeps working; the
         /// cache is written back to the primitives before the asset is saved, and rebuilt from them
         /// after it is loaded.
+        ///
+        /// The setter caches a copy rather than the caller's instance. Retaining the caller's object
+        /// would alias it, so a later mutation of the caller's variable would silently change the
+        /// config - the aliasing the layering code clones to avoid.
         /// </summary>
         public LootLockerPublisherAccountScope publisher_account_scope
         {
@@ -305,7 +309,7 @@ namespace LootLocker
             set
             {
                 LootLockerPublisherAccountScope scope = value ?? new LootLockerPublisherAccountScope();
-                _publisherAccountScope = scope;
+                _publisherAccountScope = scope.Clone();
                 publisher_account_scope_kind = scope.kind;
                 publisher_account_scope_id = scope.scope_id;
             }
