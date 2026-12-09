@@ -92,7 +92,7 @@ namespace LootLocker
     // deserialize in builds.
     [Preserve]
     [Serializable]
-    public class LootLockerConfig : ScriptableObject
+    public class LootLockerConfig : ScriptableObject, ISerializationCallbackReceiver
     {
         public static readonly string PackageShortName = "LL"; // Standard is LL
         public const string PackageName = "LootLocker"; // Standard is LootLocker
@@ -267,27 +267,72 @@ namespace LootLocker
         [SerializeField, HideInInspector] private long publisher_account_scope_id = 0;
 
         /// <summary>
+        /// The live instance handed out by <see cref="publisher_account_scope"/>.
+        ///
+        /// Not serialized: the two primitives above are the storage. This exists so the property
+        /// can return the same object on every access, which keeps the pre-existing
+        /// <c>config.publisher_account_scope.kind = ...</c> mutation idiom working. A getter that
+        /// built a fresh instance each time would make that idiom silently do nothing.
+        /// </summary>
+        [NonSerialized] private LootLockerPublisherAccountScope _publisherAccountScope;
+
+        /// <summary>
         /// The login publisher-account requests are made through. Leave the kind as
         /// <see cref="LootLockerPublisherAccountScopeKind.not_set"/> to name no login: any login may
         /// complete a lease and the redirect stays on /connect, which is the behaviour every game
         /// had before publisher accounts existed.
         ///
-        /// Computed rather than stored, because Unity cannot serialize the pair as one value. The
-        /// setter writes through to the two serialized fields, so assigning here persists.
+        /// Backed by the two serialized primitives, because Unity cannot serialize the pair as one
+        /// value. The getter returns a cached live instance so in-place mutation keeps working; the
+        /// cache is written back to the primitives before the asset is saved, and rebuilt from them
+        /// after it is loaded.
         /// </summary>
         public LootLockerPublisherAccountScope publisher_account_scope
         {
-            get => new LootLockerPublisherAccountScope
+            get
             {
-                kind = publisher_account_scope_kind,
-                scope_id = publisher_account_scope_id,
-            };
+                if (_publisherAccountScope == null)
+                {
+                    _publisherAccountScope = new LootLockerPublisherAccountScope
+                    {
+                        kind = publisher_account_scope_kind,
+                        scope_id = publisher_account_scope_id,
+                    };
+                }
+
+                return _publisherAccountScope;
+            }
             set
             {
                 LootLockerPublisherAccountScope scope = value ?? new LootLockerPublisherAccountScope();
+                _publisherAccountScope = scope;
                 publisher_account_scope_kind = scope.kind;
                 publisher_account_scope_id = scope.scope_id;
             }
+        }
+
+        /// <summary>
+        /// Writes the live scope back to the serialized primitives, so an in-place mutation of the
+        /// object returned by <see cref="publisher_account_scope"/> survives the asset being saved.
+        /// </summary>
+        public void OnBeforeSerialize()
+        {
+            if (_publisherAccountScope == null)
+            {
+                return;
+            }
+
+            publisher_account_scope_kind = _publisherAccountScope.kind;
+            publisher_account_scope_id = _publisherAccountScope.scope_id;
+        }
+
+        /// <summary>
+        /// Drops the live scope so the next read rebuilds it from the freshly deserialized
+        /// primitives rather than serving a stale instance.
+        /// </summary>
+        public void OnAfterDeserialize()
+        {
+            _publisherAccountScope = null;
         }
         [HideInInspector] public string sdk_version = "";
         public LootLockerLogger.LogLevel logLevel = LootLockerLogger.LogLevel.Info;
@@ -779,11 +824,8 @@ namespace LootLocker
                 {
                     if (i + 1 < args.Length && long.TryParse(args[i + 1], out long scopeId))
                     {
-                        // Read, mutate, write back: the property returns a fresh instance, so
-                        // mutating it in place would be discarded.
-                        LootLockerPublisherAccountScope scope = publisher_account_scope;
-                        scope.scope_id = scopeId;
-                        publisher_account_scope = scope;
+                        // The getter returns the live instance, so this mutates the config.
+                        publisher_account_scope.scope_id = scopeId;
                     }
                 }
                 else if (args[i] == "-enableeditoradminextension")
