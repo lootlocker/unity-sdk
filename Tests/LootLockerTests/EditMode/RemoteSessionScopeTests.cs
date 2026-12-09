@@ -120,5 +120,49 @@ namespace LootLockerTests.EditMode
             Assert.AreEqual(42, franchise.Normalized().scope_id,
                 "A franchise login keeps its id");
         }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScopedRequest_WithAStaleId_SendsKindOnly()
+        {
+            // Given: a publisher-account request whose scope was a franchise and is now the
+            // publisher login, with the old id still on it. The backend refuses a scope on the
+            // publisher login, so the serializer has to drop it rather than trust the caller.
+            var request = new LootLockerPublisherAccountLoginRequest
+            {
+                game_id = 1,
+                email = "player@example.com",
+                password = "password",
+                scope_kind = LootLockerPublisherAccountScopeKind.publisher,
+                scope_id = 42,
+            };
+
+            // When
+            string json = LootLockerJson.SerializeObject(request);
+
+            // Then
+            StringAssert.Contains("\"scope_kind\":\"publisher\"", json);
+            StringAssert.DoesNotContain("scope_id", json);
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScopedRequest_FranchiseScope_SendsKindAndScopeId()
+        {
+            // Given
+            var request = new LootLockerPublisherAccountLoginRequest
+            {
+                game_id = 1,
+                email = "player@example.com",
+                password = "password",
+                scope_kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            // When
+            string json = LootLockerJson.SerializeObject(request);
+
+            // Then
+            StringAssert.Contains("\"scope_kind\":\"franchise\"", json);
+            StringAssert.Contains("\"scope_id\":42", json);
+        }
     }
 }

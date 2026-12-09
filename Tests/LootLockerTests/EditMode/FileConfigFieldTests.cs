@@ -241,11 +241,11 @@ namespace LootLockerTests.EditMode
         }
 
         [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
-        public void PublisherAccountScope_MutatingTheGetterResultDoesNotPersist()
+        public void PublisherAccountScope_MutatingTheGetterResultPersists()
         {
-            // The getter returns a fresh instance, so a caller that mutates it in place is not
-            // writing to the config. This is the trap the command-line handler had to work around,
-            // and pinning it stops a future caller from assuming otherwise.
+            // The getter returns a cached live instance, so the pre-existing idiom of mutating the
+            // scope in place keeps working. A getter that built a fresh instance each time would
+            // make this silently do nothing, which is a breaking change for existing callers.
             LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
             {
                 kind = LootLockerPublisherAccountScopeKind.franchise,
@@ -254,8 +254,27 @@ namespace LootLockerTests.EditMode
 
             LootLockerConfig.current.publisher_account_scope.scope_id = 99;
 
-            Assert.AreEqual(42, LootLockerConfig.current.publisher_account_scope.scope_id,
-                "Mutating the getter result must not change the stored value");
+            Assert.AreEqual(99, LootLockerConfig.current.publisher_account_scope.scope_id,
+                "Mutating the getter result must change the stored value");
+        }
+
+        [Test, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public void PublisherAccountScope_InPlaceMutationSurvivesSerialization()
+        {
+            // The primitives are the storage, so an in-place mutation has to be written back to
+            // them before the asset is saved or it would be lost on the next load.
+            LootLockerConfig.current.publisher_account_scope = new LootLockerPublisherAccountScope
+            {
+                kind = LootLockerPublisherAccountScopeKind.franchise,
+                scope_id = 42,
+            };
+
+            LootLockerConfig.current.publisher_account_scope.scope_id = 99;
+            LootLockerConfig.current.OnBeforeSerialize();
+            LootLockerConfig.current.OnAfterDeserialize();
+
+            Assert.AreEqual(99, LootLockerConfig.current.publisher_account_scope.scope_id,
+                "An in-place mutation must survive a serialize/deserialize round trip");
         }
     }
 }
