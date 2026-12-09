@@ -1,0 +1,5 @@
+<map id="LootLocker.Requests.LootLockerPublisherAccountSessionResponse" name="LootLocker.Requests.LootLockerPublisherAccountSessionResponse">
+<area shape="rect" id="Node000001" title="A publisher session: the token, the publisher it acts for, and the login it was minted through." alt="" coords="6,81,232,143"/>
+<area shape="rect" id="Node000002" href="$classLootLocker_1_1LootLockerResponse.html" title="All ServerAPI.SendRequest responses will invoke the callback using an instance of this class for easi..." alt="" coords="5,5,233,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,47,121,81,117,80,117,51"/>
+</map>
