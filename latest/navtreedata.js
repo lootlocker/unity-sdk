@@ -175,10 +175,10 @@ var NAVTREEINDEX =
 "classLootLocker_1_1Requests_1_1LootLockerLeaderboardRewardAssetDetails.html#aa65b8377bd883a5dadec00579be207b8",
 "classLootLocker_1_1Requests_1_1LootLockerListPlayerInventoryItemsResponse.html#ad4d8dec19fe8418c5e39dbb86247d9d1",
 "classLootLocker_1_1Requests_1_1LootLockerPlayerFile.html",
-"classLootLocker_1_1Requests_1_1LootLockerRental.html#adb28a2145999c5b6a34294449cf6f669",
-"group__AssetInstance.html#gae846b355b68a444199ce213b756eacef",
-"group__Notifications.html",
-"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1RewardsGrant.html"
+"classLootLocker_1_1Requests_1_1LootLockerRental.html#aa91b4d17b579c010c12347138cabb2b7",
+"group__AssetInstance.html#gabab7d2c63ad5166d15d1dcdaf0f22c4d",
+"group__MultiUserManagement.html#ga9f96611b950dc322fe16ad6c26c51b39",
+"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1SteamStore.html"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

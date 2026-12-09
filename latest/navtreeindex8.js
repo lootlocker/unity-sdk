@@ -1,5 +1,7 @@
 var NAVTREEINDEX8 =
 {
+"group__AssetInstance.html#gabab7d2c63ad5166d15d1dcdaf0f22c4d":[2,28,0],
+"group__AssetInstance.html#gae1f364ca5123e3c450325e62e1b477dc":[2,28,9],
 "group__AssetInstance.html#gae846b355b68a444199ce213b756eacef":[2,28,5],
 "group__AssetInstance.html#gaf84a41fc88d67074860fac0aaeefbdb9":[2,28,2],
 "group__AssetInstanceProgressions.html":[2,29],
@@ -247,7 +249,5 @@ var NAVTREEINDEX8 =
 "group__MultiUserManagement.html#ga7a2c435319272ec681a11371516087bf":[2,2,9],
 "group__MultiUserManagement.html#ga8634b6089ca2c35e0088e2423c7ed7e2":[2,2,3],
 "group__MultiUserManagement.html#ga90c1df7860e57b155ed3ebf24ead89cc":[2,2,8],
-"group__MultiUserManagement.html#ga9c89df8ca969174b358b6a96c25d90a3":[2,2,11],
-"group__MultiUserManagement.html#ga9f96611b950dc322fe16ad6c26c51b39":[2,2,2],
-"group__MultiUserManagement.html#gaef7c03bce6239a910f9724053b0e19f4":[2,2,0]
+"group__MultiUserManagement.html#ga9c89df8ca969174b358b6a96c25d90a3":[2,2,11]
 };

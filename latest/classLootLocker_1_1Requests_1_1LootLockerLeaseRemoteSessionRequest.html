@@ -61,7 +61,7 @@
       </a>
       <span id="ll-topnav-divider" aria-hidden="true"></span>
       <a href="index.html" id="ll-topnav-product">Unity SDK</a>
-      <span id="ll-topnav-version">v8.5.0</span>
+      <span id="ll-topnav-version">v8.5.1</span>
       <a href="https://github.com/lootlocker/unity-sdk" target="_blank"
          rel="noopener noreferrer" id="ll-topnav-github" aria-label="GitHub repository">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -139,7 +139,7 @@ function llToggleDark() {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="lootlocker-logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.0</span>
+   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.1</span>
    </div>
    <div id="projectbrief">Game backend SDK for Unity</div>
   </td>
@@ -223,9 +223,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:aefc347b43fdaebac68522841170b72fd" id="r_aefc347b43fdaebac68522841170b72fd"><td class="memItemLeft" align="right" valign="top"><a id="aefc347b43fdaebac68522841170b72fd" name="aefc347b43fdaebac68522841170b72fd"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>ShouldSerializelogin_kind</b> ()</td></tr>
 <tr class="memdesc:aefc347b43fdaebac68522841170b72fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to send <a class="el" href="#a97dd3b0e2a9db567db1a71bc12c1c967" title="The login the player is meant to use.">login_kind</a>. <br /></td></tr>
-<tr class="memitem:a62dcc1846bd0bbcb4b4e40948f043cbd" id="r_a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="memItemLeft" align="right" valign="top"><a id="a62dcc1846bd0bbcb4b4e40948f043cbd" name="a62dcc1846bd0bbcb4b4e40948f043cbd"></a>
-bool&#160;</td><td class="memItemRight" valign="bottom"><b>ShouldSerializelogin_scope_id</b> ()</td></tr>
-<tr class="memdesc:a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to send <a class="el" href="#a14573009e6c49c064ffcecc41134114f" title="The franchise the login belongs to.">login_scope_id</a>. <br /></td></tr>
+<tr class="memitem:a62dcc1846bd0bbcb4b4e40948f043cbd" id="r_a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62dcc1846bd0bbcb4b4e40948f043cbd">ShouldSerializelogin_scope_id</a> ()</td></tr>
+<tr class="memdesc:a62dcc1846bd0bbcb4b4e40948f043cbd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether to send <a class="el" href="#a14573009e6c49c064ffcecc41134114f" title="The franchise the login belongs to.">login_scope_id</a>.  <br /></td></tr>
 <tr class="memitem:a8679edb0eff18f509882b656247467b9" id="r_a8679edb0eff18f509882b656247467b9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8679edb0eff18f509882b656247467b9">LootLockerLeaseRemoteSessionRequest</a> (string titleId, string environmentId, string[] <a class="el" href="#ad26ddfaef0d318d2a9cd8adc42f84ffc">providers</a>, <a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a> loginKind, long loginScopeId)</td></tr>
 <tr class="memdesc:a8679edb0eff18f509882b656247467b9"><td class="mdescLeft">&#160;</td><td class="mdescRight">A lease that names the login the player is meant to use.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -304,6 +303,27 @@ string[]&#160;</td><td class="memItemRight" valign="bottom"><b>providers</b><cod
   </table>
   </dd>
 </dl>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a62dcc1846bd0bbcb4b4e40948f043cbd" name="a62dcc1846bd0bbcb4b4e40948f043cbd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62dcc1846bd0bbcb4b4e40948f043cbd">&#9670;&#160;</a></span>ShouldSerializelogin_scope_id()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool LootLocker.Requests.LootLockerLeaseRemoteSessionRequest.ShouldSerializelogin_scope_id </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Whether to send <a class="el" href="#a14573009e6c49c064ffcecc41134114f" title="The franchise the login belongs to.">login_scope_id</a>. </p>
+<p>The id is only meaningful for a franchise login, and the backend refuses a scope on any other login. Gating on the kind as well as the value means a stale id left over from a previous franchise choice can never be sent alongside a publisher login, whatever the caller did to the config. </p>
 
 </div>
 </div>

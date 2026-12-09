@@ -158,8 +158,10 @@ var NAVTREEINDEX6 =
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountRevokeSessionRequest.html":[1,0,0,0,333],
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountRevokeSessionRequest.html#aa3c6e2181dd5360de0864f6b2fd8b02f":[1,0,0,0,333,0],
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html":[1,0,0,0,322],
-"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#a6a98bb918e98318889be00d2ff273ef6":[1,0,0,0,322,1],
-"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#ae0b582caaee13a67d9f9bd2510b11805":[1,0,0,0,322,0],
+"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#a6809cbb52d7b7ad5179a4bec9f920cf1":[1,0,0,0,322,1],
+"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#a6a98bb918e98318889be00d2ff273ef6":[1,0,0,0,322,3],
+"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#a728443be34dd51c32b9cfc56726e765d":[1,0,0,0,322,0],
+"classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html#ae0b582caaee13a67d9f9bd2510b11805":[1,0,0,0,322,2],
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScopedRequest.html":[1,0,0,0,323],
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScopedRequest.html#a3d085f42d97679a9022e49dbcc704a5b":[1,0,0,0,323,2],
 "classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScopedRequest.html#a5dcdd769dd6e41fbce87b9b52cf8b651":[1,0,0,0,323,3],
@@ -247,7 +249,5 @@ var NAVTREEINDEX6 =
 "classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html":[1,0,0,0,365],
 "classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html#af0d4cdd2ad8916bfc84e55262cfc576a":[1,0,0,0,365,0],
 "classLootLocker_1_1Requests_1_1LootLockerRental.html":[1,0,0,0,219],
-"classLootLocker_1_1Requests_1_1LootLockerRental.html#a5c03822fbbf1f214bd881a6bf7f6de4d":[1,0,0,0,219,1],
-"classLootLocker_1_1Requests_1_1LootLockerRental.html#aa91b4d17b579c010c12347138cabb2b7":[1,0,0,0,219,3],
-"classLootLocker_1_1Requests_1_1LootLockerRental.html#ab0d03998909b6e5e930100e66cf5d9db":[1,0,0,0,219,2]
+"classLootLocker_1_1Requests_1_1LootLockerRental.html#a5c03822fbbf1f214bd881a6bf7f6de4d":[1,0,0,0,219,1]
 };

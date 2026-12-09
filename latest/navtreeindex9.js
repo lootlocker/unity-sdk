@@ -1,5 +1,7 @@
 var NAVTREEINDEX9 =
 {
+"group__MultiUserManagement.html#ga9f96611b950dc322fe16ad6c26c51b39":[2,2,2],
+"group__MultiUserManagement.html#gaef7c03bce6239a910f9724053b0e19f4":[2,2,0],
 "group__Notifications.html":[2,39],
 "group__Notifications.html#ga3fad40ae08b8597f1715fa74fdce89a1":[2,39,1],
 "group__Notifications.html#ga780fa2addccf0bbf36d3cca0a051d043":[2,39,3],
@@ -173,6 +175,7 @@ var NAVTREEINDEX9 =
 "group__Referrals.html#gae9c2c9520ecb8bb2eeb82f6bf0f6ce39":[2,14,0],
 "group__RemoteSessions.html":[2,6],
 "group__RemoteSessions.html#ga55e9e015374eb87fe68328358fb10cd2":[2,6,0],
+"group__RemoteSessions.html#ga60ad0d9ed914a23ce1875f7d624d0ff5":[2,6,5],
 "group__RemoteSessions.html#ga90221767ede6fc358ccbb5f0a95f4de4":[2,6,4],
 "group__RemoteSessions.html#ga9d1f258ab3d95d3285b5ee8fdcb7632a":[2,6,1],
 "group__RemoteSessions.html#gadec76b1e662c1c9dcb7e2074bed9a0a4":[2,6,3],
@@ -246,8 +249,5 @@ var NAVTREEINDEX9 =
 "structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1EpicGamesStore.html":[1,0,0,1,2,1,6],
 "structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1GooglePlayStore.html":[1,0,0,1,2,1,2],
 "structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1LootLocker.html":[1,0,0,1,2,1,3],
-"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1PlaystationStore.html":[1,0,0,1,2,1,4],
-"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1SteamStore.html":[1,0,0,1,2,1,0],
-"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1StripeStore.html":[1,0,0,1,2,1,5],
-"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1RewardCampaign.html":[1,0,0,1,2,3]
+"structLootLocker_1_1LootLockerStaticStrings_1_1LootLockerStandardContextKeys_1_1Purchasing_1_1PlaystationStore.html":[1,0,0,1,2,1,4]
 };

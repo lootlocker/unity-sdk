@@ -61,7 +61,7 @@
       </a>
       <span id="ll-topnav-divider" aria-hidden="true"></span>
       <a href="index.html" id="ll-topnav-product">Unity SDK</a>
-      <span id="ll-topnav-version">v8.5.0</span>
+      <span id="ll-topnav-version">v8.5.1</span>
       <a href="https://github.com/lootlocker/unity-sdk" target="_blank"
          rel="noopener noreferrer" id="ll-topnav-github" aria-label="GitHub repository">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -139,7 +139,7 @@ function llToggleDark() {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="lootlocker-logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.0</span>
+   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.1</span>
    </div>
    <div id="projectbrief">Game backend SDK for Unity</div>
   </td>
@@ -218,6 +218,13 @@ $(function() {
 <p>The optional pair that names the login a publisher-account request is made through.  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a728443be34dd51c32b9cfc56726e765d" id="r_a728443be34dd51c32b9cfc56726e765d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a728443be34dd51c32b9cfc56726e765d">Clone</a> ()</td></tr>
+<tr class="memdesc:a728443be34dd51c32b9cfc56726e765d"><td class="mdescLeft">&#160;</td><td class="mdescRight">A copy of this scope.  <br /></td></tr>
+<tr class="memitem:a6809cbb52d7b7ad5179a4bec9f920cf1" id="r_a6809cbb52d7b7ad5179a4bec9f920cf1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6809cbb52d7b7ad5179a4bec9f920cf1">Normalized</a> ()</td></tr>
+<tr class="memdesc:a6809cbb52d7b7ad5179a4bec9f920cf1"><td class="mdescLeft">&#160;</td><td class="mdescRight">The scope with its id cleared unless the kind is a franchise login.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-properties" class="groupheader"><a id="properties" name="properties"></a>
 Properties</h2></td></tr>
 <tr class="memitem:ae0b582caaee13a67d9f9bd2510b11805" id="r_ae0b582caaee13a67d9f9bd2510b11805"><td class="memItemLeft" align="right" valign="top"><a id="ae0b582caaee13a67d9f9bd2510b11805" name="ae0b582caaee13a67d9f9bd2510b11805"></a>
@@ -228,8 +235,66 @@ Properties</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The optional pair that names the login a publisher-account request is made through. </p>
-<p>Omit it for the publisher login. </p>
-</div><a name="doc-property-members" id="doc-property-members"></a><h2 id="header-doc-property-members" class="groupheader">Property Documentation</h2>
+<p>Omit it for the publisher login.</p>
+<p>Properties rather than fields: this type is deserialized from the config file by ZeroDepJson, which enumerates members through TypeDescriptor and therefore only sees properties. The config asset stores the same pair as two primitives instead, because Unity only serializes fields - one type cannot satisfy both, so the asset keeps the primitives and exposes this type as a computed property. </p>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a728443be34dd51c32b9cfc56726e765d" name="a728443be34dd51c32b9cfc56726e765d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a728443be34dd51c32b9cfc56726e765d">&#9670;&#160;</a></span>Clone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> LootLocker.Requests.LootLockerPublisherAccountScope.Clone </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A copy of this scope. </p>
+<p>The type is a mutable class, so the config layering has to clone rather than assign: the authored snapshot and the live config would otherwise share one instance, and an edit to either would silently change the other. </p>
+
+</div>
+</div>
+<a id="a6809cbb52d7b7ad5179a4bec9f920cf1" name="a6809cbb52d7b7ad5179a4bec9f920cf1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6809cbb52d7b7ad5179a4bec9f920cf1">&#9670;&#160;</a></span>Normalized()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classLootLocker_1_1Requests_1_1LootLockerPublisherAccountScope.html">LootLockerPublisherAccountScope</a> LootLocker.Requests.LootLockerPublisherAccountScope.Normalized </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The scope with its id cleared unless the kind is a franchise login. </p>
+<p>The lease serializer omits <code>login_scope_id</code> only when it is zero, so a stale id left over from a previous franchise choice would be sent alongside a publisher login - which the backend refuses. Normalising here keeps that invariant in one place rather than at every assignment. </p>
+
+</div>
+</div>
+<a name="doc-property-members" id="doc-property-members"></a><h2 id="header-doc-property-members" class="groupheader">Property Documentation</h2>
 <a id="a6a98bb918e98318889be00d2ff273ef6" name="a6a98bb918e98318889be00d2ff273ef6"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6a98bb918e98318889be00d2ff273ef6">&#9670;&#160;</a></span>scope_id</h2>
 

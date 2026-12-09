@@ -61,7 +61,7 @@
       </a>
       <span id="ll-topnav-divider" aria-hidden="true"></span>
       <a href="index.html" id="ll-topnav-product">Unity SDK</a>
-      <span id="ll-topnav-version">v8.5.0</span>
+      <span id="ll-topnav-version">v8.5.1</span>
       <a href="https://github.com/lootlocker/unity-sdk" target="_blank"
          rel="noopener noreferrer" id="ll-topnav-github" aria-label="GitHub repository">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
@@ -139,7 +139,7 @@ function llToggleDark() {
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="lootlocker-logo.png"/></td>
   <td id="projectalign">
-   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.0</span>
+   <div id="projectname">LootLocker Unity SDK<span id="projectnumber">&#160;8.5.1</span>
    </div>
    <div id="projectbrief">Game backend SDK for Unity</div>
   </td>
@@ -468,11 +468,89 @@ $(function() {
 
 </div>
 </div>
+<a id="ga60ad0d9ed914a23ce1875f7d624d0ff5" name="ga60ad0d9ed914a23ce1875f7d624d0ff5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga60ad0d9ed914a23ce1875f7d624d0ff5">&#9670;&#160;</a></span>StartRemoteSessionWithLogin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Guid LootLocker.Requests.LootLockerSDKManager.StartRemoteSessionWithLogin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a></td>          <td class="paramname"><span class="paramname"><em>loginKind</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long</td>          <td class="paramname"><span class="paramname"><em>loginScopeId</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionResponse.html">LootLockerLeaseRemoteSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>remoteSessionLeaseInformation</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html">LootLockerRemoteSessionStatusPollingResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>remoteSessionLeaseStatusUpdate</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerStartRemoteSessionResponse.html">LootLockerStartRemoteSessionResponse</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>onComplete</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>pollingIntervalSeconds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1::0f</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>timeOutAfterMinutes</em></span><span class="paramdefsep"> = </span><span class="paramdefval">5::0f</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceLootLocker_1_1LootLockerEnums.html#a8c149e412d4b7c199da1853ade741672">LootLockerAccountProvider</a></td>          <td class="paramname"><span class="paramname"><em>provider</em></span><span class="paramdefsep"> = </span><span class="paramdefval">LootLockerAccountProvider::guest</span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Start a remote session, naming the login the player is meant to use. </p>
+<p>A lease that names a login is completed on that login, and its redirect_url points at that login's page. Omit the login and the lease names none: any login may complete it and the redirect stays on /connect.</p>
+<p>This is the runtime override of the login the config names. The config's LootLockerConfig.publisher_account_scope is the default; call this when the game decides per session, for instance when a player picks which branded login to sign in through. A game can belong to more than one franchise scope, so the config default is a convenience rather than a constraint.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">loginKind</td><td>The login the player is meant to use, <code>publisher</code> or <code>franchise</code>. It decides which login may complete the lease and which page the redirect_url points at. Pass <code>not_set</code> to name no login: any login may complete it and the redirect stays on /connect.</td></tr>
+    <tr><td class="paramname">loginScopeId</td><td>The franchise scope id. Required with <code>loginKind = franchise</code>, ignored otherwise.</td></tr>
+    <tr><td class="paramname">remoteSessionLeaseInformation</td><td>Will be invoked once to provide the lease information that the secondary device can use to authenticate</td></tr>
+    <tr><td class="paramname">remoteSessionLeaseStatusUpdate</td><td>Will be invoked intermittently to update the status lease process</td></tr>
+    <tr><td class="paramname">onComplete</td><td>Invoked when the remote session process has run to completion containing either a valid session or information on why the process failed</td></tr>
+    <tr><td class="paramname">pollingIntervalSeconds</td><td>Optional: How often to poll the status of the remote session process</td></tr>
+    <tr><td class="paramname">timeOutAfterMinutes</td><td>Optional: How long to allow the process to take in its entirety</td></tr>
+    <tr><td class="paramname">provider</td><td>Optional: Preloads the connection flow with which provider to use for sign-in, so the user does not have to select it manually. When set to any value other than guest, the provider is embedded in the redirect_url returned with the lease information.</td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:gadec76b1e662c1c9dcb7e2074bed9a0a4" id="r_gadec76b1e662c1c9dcb7e2074bed9a0a4"><td class="memItemLeft" align="right" valign="top">static Guid&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadec76b1e662c1c9dcb7e2074bed9a0a4">LootLocker.Requests.LootLockerSDKManager.StartRemoteSession</a> (Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionResponse.html">LootLockerLeaseRemoteSessionResponse</a> &gt; remoteSessionLeaseInformation, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html">LootLockerRemoteSessionStatusPollingResponse</a> &gt; remoteSessionLeaseStatusUpdate, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerStartRemoteSessionResponse.html">LootLockerStartRemoteSessionResponse</a> &gt; onComplete, float pollingIntervalSeconds=1.0f, float timeOutAfterMinutes=5.0f, <a class="el" href="namespaceLootLocker_1_1LootLockerEnums.html#a8c149e412d4b7c199da1853ade741672">LootLockerAccountProvider</a> provider=LootLockerAccountProvider.guest)</td></tr>
 <tr class="memdesc:gadec76b1e662c1c9dcb7e2074bed9a0a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a remote session If you want to let your local user sign in using another device then you use this method.  <br /></td></tr>
+<tr class="memitem:ga60ad0d9ed914a23ce1875f7d624d0ff5" id="r_ga60ad0d9ed914a23ce1875f7d624d0ff5"><td class="memItemLeft" align="right" valign="top">static Guid&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga60ad0d9ed914a23ce1875f7d624d0ff5">LootLocker.Requests.LootLockerSDKManager.StartRemoteSessionWithLogin</a> (<a class="el" href="namespaceLootLocker_1_1Requests.html#ac160b6a1423efe8e558623f0f2982b42">LootLockerPublisherAccountScopeKind</a> loginKind, long loginScopeId, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionResponse.html">LootLockerLeaseRemoteSessionResponse</a> &gt; remoteSessionLeaseInformation, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html">LootLockerRemoteSessionStatusPollingResponse</a> &gt; remoteSessionLeaseStatusUpdate, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerStartRemoteSessionResponse.html">LootLockerStartRemoteSessionResponse</a> &gt; onComplete, float pollingIntervalSeconds=1.0f, float timeOutAfterMinutes=5.0f, <a class="el" href="namespaceLootLocker_1_1LootLockerEnums.html#a8c149e412d4b7c199da1853ade741672">LootLockerAccountProvider</a> provider=LootLockerAccountProvider.guest)</td></tr>
+<tr class="memdesc:ga60ad0d9ed914a23ce1875f7d624d0ff5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a remote session, naming the login the player is meant to use.  <br /></td></tr>
 <tr class="memitem:ga90221767ede6fc358ccbb5f0a95f4de4" id="r_ga90221767ede6fc358ccbb5f0a95f4de4"><td class="memItemLeft" align="right" valign="top">static Guid&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga90221767ede6fc358ccbb5f0a95f4de4">LootLocker.Requests.LootLockerSDKManager.StartRemoteSessionForLinking</a> (string forPlayerWithUlid, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerLeaseRemoteSessionResponse.html">LootLockerLeaseRemoteSessionResponse</a> &gt; remoteSessionLeaseInformation, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerRemoteSessionStatusPollingResponse.html">LootLockerRemoteSessionStatusPollingResponse</a> &gt; remoteSessionLeaseStatusUpdate, Action&lt; <a class="el" href="classLootLocker_1_1Requests_1_1LootLockerStartRemoteSessionResponse.html">LootLockerStartRemoteSessionResponse</a> &gt; onComplete, float pollingIntervalSeconds=1.0f, float timeOutAfterMinutes=5.0f, <a class="el" href="namespaceLootLocker_1_1LootLockerEnums.html#a8c149e412d4b7c199da1853ade741672">LootLockerAccountProvider</a> provider=LootLockerAccountProvider.guest)</td></tr>
 <tr class="memdesc:ga90221767ede6fc358ccbb5f0a95f4de4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start a remote session for linking If you want to let your local user sign in using another device then you use this method.  <br /></td></tr>
 <tr class="memitem:ga55e9e015374eb87fe68328358fb10cd2" id="r_ga55e9e015374eb87fe68328358fb10cd2"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga55e9e015374eb87fe68328358fb10cd2">LootLocker.Requests.LootLockerSDKManager.CancelRemoteSessionProcess</a> (Guid guid)</td></tr>
