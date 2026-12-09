@@ -378,7 +378,10 @@ namespace LootLocker
 
             public static void CancelRemoteSessionProcess(Guid processGuid)
             {
-                GetInstance()?._CancelRemoteSessionProcess(processGuid);
+                // Use the cached instance rather than GetInstance(): cancelling a process that has
+                // already completed must be a no-op, and GetInstance() would register a fresh
+                // RemoteSessionPoller that then has nothing to do and is never unregistered.
+                _instance?._CancelRemoteSessionProcess(processGuid);
             }
 
             #endregion
@@ -413,7 +416,9 @@ namespace LootLocker
             /// </summary>
             private static void RemoveRemoteSessionProcess(Guid processGuid)
             {
-                var i = GetInstance();
+                // The cached instance, for the same reason as CompleteRemoteSessionProcess: a
+                // removal for a process that no longer exists must not resurrect the service.
+                var i = _instance;
                 if (i == null) return;
                 i._remoteSessionsProcesses.Remove(processGuid);
                 i.StopCoroutineForProcess(processGuid);

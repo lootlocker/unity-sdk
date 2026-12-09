@@ -142,6 +142,32 @@ namespace LootLockerTests.PlayMode
         }
 
         [UnityTest, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
+        public IEnumerator RemoteSession_CancellingACompletedProcess_DoesNotRegisterAPoller()
+        {
+            Assert.IsFalse(SetupFailed, "Failed to setup game");
+
+            // Given: a session that has already been cancelled, so its process is gone and the
+            // poller service has been unregistered.
+            Guid processGuid = LootLockerSDKManager.StartRemoteSession(
+                response => { },
+                response => { },
+                response => { });
+            Assert.AreNotEqual(Guid.Empty, processGuid, "No remote session process was started");
+
+            LootLockerSDKManager.CancelRemoteSessionProcess(processGuid);
+
+            // When: cancelling the stale guid again.
+            LootLockerSDKManager.CancelRemoteSessionProcess(processGuid);
+
+            // Then: no empty poller is left registered. A cancel that went through GetInstance()
+            // would register a fresh service that has no processes and is never unregistered.
+            Assert.IsFalse(LootLockerLifecycleManager.HasService<LootLockerAPIManager.RemoteSessionPoller>(),
+                "Cancelling a completed process left an empty RemoteSessionPoller registered");
+
+            yield return null;
+        }
+
+        [UnityTest, Category("LootLocker"), Category("LootLockerCI"), Category("LootLockerCIFast")]
         public IEnumerator RemoteSession_StartingANewSessionDoesNotCompleteTheOldOneLater()
         {
             Assert.IsFalse(SetupFailed, "Failed to setup game");

@@ -103,8 +103,16 @@ namespace LootLocker.Requests
         /// <summary>Whether to send <see cref="scope_kind"/>.</summary>
         public bool ShouldSerializescope_kind() => scope_kind != LootLockerPublisherAccountScopeKind.not_set;
 
-        /// <summary>Whether to send <see cref="scope_id"/>.</summary>
-        public bool ShouldSerializescope_id() => scope_id != 0;
+        /// <summary>
+        /// Whether to send <see cref="scope_id"/>.
+        ///
+        /// The id is only meaningful for a franchise login, and the backend refuses a scope on any
+        /// other login. Gating on the kind as well as the value means a stale id left over from a
+        /// previous franchise choice can never be sent alongside a publisher login, whatever the
+        /// caller did to the scope it passed in.
+        /// </summary>
+        public bool ShouldSerializescope_id() =>
+            scope_id != 0 && scope_kind == LootLockerPublisherAccountScopeKind.franchise;
     }
 
     /// <summary>
@@ -499,12 +507,13 @@ namespace LootLocker
                 return;
             }
 
+            LootLockerPublisherAccountScope normalizedScope = scope?.Normalized();
             var request = new LootLockerPublisherAccountSignUpRequest
             {
                 email = email,
                 password = password,
-                scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
-                scope_id = scope?.scope_id ?? 0,
+                scope_kind = normalizedScope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                scope_id = normalizedScope?.scope_id ?? 0,
             };
 
             EndPointClass endPoint = LootLockerEndPoints.publisherAccountSignUp;
@@ -533,13 +542,14 @@ namespace LootLocker
                     return;
                 }
 
+                LootLockerPublisherAccountScope normalizedScope = scope?.Normalized();
                 var request = new LootLockerPublisherAccountLoginRequest
                 {
                     game_id = gameId,
                     email = email,
                     password = password,
-                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
-                    scope_id = scope?.scope_id ?? 0,
+                    scope_kind = normalizedScope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = normalizedScope?.scope_id ?? 0,
                 };
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountLogin;
@@ -569,12 +579,13 @@ namespace LootLocker
                     return;
                 }
 
+                LootLockerPublisherAccountScope normalizedScope = scope?.Normalized();
                 var request = new LootLockerPublisherAccountRequestVerificationRequest
                 {
                     game_id = gameId,
                     email = email,
-                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
-                    scope_id = scope?.scope_id ?? 0,
+                    scope_kind = normalizedScope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = normalizedScope?.scope_id ?? 0,
                 };
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestVerification;
@@ -622,12 +633,13 @@ namespace LootLocker
                     return;
                 }
 
+                LootLockerPublisherAccountScope normalizedScope = scope?.Normalized();
                 var request = new LootLockerPublisherAccountRequestPasswordResetRequest
                 {
                     game_id = gameId,
                     email = email,
-                    scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
-                    scope_id = scope?.scope_id ?? 0,
+                    scope_kind = normalizedScope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                    scope_id = normalizedScope?.scope_id ?? 0,
                 };
 
                 EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestPasswordReset;
@@ -666,11 +678,12 @@ namespace LootLocker
                 return;
             }
 
+            LootLockerPublisherAccountScope normalizedScope = scope?.Normalized();
             var request = new LootLockerPublisherAccountRequestMagicLinkRequest
             {
                 email = email,
-                scope_kind = scope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
-                scope_id = scope?.scope_id ?? 0,
+                scope_kind = normalizedScope?.kind ?? LootLockerPublisherAccountScopeKind.not_set,
+                scope_id = normalizedScope?.scope_id ?? 0,
             };
 
             EndPointClass endPoint = LootLockerEndPoints.publisherAccountRequestMagicLink;
